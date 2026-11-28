@@ -6,6 +6,55 @@ import { beaconUse } from './stats';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string): T | null => document.querySelector<T>(sel);
 
+const ESTIMATE_HANDOFF_SLUGS = new Set([
+  'air-duct-cleaning-cost-calculator',
+  'christmas-light-pricing-calculator',
+  'snow-removal-pricing-calculator',
+  'construction-cost-estimator',
+]);
+
+const DRAFT_STORAGE_KEY = 'mst_estimate_draft_v1';
+
+function parseMidAmount(text: string): number {
+  const nums = Array.from(text.matchAll(/\$([0-9,]+(?:\.[0-9]+)?)/g)).map((m) =>
+    parseFloat(m[1].replace(/,/g, ''))
+  );
+  if (!nums.length) return 0;
+  if (nums.length === 1) return Math.round(nums[0] * 100) / 100;
+  return Math.round(((nums[0] + nums[1]) / 2) * 100) / 100;
+}
+
+function bindEstimateHandoff(slug: string, toolName: string, getLatestResult: () => EngineResult): void {
+  const box = document.querySelector<HTMLElement>('[data-estimate-handoff]');
+  const btn = document.querySelector<HTMLAnchorElement>('[data-estimate-cta]');
+  if (!box || !btn || !ESTIMATE_HANDOFF_SLUGS.has(slug)) return;
+  box.hidden = false;
+
+  btn.addEventListener('click', (e) => {
+    const res = getLatestResult();
+    const unitPrice = parseMidAmount(res.primary.value);
+    const detail = [res.primary.value, ...(res.secondary ?? []).slice(0, 2).map((s) => `${s.label}: ${s.value}`)].join(' · ');
+    try {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      const lines = Array.isArray(parsed.lines) ? parsed.lines : [];
+      const newLine = {
+        id: `q_${Date.now().toString(36)}`,
+        desc: toolName,
+        note: detail,
+        qty: 1,
+        price: unitPrice,
+      };
+      const hasMeaningfulLine = lines.some((l: { desc?: string; price?: number }) => (l?.desc && String(l.desc).trim()) || Number(l?.price) > 0);
+      parsed.lines = hasMeaningfulLine ? [newLine, ...lines] : [newLine];
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(parsed));
+    } catch {
+      // ignore storage errors in restricted browsing modes
+    }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  });
+}
+
 // 用户粘性：记录最近使用的工具（去重、上限 6 条），首页 "Jump back in" 消费
 try {
   const url = location.pathname;
@@ -254,6 +303,10 @@ if (bootEl) {
     });
 
     // —— 启动 ——
+    bindEstimateHandoff(slug, tool?.name ?? document.title, () => {
+      const { values, rows } = collect();
+      return compute(values, rows, params);
+    });
     restore();
     recalc();
   }

@@ -330,6 +330,9 @@ footer.site { padding: 44px 0 56px; color: var(--ink-2); font-size: var(--fs-400
 /* ---------- 14. Print — 干净 one-pager ---------- */
 /* 打印落款：屏幕上隐藏，仅打印时显示（发票/工单等纸面即传播位） */
 .print-credit { display: none; text-align: center; font-size: 10px; color: #9A9078; margin-top: 14px; letter-spacing: .02em; }
+.estimate-handoff { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); text-align: center; }
+.estimate-handoff-btn { width: 100%; justify-content: center; }
+.estimate-handoff-note { font-size: var(--fs-400); color: var(--ink-3); margin-top: 6px; }
 .tool-contact-cta { font-size: var(--fs-400); color: var(--ink-2); text-align: center; margin: 14px 0 0; }
 .tool-contact-cta a { color: var(--green); font-weight: 600; text-decoration: underline; }
 @media print {

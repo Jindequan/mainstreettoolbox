@@ -199,6 +199,12 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
           Copy link
         </button>
       </div>
+      <div class="estimate-handoff" data-estimate-handoff data-tool-slug={tool.slug} data-tool-name={tool.name} hidden>
+        <a class="btn btn-primary btn-sm estimate-handoff-btn" href="/estimate-generator/" data-estimate-cta>
+          Create PDF estimate from this quote →
+        </a>
+        <p class="estimate-handoff-note">Loads this line item into Free Estimate Generator (editable, no signup).</p>
+      </div>
       <p class="tool-contact-cta">Want it done for you? I build pages, cards & custom tools for your trade — <a href="/contact/">email me</a>.</p>
       <div class="print-credit">Made with mainstreettoolbox.com — free calculators for small shops</div>
     </aside>
