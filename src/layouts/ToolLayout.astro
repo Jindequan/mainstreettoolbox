@@ -205,26 +205,6 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
         </a>
         <p class="estimate-handoff-note">Loads this line item into Free Estimate Generator (editable, no signup).</p>
       </div>
-      {(params as { estimateTrade?: string }).estimateTrade && (
-        <div class="estimate-handoff">
-          <button
-            type="button"
-            class="btn btn-primary btn-sm estimate-handoff-btn"
-            data-act="send-to-estimate"
-            data-trade={(params as { estimateTrade?: string }).estimateTrade}
-          >
-            Turn into PDF estimate →
-          </button>
-          <span class="estimate-handoff-note">Loads this quote into <a href="/estimate-generator/">Estimate Generator</a></span>
-        </div>
-      )}
-      {(tool.params?.estimateTrade || ['air-duct-cleaning-cost-calculator', 'christmas-light-pricing-calculator', 'snow-removal-pricing-calculator', 'construction-cost-estimator'].includes(tool.slug)) && (
-        <p class="tool-estimate-handoff">
-          <a id="to-estimate-gen" href="/estimate-generator/" data-trade={String(tool.params?.estimateTrade ?? '')}>
-            Build PDF estimate from this quote →
-          </a>
-        </p>
-      )}
       <p class="tool-contact-cta">Want it done for you? I build pages, cards & custom tools for your trade — <a href="/contact/">email me</a>.</p>
       <div class="print-credit">Made with mainstreettoolbox.com — free calculators for small shops</div>
     </aside>

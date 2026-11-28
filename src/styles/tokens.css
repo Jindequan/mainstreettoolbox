@@ -333,8 +333,6 @@ footer.site { padding: 44px 0 56px; color: var(--ink-2); font-size: var(--fs-400
 .estimate-handoff { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); text-align: center; }
 .estimate-handoff-btn { width: 100%; justify-content: center; }
 .estimate-handoff-note { font-size: var(--fs-400); color: var(--ink-3); margin-top: 6px; }
-.estimate-handoff { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: var(--r-s); background: var(--green-tint); border: 1px solid #C6DACB; }
-.estimate-handoff-note { font-size: var(--fs-400); color: var(--ink-2); }
 .tool-contact-cta { font-size: var(--fs-400); color: var(--ink-2); text-align: center; margin: 14px 0 0; }
 .tool-contact-cta a { color: var(--green); font-weight: 600; text-decoration: underline; }
 .tool-estimate-handoff { font-size: var(--fs-400); text-align: center; margin: 12px 0 0; }

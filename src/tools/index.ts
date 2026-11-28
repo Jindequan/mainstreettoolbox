@@ -52,8 +52,6 @@ import securityDeposit from './security-deposit-refund-calculator';
 import depositDemandLetter from './security-deposit-demand-letter';
 import garageSpring from './garage-door-spring-replacement-cost-calculator';
 import solarPanel from './solar-panel-cleaning-cost-calculator';
-import constructionCost from './construction-cost-estimator';
-import constructionCost from './construction-cost-estimator';
 import constructionEst from './construction-cost-estimator';
 
 export const TOOLS: RegisteredTool[] = [
