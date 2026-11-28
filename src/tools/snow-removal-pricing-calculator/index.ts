@@ -8,8 +8,8 @@ export default {
   industry: 'lawn',
   name: 'Snow Removal Pricing Calculator',
   tagline: 'Per push, per season or by the hour — price it before the flurries. No signup.',
-  title: 'Snow Removal Pricing Calculator — Free 2026 Snow Plowing Cost Tool',
-  description: 'Price a snow removal or snow plowing job in seconds: per push by driveway size, a full-season contract, or hourly shoveling — with fair 2026 US ranges for each. Free, no signup.',
+  title: 'Snow Removal Pricing Calculator (2026 Plowing & Push)',
+  description: 'Calculate 2026 snow removal & plowing prices: $30–$75 per push by driveway size, $350–$700 seasonal contracts, or $40–$75/hr shoveling. Free, no signup.',
   result: { label: 'Suggested quote' },
   fields: [
     {

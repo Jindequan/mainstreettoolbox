@@ -85,7 +85,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
   <div class="industry-hero">
     <div class="industry-hero-bg" style={`background-image:linear-gradient(rgba(250,247,240,.82), rgba(250,247,240,.06)), url('${heroImg}')`}></div>
     <div class="container tool-head">
-      <p class="crumbs"><a href="/">Home</a> / <a href={`/${tool.industry}`}>{industryName}</a> / <b style="color:var(--ink)">{tool.name}</b></p>
+      <p class="crumbs"><a href="/">Home</a> / <a href={`/${tool.industry}/`}>{industryName}</a> / <b style="color:var(--ink)">{tool.name}</b></p>
       <h1>{tool.name}</h1>
       <p class="sub">{tool.tagline} <span class="use-count" data-uses-for={tool.slug} hidden style="color:var(--ink-3)">·</span></p>
     </div>
@@ -199,7 +199,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
           Copy link
         </button>
       </div>
-      <p class="tool-contact-cta">Want it done for you? I build pages, cards & custom tools for your trade — <a href="/contact">email me</a>.</p>
+      <p class="tool-contact-cta">Want it done for you? I build pages, cards & custom tools for your trade — <a href="/contact/">email me</a>.</p>
       <div class="print-credit">Made with mainstreettoolbox.com — free calculators for small shops</div>
     </aside>
   </main>
@@ -223,7 +223,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
         ))}.</p>
     )}
     <p>When your prices look right, print the menu with the <a href="/menu-maker/">Menu Maker</a> — free templates,
-    PDF & PNG. Want us to set the whole system up for you? <a href="/services">Ask about concierge setup</a>.</p>
+    PDF & PNG. Want us to set the whole system up for you? <a href="/services/">Ask about concierge setup</a>.</p>
     {tool.slug === 'service-price-list-builder' && (
       <p>Prefer a ready-made file? The <a data-kofi="Price List Templates 10-Pack" href="https://ko-fi.com/s/d889e8caf6" target="_blank" rel="noopener">Price List Templates 10-Pack</a> gives
       you print-ready PDF plus editable spreadsheet versions for ten service trades — $5, instant download. Want just

@@ -59,7 +59,7 @@ import { INDUSTRY_META, byIndustry } from '../tools';
     return (
       <section class="section" style="padding-top:20px">
         <div class="container">
-          <div class="section-head"><h2 style="font-size:1.2rem">{meta.name}</h2><a href={meta.path}>Trade page →</a></div>
+          <div class="section-head"><h2 style="font-size:1.2rem">{meta.name}</h2><a href={`${meta.path}/`}>Trade page →</a></div>
           <div class="most-list">
             {id === 'restaurant' && (
               <a class="most-row" href="/menu-maker/">

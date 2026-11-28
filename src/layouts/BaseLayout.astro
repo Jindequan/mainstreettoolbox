@@ -5,7 +5,8 @@ interface Props { title: string; description: string; path?: string; bodyClass?:
 const { title, description, path = '/', bodyClass = '', noIndex = false, ogImage = '' } = Astro.props;
 const ogImageAbs = ogImage ? new URL(ogImage, Astro.site).toString() : '';
 const fontsUrl = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Inter:wght@400;500;600;700&display=swap';
-const canonical = new URL(path, Astro.site);
+const normPath = path === '/' ? '/' : (path.endsWith('/') ? path : `${path}/`);
+const canonical = new URL(normPath, Astro.site);
 const plausible = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
 const gsc = import.meta.env.PUBLIC_GSC_TOKEN;
 const ga = import.meta.env.PUBLIC_GA_ID;
@@ -65,10 +66,11 @@ const ga = import.meta.env.PUBLIC_GA_ID;
     <div class="container nav-in">
       <a class="logo" href="/"><span class="logo-mark"></span>Main Street Toolbox</a>
       <div class="nav-links">
-        <a href="/tools">Tools</a>
-        <a href="/services" class="nav-help">Get help</a>
-        <a href="/feedback" class="btn btn-secondary btn-sm">Feedback</a>
-        <a href="/contact" class="btn btn-primary btn-sm">Contact us</a>
+        <a href="/tools/">Tools</a>
+        <a href="/estimate-generator/">Estimate Generator</a>
+        <a href="/services/" class="nav-help">Get help</a>
+        <a href="/feedback/" class="btn btn-secondary btn-sm">Feedback</a>
+        <a href="/contact/" class="btn btn-primary btn-sm">Contact us</a>
       </div>
     </div>
   </nav>
@@ -79,9 +81,9 @@ const ga = import.meta.env.PUBLIC_GA_ID;
         <a class="logo" href="/"><span class="logo-mark"></span>Main Street Toolbox</a>
         <p style="margin-top:10px;max-width:20rem">Free calculators for Main Street, not Wall Street. Independent, ad-free, and built for small shops.</p>
       </div>
-      <div><h4>Trades</h4><a href="/restaurant">Restaurant</a><a href="/tools">All tools</a><a href="/services">Get help</a></div>
-      <div><h4>Company</h4><a href="/services">Concierge setup</a><a href="/contact">Contact</a><a href="https://ko-fi.com/devinjin/shop" target="_blank" rel="noopener">Shop — templates &amp; packs</a><a href="/feedback">Feedback & tool requests</a></div>
-      <div><h4>Legal</h4><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/affiliate-disclosure">Affiliate disclosure</a></div>
+      <div><h4>Trades</h4><a href="/cleaning/">Cleaning</a><a href="/lawn/">Lawn Care</a><a href="/construction/">Construction</a><a href="/restaurant/">Restaurant</a><a href="/tools/">All tools</a></div>
+      <div><h4>Company</h4><a href="/estimate-generator/">Estimate Generator</a><a href="/services/">Concierge setup</a><a href="/contact/">Contact</a><a href="https://ko-fi.com/devinjin/shop" target="_blank" rel="noopener">Shop — templates &amp; packs</a><a href="/feedback/">Feedback &amp; tool requests</a></div>
+      <div><h4>Legal</h4><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/affiliate-disclosure/">Affiliate disclosure</a></div>
     </div>
     <div class="container"><p class="foot-note">© {new Date().getFullYear()} Main Street Toolbox. Numbers are estimates for guidance only — not financial, legal or tax advice.</p></div>
   </footer>
@@ -97,7 +99,7 @@ const ga = import.meta.env.PUBLIC_GA_ID;
       gtag('event', 'contact_email_click', { link_location: loc });
     }, { passive: true });
     document.addEventListener('click', function (e) {
-      var a = e.target.closest ? e.target.closest('a[href="/contact"], a[href="/contact/"]') : null;
+      var a = e.target.closest ? e.target.closest('a[href="/contact/"], a[href="/contact/"]') : null;
       if (!a || typeof gtag !== 'function') return;
       var loc = a.closest('.nav') ? 'nav' : a.closest('footer') ? 'footer' : 'in_page';
       gtag('event', 'contact_page_nav', { link_location: loc });

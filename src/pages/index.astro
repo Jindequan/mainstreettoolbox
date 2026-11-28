@@ -66,11 +66,11 @@ const searchIndex = [
 
   <section class="section">
     <div class="container">
-      <div class="section-head"><h2>Pick your trade</h2><a href="/tools">All tools →</a></div>
+      <div class="section-head"><h2>Pick your trade</h2><a href="/tools/">All tools →</a></div>
       <div class="trades">
         {Object.entries(INDUSTRY_META).map(([id, meta]) => (
           meta.live ? (
-            <a class="trade" href={meta.path}>
+            <a class="trade" href={`${meta.path}/`}>
               <span><b>{meta.name}</b><span>{byIndustry(id).length} tools · {meta.blurb}</span></span>
               <span class="go">→</span>
             </a>
@@ -94,7 +94,7 @@ const searchIndex = [
 
   <section class="section most" style="border-top:1px solid var(--line)">
     <div class="container">
-      <div class="section-head"><h2>The essentials</h2><a href="/tools">See all →</a></div>
+      <div class="section-head"><h2>The essentials</h2><a href="/tools/">See all →</a></div>
       <div class="most-list" data-stats-sort>
         <a class="most-row" href="/menu-maker/" data-stats-slug="menu-maker">
           <span class="most-rank">1</span><b>Menu Maker</b><span class="tag">Restaurant</span>

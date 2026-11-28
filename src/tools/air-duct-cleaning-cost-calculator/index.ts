@@ -12,8 +12,8 @@ export default {
   industry: 'cleaning',
   name: 'Air Duct Cleaning Cost Calculator',
   tagline: 'Per-vent pricing with the minimum enforced — before the $99 whole-house ad does its thing. No signup.',
-  title: 'Air Duct Cleaning Cost Calculator — Free 2026 Price per Vent & Home Size',
-  description: 'Air duct cleaning costs $25–50 per vent with a $300–450 minimum — price by vent count and sanitizing add-on, with whole-home tiers for any house size. Free, instant, no signup.',
+  title: 'Air Duct Cleaning Cost Calculator & Online Quote (2026)',
+  description: 'Get an instant online air duct cleaning quote: $25–$50 per vent ($300–$450 minimum) with 2026 whole-home pricing by vent count and sanitizing add-ons.',
   result: { label: 'Suggested quote' },
   fields: [
     { id: 'vents', label: 'Supply + return vents', kind: 'number', default: 12, hint: 'walk the house and count them' },

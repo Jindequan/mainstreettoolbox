@@ -8,8 +8,8 @@ export default {
   industry: 'lawn',
   name: 'Christmas Light Pricing Calculator',
   tagline: 'Per foot by story and complexity, plus tree wraps — quote it before the season books up. No signup.',
-  title: 'Christmas Light Pricing Calculator — Free 2026 Cost per Foot Tool',
-  description: 'Price a Christmas light installation in seconds: per linear foot by story and complexity, tree wrapping included — with fair 2026 US ranges. Free, no signup.',
+  title: 'Christmas Light Pricing Calculator (2026 Per-Foot Quote)',
+  description: 'Price a 2026 Christmas light installation in seconds: $2–$6.50/ft roofline labor by story plus tree wraps ($50–$1,200). Instant quote, free, no signup.',
   result: { label: 'Suggested quote' },
   fields: [
     {

@@ -111,13 +111,44 @@ const HUB_CONTENT: Record<string, { question: string; intro: string; bands: [str
   },
 };
 const hub = HUB_CONTENT[industry!];
+const toolUnit = tools.length === 1 ? 'tool' : 'tools';
+const sampleTools = tools.length > 1 ? `${tools[0].name} and ${tools[1].name}` : tools[0].name;
+const hubDesc = `Free 2026 ${meta.name.toLowerCase()} calculators & benchmarks (${tools.length} ${toolUnit}), including ${sampleTools}. Instant, no signup.`;
+const hubUrl = new URL(`${meta.path}/`, Astro.site).toString();
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `Free ${meta.name} Calculators & Tools`,
+  description: hubDesc,
+  url: hubUrl,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: tools.length,
+    itemListElement: tools.map((t, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: t.name,
+      url: new URL(`/${t.industry}/${t.slug}/`, Astro.site).toString(),
+    })),
+  },
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: meta.name, item: hubUrl },
+  ],
+};
 ---
 <BaseLayout
   ogImage={heroImg}
   title={`Free ${meta.name} Calculators & Tools — Main Street Toolbox`}
-  description={`Free ${meta.name.toLowerCase()} tools: ${tools.map((t) => t.name).join(', ')} and more. Instant, free, no signup.`}
+  description={hubDesc}
   path={`${meta.path}/`}
 >
+  <script type="application/ld+json" set:html={JSON.stringify(collectionSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   <div class="industry-hero tall">
     <div class="industry-hero-bg" style={`background-image:linear-gradient(rgba(250,247,240,.82), rgba(250,247,240,.06)), url('${heroImg}')`}></div>
     <section class="section" style="padding-bottom:20px">
@@ -172,6 +203,6 @@ const hub = HUB_CONTENT[industry!];
 
   <section class="container explain" style="padding-top:8px">
     <h2>More on the workbench</h2>
-    <p>Every tool here runs in your browser — no account, nothing stored on our servers. If you run a {meta.name.toLowerCase()} business and want a tool we haven't built yet, <a href="/services">tell us what you'd need</a> — early input goes straight into the build list.</p>
+    <p>Every tool here runs in your browser — no account, nothing stored on our servers. If you run a {meta.name.toLowerCase()} business and want a tool we haven't built yet, <a href="/services/">tell us what you'd need</a> — early input goes straight into the build list.</p>
   </section>
 </BaseLayout>
