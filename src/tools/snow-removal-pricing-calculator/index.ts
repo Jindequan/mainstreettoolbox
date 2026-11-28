@@ -32,6 +32,7 @@ export default {
   ],
   params: {
     primaryLabel: 'Suggested quote',
+    estimateTrade: 'lawn-care-mowing',
     copy: {
       info: '2026 US residential plowing runs $30–75 per push by driveway size; full-season contracts $350–700; hourly shoveling $40–75. Quote a range and put the trigger depth in writing.',
     },

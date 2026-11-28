@@ -32,6 +32,7 @@ export default {
   ],
   params: {
     primaryLabel: 'Suggested quote',
+    estimateTrade: 'lawn-care-mowing',
     copy: {
       info: '2026 US installers charge $2–6.50 per linear foot of roofline labor by story and complexity, and $50–1,200 per tree wrapped. Most finished jobs land between $219 and $673.',
     },

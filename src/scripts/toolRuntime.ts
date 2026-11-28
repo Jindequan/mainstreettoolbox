@@ -294,12 +294,93 @@ if (bootEl) {
       location.href = `mailto:?subject=${encodeURIComponent(document.title)}&body=${encodeURIComponent(body)}`;
     });
 
+    const handoffBtn = document.querySelector<HTMLElement>('[data-act="send-to-estimate"]');
+    handoffBtn?.addEventListener('click', () => {
+      const { values, rows } = collect();
+      const res = compute(values, rows, params);
+      const trade = handoffBtn.dataset.trade || '';
+      const rawRange = res.primary.value.split('·')[0].trim();
+      const nums = Array.from(rawRange.matchAll(/\$([0-9,]+(?:\.[0-9]+)?)/g))
+        .map((m) => parseFloat(m[1].replace(/,/g, '')))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      const unitPrice = nums.length >= 2 ? Math.round(((nums[0] + nums[1]) / 2) * 100) / 100 : (nums[0] ?? 0);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const expDate = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+      const draftKey = 'mst_estimate_draft_v1';
+      let existing: Record<string, unknown> | null = null;
+      try {
+        const prev = localStorage.getItem(draftKey);
+        if (prev) existing = JSON.parse(prev) as Record<string, unknown>;
+      } catch { /* ignore */ }
+      const itemDesc = `${tool!.name} — ${rawRange}`;
+      const itemNote = (res.secondary ?? []).slice(0, 2).map((s) => `${s.label}: ${s.value}`).join(' · ');
+      const nextDraft = {
+        trade,
+        biz: (existing?.biz as Record<string, string>) ?? { name: '', phone: '', email: '', address: '', logo: '' },
+        client: (existing?.client as Record<string, string>) ?? { name: '', contact: '', address: '' },
+        estNo: (existing?.estNo as string) || `EST-${todayIso.replaceAll('-', '')}-01`,
+        date: todayIso,
+        expires: expDate,
+        lines: [{ id: `q-${Date.now().toString(36)}`, desc: itemDesc, note: itemNote, qty: 1, price: unitPrice }],
+        discountPct: 0,
+        taxPct: 0,
+        deposit: 0,
+        notes: (existing?.notes as string) || 'Estimate valid for 30 days. Adjust line items to match final job scope.',
+        showSignature: true,
+      };
+      try {
+        localStorage.setItem(draftKey, JSON.stringify(nextDraft));
+      } catch { /* ignore */ }
+      window.location.href = '/estimate-generator/';
+    });
+
     const saveBtn = document.querySelector<HTMLElement>('[data-act="save"]');
     saveBtn?.addEventListener('click', () => {
       saveDraft();
       const label = saveBtn.lastChild!;
       label.textContent = ' Saved ✓';
       setTimeout(() => (label.textContent = ' Save'), 1200);
+    });
+
+    const estLink = document.querySelector<HTMLAnchorElement>('#to-estimate-gen');
+    estLink?.addEventListener('click', () => {
+      try {
+        const { values, rows } = collect();
+        const res = compute(values, rows, params);
+        const nums = Array.from(res.primary.value.matchAll(/\$([0-9,]+(?:\.[0-9]+)?)/g))
+          .map((m) => parseFloat(m[1].replace(/,/g, '')))
+          .filter((n) => Number.isFinite(n) && n > 0);
+        const midPrice = nums.length
+          ? Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 100) / 100
+          : 0;
+        const trade = estLink.dataset.trade || '';
+        const existingRaw = localStorage.getItem('mst_estimate_draft_v1');
+        const existing = existingRaw ? JSON.parse(existingRaw) : null;
+        const newLine = {
+          id: 't' + Date.now().toString(36),
+          desc: tool!.name,
+          note: res.primary.value,
+          qty: 1,
+          price: midPrice,
+        };
+        const draft = existing && Array.isArray(existing.lines)
+          ? { ...existing, trade: trade || existing.trade || '', lines: [newLine, ...existing.lines.filter((x: { desc?: string }) => x?.desc)] }
+          : {
+              trade,
+              biz: { name: '', phone: '', email: '', address: '', logo: '' },
+              client: { name: '', contact: '', address: '' },
+              estNo: 'EST-' + new Date().toISOString().slice(0, 10).replaceAll('-', '') + '-01',
+              date: new Date().toISOString().slice(0, 10),
+              expires: '',
+              lines: [newLine],
+              discountPct: 0,
+              taxPct: 0,
+              deposit: 0,
+              notes: 'Estimate valid for 30 days. Any work outside the items above will be quoted before starting.',
+              showSignature: true,
+            };
+        localStorage.setItem('mst_estimate_draft_v1', JSON.stringify(draft));
+      } catch { /* ignore storage restrictions */ }
     });
 
     // —— 启动 ——

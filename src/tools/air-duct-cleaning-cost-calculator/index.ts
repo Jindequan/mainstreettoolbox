@@ -33,6 +33,7 @@ export default {
   ],
   params: {
     primaryLabel: 'Suggested quote',
+    estimateTrade: 'house-cleaning',
     copy: {
       info: 'US 2026: duct cleaning runs $25–50 per vent with a $300–450 whole-home minimum (Angi: $270–490 typical). A 1,500–2,500 sq ft home lands around $450–550; larger or two-system homes reach $700–1,000+. Any "$99 whole house" ad is bait — the minimum exists because the truck roll does.',
       sanitize: 'Deep clean with sanitizing runs $450–600 on the same vent count (CostEstimatePro; Angi). Sell it on smell and allergy complaints, not fear — and put the EPA line in writing: duct cleaning is only recommended when there is visible mold, debris or vermin in the ducts.',
