@@ -1,9 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-// Paste the live Ko-fi product URL here after publishing the listing
-// (Ko-fi → Shop → your product → Copy link). Empty = buy button not live yet.
-const KOFI_URL = '';
+const KOFI_URL = 'https://ko-fi.com/s/d889e8caf6';
 const PRICE = 5;
 const updated = 'September 2026';
 
@@ -38,7 +36,7 @@ const industries = [
         <p class="formats">10-page print-ready PDF + 10 editable CSV files (Excel / Google Sheets)</p>
       </div>
       {KOFI_URL ? (
-        <a class="btn-primary buy-btn" href={KOFI_URL} target="_blank" rel="noopener">Get the 10-pack — ${PRICE}</a>
+        <a class="btn-primary buy-btn" data-kofi="Price List Templates 10-Pack" href={KOFI_URL} target="_blank" rel="noopener">Get the 10-pack — ${PRICE}</a>
       ) : (
         <a class="btn-primary buy-btn" aria-disabled="true" href="#coming-soon">Buy link coming soon</a>
       )}
@@ -88,7 +86,7 @@ const industries = [
     <div class="final-cta" id="coming-soon">
       <h2>Put a price list in clients' hands today</h2>
       {KOFI_URL ? (
-        <a class="btn-primary buy-btn" href={KOFI_URL} target="_blank" rel="noopener">Get all 10 templates — ${PRICE}</a>
+        <a class="btn-primary buy-btn" data-kofi="Price List Templates 10-Pack" href={KOFI_URL} target="_blank" rel="noopener">Get all 10 templates — ${PRICE}</a>
       ) : (
         <p class="note">Checkout is being switched on — meanwhile use our <a href="/tools/">free pricing tools</a>.</p>
       )}
