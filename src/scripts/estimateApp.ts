@@ -347,7 +347,25 @@ export function initEstimateApp(root: HTMLElement): void {
     saveAndRender();
   });
 
-  $('#printBtn').addEventListener('click', () => window.print());
+  $('#printBtn').addEventListener('click', () => {
+    // Count explicit export intent, not a completed print, PDF save or paid order.
+    // Never transmit business/client names, line items or estimate amounts.
+    try {
+      const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+      if (typeof gtag === 'function') {
+        const trade = typeof state.trade === 'string' && Object.prototype.hasOwnProperty.call(DATA, state.trade)
+          ? state.trade
+          : 'custom';
+        gtag('event', 'estimate_print_initiated', {
+          tool_slug: 'estimate-generator',
+          trade,
+        });
+      }
+    } catch {
+      // Analytics is optional and must never prevent printing the estimate.
+    }
+    window.print();
+  });
 
   function renderAll() {
     renderLinesEditor();
