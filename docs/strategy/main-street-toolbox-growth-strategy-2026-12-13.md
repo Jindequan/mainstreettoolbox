@@ -277,10 +277,11 @@ Amazon Seller Forums 可以用来研究问题和官方规则，但其指南禁�
 
 当前最优先的不是增加更多分析图表，而是建立可信的经营漏斗。
 
-建议新增事件：
+已完成的测量修复（2026-12-13）：生产环境已新增 GA4 事件 tool_used，携带 tool_slug，仅在实际调用工具使用统计时触发；不发送用户输入的价格、客户姓名、SKU 或文件内容。FBA Converter 已有 fba_converter_completed 事件。
+
+后续建议补齐事件：
 - landing_page_view：识别真实入口
 - tool_started：工具启动
-- tool_completed：工具完成
 - export_downloaded：输出价值
 - estimate_generated：业务成果
 - cta_clicked：商业意向
@@ -309,7 +310,7 @@ Amazon Seller Forums 可以用来研究问题和官方规则，但其指南禁�
 ### 第 1–7 天：经营基础修复
 
 1. 对账 5.46k unique visitors 的来源和统计时间。
-2. 建立 GA4 + Worker 事件定义，保留隐私原则。
+2. 在已上线 tool_used 的基础上补齐 CTA、estimate、lead 事件定义，保留隐私原则。
 3. 修复 Concierge Setup 的真实提交入口。
 4. 将 Restaurant 专属的 $99 offer 与 Lawn/Property Maintenance 试点 offer 分开。
 5. 明确首页主客群和主 CTA。
