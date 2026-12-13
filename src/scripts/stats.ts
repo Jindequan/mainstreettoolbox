@@ -7,6 +7,14 @@ const sdk = getSDK();
 /** 记一次工具使用（每页面会话只上报一次；由调用方定义"使用"语义） */
 export function beaconUse(slug: string): void {
   sdk.usage.beacon(slug);
+
+  // GA4 is loaded only after a user interaction. beaconUse is called after
+  // the first real calculation, so this event measures an actual tool use
+  // without sending any user-entered values or business data.
+  const gtag = (window as Window & {
+    gtag?: (command: string, eventName: string, parameters?: Record<string, string>) => void;
+  }).gtag;
+  gtag?.('event', 'tool_used', { tool_slug: slug });
 }
 
 const fmt = (n: number): string => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(n));
