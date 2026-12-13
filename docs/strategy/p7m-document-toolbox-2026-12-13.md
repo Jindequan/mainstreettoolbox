@@ -1,6 +1,6 @@
 # P7M Document Toolbox — design, release and growth experiment
 
-Date: 2026-12-13. Status: implementation validated locally; release candidate.
+Date: 2026-12-13. Status: released to production; production edge check in progress.
 Parent asset: mainstreettoolbox.com. Do not register a separate domain for this experiment.
 
 ## Product and business design
@@ -35,3 +35,5 @@ Known limits: not a qualified signature validation service; no production vendor
 5. At 30 days compare impressions, clicks, qualified inquiries and external user feedback against cost. If no demand evidence, maintain the working free tools at low cost; do not expand to paid SaaS or new domains automatically. If traffic grows, test ad revenue based on actual eligible pageviews and measured RPM, not search impressions.
 
 References: https://pkijs.org/docs/api/classes/SignedData/ ; https://developers.google.com/search/docs/specialty/international/localized-versions ; https://support.google.com/adsense/answer/13554116 ; https://github.com/FatturaElettronica/FatturaElettronica.NET/blob/master/Test/Samples/IT01234567890_FPR02.xml
+
+Production release 580db0c: all six downloads succeeded on the live Italian page. Cloudflare Web Analytics attempted automatic beacon injection; the strict CSP blocked it. Added route-scoped Cache-Control: no-transform and explicit HTTP CSP for English and Italian P7M pages (Cloudflare documented automatic injection behavior: https://developers.cloudflare.com/web-analytics/get-started/). No global analytics configuration was changed.
