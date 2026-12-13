@@ -205,7 +205,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
         </a>
         <p class="estimate-handoff-note">Loads this line item into Free Estimate Generator (editable, no signup).</p>
       </div>
-      <p class="tool-contact-cta">Want it done for you? I build pages, cards & custom tools for your trade — <a href="/contact/">email me</a>.</p>
+      <p class="tool-contact-cta">Need a version using your own rates, branding or business rules? <a href={`/services/#${tool.industry === 'lawn' || tool.industry === 'cleaning' || tool.industry === 'construction' ? 'property' : tool.industry === 'restaurant' ? 'restaurant' : 'other'}`}>Request a custom quote</a>.</p>
       <div class="print-credit">Made with mainstreettoolbox.com — free calculators for small shops</div>
     </aside>
   </main>

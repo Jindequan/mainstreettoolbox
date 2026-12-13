@@ -96,7 +96,7 @@ const ga = import.meta.env.PUBLIC_GA_ID;
       var loc = a.classList.contains('contact-btn') ? 'contact_page'
         : a.closest('.result-card') ? 'tool_result_card'
         : 'other';
-      gtag('event', 'contact_email_click', { link_location: loc });
+      gtag('event', 'contact_email_click', { link_location: loc, service_offer: a.getAttribute('data-service-offer') || 'general' });
     }, { passive: true });
     document.addEventListener('click', function (e) {
       var a = e.target.closest ? e.target.closest('a[href="/contact/"], a[href="/contact/"]') : null;
