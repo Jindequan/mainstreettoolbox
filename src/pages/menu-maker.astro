@@ -10,7 +10,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   <div class="app">
     <aside class="side">
-      <div class="proto">Menu Workbench</div>
+      <h1 class="proto">Menu Maker</h1>
 
       <div class="tabs" role="tablist">
         <button class="tab sel" data-tab="content" type="button">Menu content</button>
@@ -126,7 +126,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <style is:global>
     .app{display:grid;grid-template-columns:420px 1fr;min-height:70vh}
     .side{border-right:1px solid var(--line);background:var(--card);padding:20px;overflow-y:auto;position:sticky;top:0;max-height:100vh}
-    .proto{font-size:12px;color:var(--amber);font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+    .proto{font-family:inherit;font-size:12px;color:var(--amber);font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin:0 0 12px;line-height:1.4}
     .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px}
     .tab{height:34px;border:0;border-radius:7px;background:none;font:600 13px "Inter";color:var(--ink-2);cursor:pointer}
     .tab.sel{background:var(--green);color:#FDFBF4}
