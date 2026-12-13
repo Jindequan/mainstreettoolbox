@@ -1,0 +1,7 @@
+---
+import P7MPage from '../../../../components/p7m/P7MPage.astro';
+import { routes } from '../../../../tools/p7m/routes';
+export function getStaticPaths(){return routes.map(route=>({params:{mode:route.it||undefined},props:{route}}));}
+const {route}=Astro.props;
+---
+<P7MPage lang="it" route={route}/>

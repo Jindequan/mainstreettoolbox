@@ -8,4 +8,6 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [sitemap()],
   build: { inlineStylesheets: 'auto' },
+  // Export libraries are dynamically loaded inside module workers, not the UI thread.
+  vite: { worker: { format: 'es' } },
 });

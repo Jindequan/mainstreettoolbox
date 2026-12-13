@@ -12,8 +12,13 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.0",
+    "asn1js": "4.1.0",
     "astro": "^5.0.0",
-    "exceljs": "4.4.0"
+    "exceljs": "4.4.0",
+    "fast-xml-parser": "5.12.1",
+    "jszip": "3.10.2",
+    "pdf-lib": "1.17.1",
+    "pkijs": "4.0.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
