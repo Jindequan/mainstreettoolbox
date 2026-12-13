@@ -58,6 +58,7 @@ export const SLUGS = new Set([
   'work-order-generator',
   'drywall-repair-cost-calculator',
   'dumpster-rental-cost-calculator',
+  'construction-cost-estimator',
   'popcorn-ceiling-removal-cost-calculator',
   'tree-removal-cost-calculator',
   'garage-door-spring-replacement-cost-calculator',
