@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { TOOLS, INDUSTRY_META, byIndustry } from '../tools';
+import { services,servicePath } from '../data/homeowner-prices';
 
 const searchIndex = [
   { n: 'Menu Maker', i: 'restaurant', t: 'design a printable menu', u: '/menu-maker/' },
   { n: 'Amazon FBA Box Content Converter', i: 'e-commerce', t: 'convert supplier packing lists into shipment-specific Amazon box content files', u: '/tools/amazon-fba-box-content-converter/' },
   { n: 'P7M File Reader', i: 'documents', t: 'free P7M to PDF, XML, FatturaPA invoices and batch ZIP', u: '/tools/p7m/' },
+  ...services.map(s=>({n:s.name+' cost',i:'homeowners',t:s.description,u:servicePath(s)})),
   ...TOOLS.map((t) => ({ n: t.name, i: t.industry, t: t.tagline, u: `/${t.industry}/${t.slug}/` })),
 ];
 ---
@@ -55,6 +57,7 @@ const searchIndex = [
     </div>
   </section>
 
+  <section class="section" style="padding-top:24px;padding-bottom:24px"><div class="container"><a class="flag-card" href="/homeowners/"><div><p class="flag-eyebrow">For homeowners</p><b>Know what home services should cost</b><p>Compare snow removal, lawn mowing, cleaning and other home-service prices. Check your quote for free.</p></div><span class="go">Compare home service costs →</span></a></div></section>
   <section class="flagship">
     <div class="container flagship-in">
       <div>

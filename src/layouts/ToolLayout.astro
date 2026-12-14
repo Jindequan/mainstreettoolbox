@@ -1,4 +1,5 @@
 ---
+import {services as homeownerServices,servicePath} from '../data/homeowner-prices';
 // 工具页通用模板 — 产品设计-v1.1 §3.1 的 15 条交互规格在此落地
 import BaseLayout from './BaseLayout.astro';
 import type { RegisteredTool } from '../lib/types';
@@ -205,6 +206,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
         </a>
         <p class="estimate-handoff-note">Loads this line item into Free Estimate Generator (editable, no signup).</p>
       </div>
+      {homeownerServices.filter(s=>s.proSlug===tool.slug).map(s=><p class="tool-contact-cta">Hiring rather than providing the service? <a href={servicePath(s)}>Compare {s.name.toLowerCase()} prices for your home →</a></p>)}
       <p class="tool-contact-cta">Need a version using your own rates, branding or business rules? <a href={`/services/#${tool.industry === 'lawn' || tool.industry === 'cleaning' || tool.industry === 'construction' ? 'property' : tool.industry === 'restaurant' ? 'restaurant' : 'other'}`}>Request a custom quote</a>.</p>
       <div class="print-credit">Made with mainstreettoolbox.com — free calculators for small shops</div>
     </aside>

@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServiceCards from '../../components/homeowners/ServiceCards.astro';
+import {services,servicePath,priceText,reviewed} from '../../data/homeowner-prices';
+import images from '../../data/homeowner-images.json';
+import {TOOLS} from '../../tools';
+export function getStaticPaths(){return services.map(x=>({params:{service:x.slug},props:{x}}));}
+const {x}=Astro.props;
+const img=images[x.slug.replace(/-cost$/,'') as keyof typeof images];
+const imagePath='/images/homeowners/'+x.slug.replace(/-cost$/,'')+'.webp';
+const current=x.scenarios[x.defaultScenario];
+const related=services.filter(v=>v.slug!==x.slug).sort((a,b)=>Number(b.group===x.group)-Number(a.group===x.group)).slice(0,3);
+const pro=TOOLS.find(t=>t.slug===x.proSlug);
+---
+<BaseLayout title={x.title+' | Main Street Toolbox'} description={x.description} path={servicePath(x)} ogImage={imagePath}>
+<main class="container hc-page">
+ <nav class="hc-crumb" aria-label="Breadcrumb"><a href="/homeowners/">Home service costs</a><span aria-hidden="true"> / </span>{x.name}</nav>
+ <div class="hc-hero">
+  <div class="hc-intro">
+   <span class="eyebrow">For homeowners · United States</span>
+   <h1>{x.title}</h1>
+   <div class="hc-price">
+    <span class="hc-price-label">Published price benchmark</span>
+    <div class="hc-big">{priceText(...x.headline)} <span>{x.unit}</span></div>
+    <p>{x.scope}</p>
+    <p class="hc-date">Reviewed {reviewed} · <a href="#price-sources">See price sources</a></p>
+   </div>
+   <a class="btn btn-primary hc-jump" href="#quote-check">Check my quote ↓</a>
+  </div>
+  <figure class="hc-photo">
+   <img src={imagePath} alt={x.imageAlt} width={img.width} height={img.height} fetchpriority="high" decoding="async"/>
+   <figcaption><a href={img.source}>{img.artist}</a> · <a href={img.licenseUrl}>{img.license}</a> · resized; cropped on display</figcaption>
+  </figure>
+ </div>
+ <section class="hc-check" id="quote-check" data-service={x.slug} data-scenarios={JSON.stringify(x.scenarios)}>
+  <div class="hc-check-head"><span class="eyebrow">Free quote checker</span><h2>What should you expect to pay?</h2><p>Choose the closest job. Compare only quotes covering the same work.</p></div>
+  <div class="hc-check-grid">
+   <div class="hc-controls">
+    <label for="hc-scenario">Your service or property</label>
+    <select id="hc-scenario">{x.scenarios.map((s,i)=><option value={i} selected={i===x.defaultScenario}>{s.label}</option>)}</select>
+    <label for="hc-quote">Your contractor’s quote (optional)</label>
+    <div class="hc-amount"><span aria-hidden="true">$</span><input id="hc-quote" type="number" inputmode="decimal" min="0.01" step="any" placeholder="Enter amount" aria-describedby="hc-unit"/></div>
+    <p class="hc-small" id="hc-unit">Enter the total {current.unit}, including comparable work.</p>
+    <button class="btn btn-primary" type="button" id="hc-compare">Compare price</button>
+    <p class="hc-small">Your amount stays in this browser. No contact information needed.</p>
+   </div>
+   <div class="hc-result" aria-live="polite" aria-atomic="true">
+    <span class="hc-price-label">Selected planning range</span>
+    <div class="hc-range" id="hc-range">{priceText(current.low,current.high)} <small>{current.unit}</small></div>
+    <p id="hc-basis">{current.basis}</p>
+    <div class="hc-band" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="hc-band-labels"><span>Below range</span><span>Within range</span><span>Above range</span></div>
+    <p id="hc-verdict" class="hc-verdict">Enter a quote to compare it with this benchmark.</p>
+    <p class="hc-small">This is a reference range, not a local appraisal or proof that a quote is fair. Location, access and scope matter.</p>
+   </div>
+  </div>
+  <noscript><p>JavaScript is required for the interactive comparison. The published scenario prices are below.</p></noscript>
+ </section>
+ <section class="hc-section">
+  <div class="hc-section-head"><h2>Price examples</h2><p>Typical published ranges for specific jobs, not contractor offers.</p></div>
+  <div class="hc-table-wrap"><table><thead><tr><th scope="col">Job scope</th><th scope="col">Estimated range</th></tr></thead><tbody>{x.scenarios.map(s=><tr><th scope="row">{s.label}</th><td><strong>{priceText(s.low,s.high)}</strong><small>{s.unit}</small></td></tr>)}</tbody></table></div>
+ </section>
+ <section class="hc-section">
+  <h2>Why the price changes</h2>
+  <div class="hc-factors">{x.factors.map(([title,desc],i)=><article><span>{String(i+1).padStart(2,'0')}</span><h3>{title}</h3><p>{desc}</p></article>)}</div>
+ </section>
+ <section class="hc-section hc-scope">
+  <div><h2>What the quote should cover</h2><ul>{x.included.map(v=><li>{v}</li>)}</ul></div>
+  <div><h2>Possible extra charges</h2><ul>{x.extras.map(v=><li>{v}</li>)}</ul></div>
+ </section>
+ <section class="hc-section hc-questions"><h2>Ask before you book</h2><ol>{x.ask.map(q=><li>{q}</li>)}</ol><button id="hc-copy" class="btn btn-secondary" type="button">Copy questions</button><span id="hc-copy-status" role="status"></span></section>
+ <section class="hc-section hc-faq"><h2>Common questions</h2>{x.faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</section>
+ <section class="hc-section hc-sources" id="price-sources"><h2>Price sources &amp; methodology</h2><p>Reviewed {reviewed}. We use public national US cost guides, select comparable job scopes, and calculate only where a source provides explicit rates. The sources are not our own transactions. Their samples and service definitions differ, so we do not average them into a false local price.</p><ul>{x.sources.map(s=><li><a href={s.url} rel="noopener noreferrer" target="_blank">{s.name} — cost guide</a><br/><span>{s.note}</span></li>)}</ul><p>Confirm sales tax, minimum fees, materials and included work with a local contractor. We do not currently match you with service providers.</p></section>
+ <section class="hc-section"><h2>Compare other home services</h2><ServiceCards items={related}/><p style="margin-top:18px"><a href="/homeowners/">All home service cost guides →</a></p></section>
+ {pro&&<aside class="hc-pro">Provide this service professionally? <a href={'/'+pro.industry+'/'+pro.slug+'/'}>Use our free {pro.name.toLowerCase()} →</a></aside>}
+</main>
+</BaseLayout>
+<script>
+import '../../scripts/homeownerQuote';
+</script>
+<style>
+.hc-page{max-width:1050px;padding-top:28px;padding-bottom:50px}
+.hc-crumb{color:var(--ink-2);font-size:.85rem;margin-bottom:24px}
+.hc-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:stretch}
+.hc-intro h1{font-size:clamp(2rem,3.8vw,2.85rem);line-height:1.14;margin:12px 0 19px}
+.hc-price{border:1px solid var(--line);border-radius:var(--r-m);padding:19px 20px;background:var(--card)}
+.hc-price-label{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:650;color:var(--ink-2)}
+.hc-big{font-size:clamp(2rem,4vw,3rem);font-weight:760;color:var(--green);letter-spacing:-.045em;line-height:1.25;font-variant-numeric:tabular-nums;margin:8px 0}
+.hc-big span{font-size:1rem;font-weight:550;letter-spacing:0;color:var(--ink-2);white-space:nowrap}
+.hc-price p{font-size:.94rem}.hc-date{font-size:.77rem!important;color:var(--ink-2);margin-top:9px}
+.hc-jump{margin-top:16px}
+.hc-photo{display:flex;flex-direction:column;margin:0;min-width:0}
+.hc-photo img{width:100%;height:100%;min-height:280px;max-height:375px;object-fit:cover;display:block;border-radius:var(--r-m)}
+.hc-photo figcaption{font-size:11px;color:var(--ink-2);margin-top:7px}
+.hc-check{margin-top:32px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-2);scroll-margin-top:20px}
+.hc-check h2,.hc-section h2{font-size:1.55rem;margin:8px 0 9px}
+.hc-check-head p,.hc-section-head p{color:var(--ink-2)}
+.hc-check-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:25px;margin-top:20px}
+.hc-controls{display:flex;flex-direction:column;gap:9px;align-items:stretch}
+.hc-controls label{font-weight:650;font-size:.91rem;margin-top:5px}
+.hc-controls select,.hc-amount{border:1px solid var(--line-2);border-radius:8px;background:#fff;min-height:46px;padding:10px 12px;font:inherit;color:var(--ink);width:100%}
+.hc-amount{display:flex;align-items:center;gap:9px}.hc-amount input{width:100%;min-width:0;border:0;padding:0;font:inherit;background:transparent;color:var(--ink);outline:0}.hc-amount:focus-within{outline:2px solid var(--green)}
+.hc-small{color:var(--ink-2);font-size:.79rem;line-height:1.55}
+.hc-controls button{margin-top:5px;align-self:flex-start}
+.hc-result{background:var(--green-tint);border:1px solid #c6d6c5;border-radius:12px;padding:20px;min-width:0}
+.hc-range{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:760;letter-spacing:-.04em;color:var(--green);font-variant-numeric:tabular-nums;margin:8px 0;line-height:1.15}.hc-range small{font-size:.88rem;font-weight:500;letter-spacing:0;color:var(--ink-2)}
+#hc-basis{font-size:.86rem;color:var(--ink-2)}
+.hc-band{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:18px}.hc-band span{height:10px;background:#b0b8c2;border-radius:3px}.hc-band span:nth-child(2){background:#34875b}.hc-band span:nth-child(3){background:#d1a06d}
+.hc-band-labels{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:.7rem;margin-top:5px;gap:4px}.hc-band-labels span:nth-child(2){text-align:center}.hc-band-labels span:last-child{text-align:right}
+.hc-verdict{margin:15px 0 10px;font-size:.94rem;font-weight:650}
+.hc-section{margin-top:36px}.hc-section-head{margin-bottom:12px}
+.hc-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}.hc-table-wrap table{width:100%;border-collapse:collapse;text-align:left}.hc-table-wrap th,.hc-table-wrap td{padding:12px 17px;border-bottom:1px solid var(--line);vertical-align:middle}.hc-table-wrap thead th{background:var(--paper-2);font-size:.79rem;text-transform:uppercase;letter-spacing:.04em}.hc-table-wrap tbody th{font-weight:500}.hc-table-wrap tr:last-child>*{border-bottom:0}.hc-table-wrap td{white-space:nowrap;color:var(--green);width:35%;font-variant-numeric:tabular-nums}.hc-table-wrap td small{display:block;font-size:.75rem;font-weight:400;color:var(--ink-2)}
+.hc-factors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.hc-factors article{padding:17px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.hc-factors article>span{color:var(--green);font-weight:700;font-size:.8rem}.hc-factors h3{font-size:1.15rem;margin:6px 0 8px}.hc-factors p{font-size:.88rem;color:var(--ink-2)}
+.hc-scope{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hc-scope>div{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:12px}.hc-scope h2{font-size:1.18rem}.hc-scope ul,.hc-questions ol,.hc-sources ul{padding-left:21px;margin:12px 0}.hc-scope li,.hc-questions li,.hc-sources li{margin:6px 0}
+.hc-questions{padding:20px;border:1px solid var(--line-2);border-radius:12px}.hc-questions button{margin-top:8px}#hc-copy-status{font-size:.8rem;margin-left:10px}
+.hc-faq details{border-bottom:1px solid var(--line);padding:13px 0}.hc-faq summary{cursor:pointer;font-weight:650}.hc-faq details p{margin-top:9px;color:var(--ink-2)}
+.hc-sources{color:var(--ink-2);font-size:.85rem}.hc-sources h2{color:var(--ink)}.hc-sources li a{font-weight:600;text-decoration:underline}.hc-pro{padding-top:22px;margin-top:30px;border-top:1px solid var(--line);color:var(--ink-2)}
+@media(max-width:700px){.hc-page{padding-top:18px}.hc-crumb{margin-bottom:15px}.hc-hero{grid-template-columns:1fr;gap:13px}.hc-intro h1{font-size:2rem;margin:8px 0 12px}.hc-photo{grid-row:1}.hc-photo img{height:185px;min-height:0}.hc-photo figcaption{font-size:10px}.hc-price{padding:14px}.hc-check{margin-top:22px;padding:15px}.hc-check-grid,.hc-scope{grid-template-columns:1fr;gap:15px}.hc-factors{grid-template-columns:1fr}.hc-factors article{padding:12px}.hc-section{margin-top:27px}.hc-table-wrap th,.hc-table-wrap td{padding:11px 10px;font-size:.86rem}.hc-check h2,.hc-section h2{font-size:1.35rem}}
+</style>

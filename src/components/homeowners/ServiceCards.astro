@@ -1,0 +1,27 @@
+---
+import {priceText,servicePath,type Service} from '../../data/homeowner-prices';
+import images from '../../data/homeowner-images.json';
+const {items}=Astro.props as {items:Service[]};
+---
+<div class="home-service-grid">
+{items.map(x=>{
+ const img=images[x.slug.replace(/-cost$/,'') as keyof typeof images];
+ return <a class="home-service-card" href={servicePath(x)}>
+ <img src={'/images/homeowners/'+x.slug.replace(/-cost$/,'')+'.webp'} alt={x.imageAlt} width={img.width} height={img.height} loading="lazy" decoding="async"/>
+ <div class="home-service-body"><span class="home-service-category">{x.group}</span><h3>{x.name}</h3><div class="home-service-price">{priceText(...x.headline)} <small>{x.unit}</small></div><p>{x.scope}</p><span class="home-service-link">Compare prices →</span></div>
+ </a>;
+})}
+</div>
+<details class="home-image-credits"><summary>Photo credits</summary><ul>{items.map(x=>{const img=images[x.slug.replace(/-cost$/,'') as keyof typeof images];return <li><a href={img.source}>{x.name}: {img.artist}</a> · <a href={img.licenseUrl}>{img.license}</a> · resized and displayed cropped</li>;})}</ul></details>
+<style>
+.home-image-credits{font-size:.73rem;color:var(--ink-2);margin-top:8px}.home-image-credits summary{cursor:pointer}.home-image-credits ul{padding-left:18px}
+.home-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.home-service-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-m);background:var(--card);overflow:hidden;color:var(--ink);box-shadow:var(--shadow-1)}
+.home-service-card:hover{text-decoration:none;border-color:var(--green);box-shadow:var(--shadow-2)}
+.home-service-card img{width:100%;height:174px;object-fit:cover;display:block}
+.home-service-body{padding:18px;display:flex;flex-direction:column;gap:9px;flex:1}
+.home-service-category{font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:650;color:var(--green)}
+.home-service-body h3{font-size:1.25rem}.home-service-price{font-size:1.45rem;font-weight:750;color:var(--green);font-variant-numeric:tabular-nums;letter-spacing:-.03em}.home-service-price small{font-size:.77rem;letter-spacing:0;font-weight:500;color:var(--ink-2)}.home-service-body p{font-size:.84rem;color:var(--ink-2);flex:1}.home-service-link{font-weight:650;font-size:.85rem;color:var(--green)}
+@media(max-width:820px){.home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.home-service-grid{grid-template-columns:1fr}.home-service-card{display:grid;grid-template-columns:114px 1fr}.home-service-card img{height:100%;min-height:154px}.home-service-body{padding:12px;gap:5px}.home-service-body h3{font-size:1.05rem}.home-service-price{font-size:1.25rem}}
+</style>

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServiceCards from '../../components/homeowners/ServiceCards.astro';
+import {services,reviewed} from '../../data/homeowner-prices';
+const groups=['Seasonal care','Yard care','Exterior maintenance','Indoor maintenance'];
+---
+<BaseLayout title="Home Service Cost Guides & Quote Checker — Main Street Toolbox" description="See what common home services cost, compare typical residential prices and check your contractor quote. Free, no signup, sourced US price guides." path="/homeowners/">
+<main class="container homeowner-hub">
+ <header class="hub-hero"><span class="eyebrow">For homeowners · US prices</span><h1>Know the price before you hire.</h1><p>Compare common home-service costs and check an actual quote against a published benchmark. Choose the job you need done.</p><div class="hub-note">Free quote checks · No signup · No contact details required</div></header>
+ {groups.map(g=><section class="hub-section"><h2>{g}</h2><ServiceCards items={services.filter(x=>x.group===g)}/></section>)}
+ <aside class="hub-method"><h2>Where the numbers come from</h2><p>We use published US residential cost guides, with individual source links, scope and review dates on each service page. Reviewed {reviewed}. These are planning benchmarks, not offers from contractors or local market quotes.</p><p>Run a service business? <a href="/tools/">Explore free pricing and business tools →</a></p></aside>
+</main>
+</BaseLayout>
+<style>
+.homeowner-hub{padding-top:48px;padding-bottom:56px}.hub-hero{max-width:760px;margin-bottom:38px}.hub-hero h1{font-size:clamp(2.2rem,5vw,3.6rem);margin:12px 0 15px}.hub-hero p{font-size:1.06rem;color:var(--ink-2);max-width:640px}.hub-note{display:inline-block;margin-top:18px;color:var(--green);font-size:.88rem;font-weight:650}.hub-section{margin-bottom:35px}.hub-section h2{font-size:1.5rem;margin:0 0 16px}.hub-method{border-top:1px solid var(--line);padding-top:24px;max-width:720px}.hub-method h2{margin-bottom:12px}.hub-method p+p{margin-top:12px}
+@media(max-width:600px){.homeowner-hub{padding-top:28px}}
+</style>

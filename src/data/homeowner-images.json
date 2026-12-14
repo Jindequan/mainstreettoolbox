@@ -1,0 +1,74 @@
+{
+  "snow-removal": {
+    "title": "26JanuarySnowDriveway.jpg",
+    "artist": "MWFwiki",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:26JanuarySnowDriveway.jpg",
+    "width": 600,
+    "height": 800
+  },
+  "lawn-mowing": {
+    "title": "Mowing a lush green lawn on a sunny day in a residential garden.jpg",
+    "artist": "Shixart1985",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mowing_a_lush_green_lawn_on_a_sunny_day_in_a_residential_garden.jpg",
+    "width": 1000,
+    "height": 666
+  },
+  "sprinkler-winterization": {
+    "title": "Sprinkler Irrigation - Sprinkler head.JPG",
+    "artist": "Anton",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sprinkler_Irrigation_-_Sprinkler_head.JPG",
+    "width": 1000,
+    "height": 666
+  },
+  "leaf-removal": {
+    "title": "Leaf rake and leaves.jpg",
+    "artist": "David Goehring",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leaf_rake_and_leaves.jpg",
+    "width": 1000,
+    "height": 663
+  },
+  "gutter-cleaning": {
+    "title": "Gutter in need of cleaning.jpg",
+    "artist": "User:Randall1022",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gutter_in_need_of_cleaning.jpg",
+    "width": 600,
+    "height": 800
+  },
+  "house-cleaning": {
+    "title": "Woman cleaning her home with a vacuum cleaner in a kitchen.jpg",
+    "artist": "Shixart1985",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Woman_cleaning_her_home_with_a_vacuum_cleaner_in_a_kitchen.jpg",
+    "width": 533,
+    "height": 800
+  },
+  "driveway-pressure-washing": {
+    "title": "Driveway-Cleaning-1-1.jpg",
+    "artist": "Cvcuk",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Driveway-Cleaning-1-1.jpg",
+    "width": 1000,
+    "height": 667
+  },
+  "dryer-vent-cleaning": {
+    "title": "Dryer Vent Cleaning Las Vegas.jpg",
+    "artist": "Revolff Vent Cleaning Las Vegas",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dryer_Vent_Cleaning_Las_Vegas.jpg",
+    "width": 600,
+    "height": 800
+  }
+}
