@@ -6,10 +6,10 @@ import { clamp, money, num } from '../../lib/types';
 export default {
   slug: 'sprinkler-blowout-cost-calculator',
   industry: 'lawn',
-  name: 'Sprinkler Blowout Cost Calculator',
-  tagline: 'Flat per visit or per zone — price winterization before the first freeze. No signup.',
-  title: 'Sprinkler Blowout Cost Calculator — Free 2026 Winterization Pricing',
-  description: 'Sprinkler blowouts run $60–150 per visit flat (average about $85), or $5–10 per zone. Price yours before the first freeze — free calculator, no signup.',
+  name: 'Sprinkler Blowout Pricing Calculator for Lawn Pros',
+  tagline: 'Set a per-visit base and per-zone rate for lawn-care jobs. No signup.',
+  title: 'Sprinkler Blowout Pricing Calculator for Lawn Pros',
+  description: 'Set a per-visit base and per-zone rate for sprinkler winterization jobs. Compare flat and per-zone pricing before you quote. Free, no signup.',
   result: { label: 'Suggested quote' },
   fields: [
     {

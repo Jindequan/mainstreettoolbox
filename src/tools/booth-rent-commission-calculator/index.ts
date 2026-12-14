@@ -4,10 +4,10 @@ import { calcBoothVsCommission } from '../../engines/split';
 export default {
   slug: 'booth-rent-commission-calculator',
   industry: 'salon',
-  name: 'Booth Rent vs Commission Calculator',
+  name: 'Booth Rent vs Commission Calculator for Salons',
   tagline: 'Which way you get paid more. No signup.',
-  title: 'Booth Rent vs Commission Calculator — Free tool for stylists & barbers',
-  description: 'Enter your weekly sales, the salon\'s commission split and the booth rent quote to see which pay structure leaves more in your pocket each month. Free, no signup.',
+  title: 'Booth Rent vs Commission Calculator for Salons',
+  description: 'Compare booth rent with commission using weekly sales, rent, supply costs and break-even revenue. Free calculator for salon owners and stylists, no signup.',
   result: { label: 'Better for you' },
   fields: [
     { id: 'weeklySales', label: 'Your weekly sales', kind: 'money', default: 2000, hint: 'services only, before tips' },

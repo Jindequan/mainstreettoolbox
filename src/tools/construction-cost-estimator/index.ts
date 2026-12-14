@@ -4,10 +4,10 @@ import { clamp, money, num } from '../../lib/types';
 export default {
   slug: 'construction-cost-estimator',
   industry: 'construction',
-  name: 'Construction Cost Estimator',
+  name: 'Home Construction Cost Estimator',
   tagline: 'Estimate building or remodeling cost per sq ft by project type and finish tier. Free, no signup.',
-  title: 'Construction Cost Estimator (2026 Price per Sq Ft)',
-  description: 'Estimate 2026 construction and remodeling costs per sq ft ($100–$350/sq ft standard builds, $45–$140/sq ft remodel/addition). Free, instant, no signup.',
+  title: 'Home Construction Cost Estimator (2026)',
+  description: 'Estimate home building and remodeling costs by square footage, project type and finish level. Compare labor and materials with this free calculator.',
   result: { label: 'Estimated project budget' },
   fields: [
     {

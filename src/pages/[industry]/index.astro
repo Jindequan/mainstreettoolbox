@@ -113,7 +113,33 @@ const HUB_CONTENT: Record<string, { question: string; intro: string; bands: [str
 const hub = HUB_CONTENT[industry!];
 const toolUnit = tools.length === 1 ? 'tool' : 'tools';
 const sampleTools = tools.length > 1 ? `${tools[0].name} and ${tools[1].name}` : tools[0].name;
-const hubDesc = `Free 2026 ${meta.name.toLowerCase()} calculators & benchmarks (${tools.length} ${toolUnit}), including ${sampleTools}. Instant, no signup.`;
+const HUB_SEO: Record<string,{title:string;description:string;heading:string}> = {
+  lawn: {title:'Lawn Care Pricing Calculators for Pros | Main Street Toolbox',description:'Free lawn care pricing tools for service pros: mowing, leaf cleanup, snow removal, sprinkler blowouts and seasonal estimates. Set your rates and build quotes.',heading:'Lawn care pricing calculators for pros'},
+  cleaning: {title:'Cleaning Business Pricing Calculators | Main Street Toolbox',description:'Free pricing calculators for cleaning pros: air ducts, pressure washing, gutters, dryer vents and cleaning estimates. Build quotes from your costs.',heading:'Cleaning business pricing calculators'},
+  construction: {title:'Home Improvement & Construction Cost Tools | Main Street Toolbox',description:'Free construction and home improvement calculators for labor, materials, painting, drywall and project estimates. Build a clearer quote before you bid.',heading:'Home improvement & construction cost calculators'}
+};
+const hubSeo=HUB_SEO[industry!] ?? {title:'Free '+meta.name+' Calculators & Tools — Main Street Toolbox',description:'Free 2026 '+meta.name.toLowerCase()+' calculators and benchmarks, including '+sampleTools+'. Instant, no signup.',heading:'Free '+meta.name+' calculators & tools'};
+const hubTitle=hubSeo.title;
+const hubDesc=hubSeo.description;
+const HOMEOWNER_LINKS: Record<string,{title:string;href:string;description:string}[]> = {
+ lawn:[
+  {title:'Lawn mowing cost by yard size',href:'/homeowners/lawn-mowing-cost/',description:'Homeowner prices for weekly and biweekly visits.'},
+  {title:'Leaf removal cost by yard size',href:'/homeowners/leaf-removal-cost/',description:'Fall cleanup ranges, hauling and disposal.'},
+  {title:'Driveway snow removal cost',href:'/homeowners/snow-removal-cost/',description:'Per-push and seasonal contract comparisons.'},
+  {title:'Sprinkler winterization cost',href:'/homeowners/sprinkler-winterization-cost/',description:'Blowout prices by zone count and system type.'}
+ ],
+ cleaning:[
+  {title:'House cleaning cost by home size',href:'/homeowners/house-cleaning-cost/',description:'Standard, deep-clean and move-out prices.'},
+  {title:'Gutter cleaning cost by home height',href:'/homeowners/gutter-cleaning-cost/',description:'One-, two- and three-story home benchmarks.'},
+  {title:'Driveway pressure washing cost',href:'/homeowners/driveway-pressure-washing-cost/',description:'Published prices by driveway square footage.'},
+  {title:'Dryer vent cleaning cost',href:'/homeowners/dryer-vent-cleaning-cost/',description:'Compare wall, second-floor and roof outlets.'}
+ ],
+ construction:[
+  {title:'Driveway pressure washing cost',href:'/homeowners/driveway-pressure-washing-cost/',description:'Homeowner pricing by surface area.'},
+  {title:'Gutter cleaning cost by home height',href:'/homeowners/gutter-cleaning-cost/',description:'Compare typical one- to three-story jobs.'}
+ ]
+};
+const homeownerLinks=HOMEOWNER_LINKS[industry!] ?? [];
 const hubUrl = new URL(`${meta.path}/`, Astro.site).toString();
 const collectionSchema = {
   '@context': 'https://schema.org',
@@ -143,7 +169,7 @@ const breadcrumbSchema = {
 ---
 <BaseLayout
   ogImage={heroImg}
-  title={`Free ${meta.name} Calculators & Tools — Main Street Toolbox`}
+  title={hubTitle}
   description={hubDesc}
   path={`${meta.path}/`}
 >
@@ -154,7 +180,7 @@ const breadcrumbSchema = {
     <section class="section" style="padding-bottom:20px">
       <div class="container">
         <span class="eyebrow">{meta.name}</span>
-        <h1 style="font-size:var(--fs-800);margin:12px 0 6px">Free {meta.name} calculators & tools</h1>
+        <h1 style="font-size:var(--fs-800);margin:12px 0 6px">{hubSeo.heading}</h1>
         <p style="color:var(--ink-2);max-width:38rem">{tools.length} tools that answer the questions you actually face — pricing, costs, quotes and margins. Type your numbers, get the answer.</p>
       </div>
     </section>
@@ -207,6 +233,15 @@ const breadcrumbSchema = {
     </section>
   )}
 
+  {homeownerLinks.length>0 && (
+    <section class="container explain" style="padding-top:8px">
+      <h2>For homeowners: compare the cost before you hire</h2>
+      <p>These guides cover the customer side of the same services. They use published US price ranges and show what to check in a contractor quote.</p>
+      <div class="most-list">
+        {homeownerLinks.map((item)=><a class="most-row" href={item.href}><b>{item.title}</b><span class="tag" style="border:none;background:none;padding:0">{item.description}</span><span class="use">free · sourced prices</span></a>)}
+      </div>
+    </section>
+  )}
   <section class="container explain" style="padding-top:8px">
     <h2>More on the workbench</h2>
     <p>Every tool here runs in your browser — no account, nothing stored on our servers. If you run a {meta.name.toLowerCase()} business and want a tool we haven't built yet, <a href="/services/">tell us what you'd need</a> — early input goes straight into the build list.</p>

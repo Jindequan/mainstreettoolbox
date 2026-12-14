@@ -11,10 +11,10 @@ import { clamp, money, num } from '../../lib/types';
 export default {
   slug: 'gutter-cleaning-price-calculator',
   industry: 'cleaning',
-  name: 'Gutter Cleaning Price Calculator',
-  tagline: 'Per-linear-foot pricing by story. No signup.',
-  title: 'Gutter Cleaning Cost Calculator — Free Price per Linear Foot Tool',
-  description: 'Gutter cleaning cost calculator: price by linear feet and story height — one-story $0.95–1.75/ft, two-story $1.00–2.50/ft — with yearly plan spend and gutter-guard guidance. Free, instant, no signup.',
+  name: 'Gutter Cleaning Pricing Calculator for Pros',
+  tagline: 'Set a minimum and price by linear feet, stories and access. No signup.',
+  title: 'Gutter Cleaning Pricing Calculator for Pros',
+  description: 'Price gutter cleaning by linear feet, home height and access. Set a minimum and add downspout or guard work. Free, no signup.',
   result: { label: 'Quote per cleaning' },
   fields: [
     { id: 'feet', label: 'Gutter length (linear feet)', kind: 'number', default: 175, hint: 'most homes: 150–200 ft' },

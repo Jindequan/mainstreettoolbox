@@ -17,10 +17,10 @@ const BANDS: Record<string, { lo: number; hi: number; label: string }> = {
 export default {
   slug: 'leaf-removal-cost-calculator',
   industry: 'lawn',
-  name: 'Leaf Removal Cost Calculator',
-  tagline: 'Flat quote vs crew hours — both in one pass. No signup.',
-  title: 'Leaf Removal Cost Calculator – How Much Does Leaf Cleanup Cost? Free',
-  description: 'Leaf removal costs $115–185 for 1/6 acre up to $400–925 per acre; crews run $40–75/hour. Price your job both ways — flat quote or crew hours. Free, no signup.',
+  name: 'Leaf Cleanup Pricing Calculator for Lawn Pros',
+  tagline: 'Compare flat-rate pricing with crew hours, hauling and disposal. No signup.',
+  title: 'Leaf Cleanup Pricing Calculator for Lawn Pros',
+  description: 'Price fall leaf cleanup by yard size, crew hours and hauling. Compare flat-rate and hourly quotes before you book. Free, no signup.',
   result: { label: 'Suggested flat quote' },
   fields: [
     {

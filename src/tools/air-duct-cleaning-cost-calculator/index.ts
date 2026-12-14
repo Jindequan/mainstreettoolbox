@@ -10,10 +10,10 @@ import { clamp, money, num } from '../../lib/types';
 export default {
   slug: 'air-duct-cleaning-cost-calculator',
   industry: 'cleaning',
-  name: 'Air Duct Cleaning Cost Calculator',
-  tagline: 'Per-vent pricing with the minimum enforced — before the $99 whole-house ad does its thing. No signup.',
-  title: 'Online Air Duct Cleaning Quote Calculator',
-  description: 'Estimate air duct cleaning at $25–$50 per vent with a $300–$450 whole-home minimum. Compare system count and sanitizing in a free calculator, no signup.',
+  name: 'Air Duct Cleaning Quote Calculator for US Pros',
+  tagline: 'Build a US quote by vent count, system size and sanitizing. No signup.',
+  title: 'Air Duct Cleaning Quote Calculator for US Pros',
+  description: 'Build a US air duct cleaning quote by vent count, system size and sanitizing. Compare the total with your minimum job price. Free, no signup.',
   result: { label: 'Suggested quote' },
   fields: [
     { id: 'vents', label: 'Supply + return vents', kind: 'number', default: 12, hint: 'walk the house and count them' },

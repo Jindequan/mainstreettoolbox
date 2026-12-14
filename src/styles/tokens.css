@@ -409,3 +409,8 @@ footer.site { padding: 44px 0 56px; color: var(--ink-2); font-size: var(--fs-400
 .doc-r b { margin-left: auto; font-variant-numeric: tabular-nums; }
 .doc-t { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--ink); font: 640 1rem var(--font-display); }
 .doc-note { font-size: 11px; color: var(--ink-3); margin-top: 8px; }
+
+/* Long result labels must wrap on small screens; never force a result card wider than the viewport. */
+@media (max-width: 600px) {
+  .result-sub .rs-pair { white-space: normal; overflow-wrap: anywhere; }
+}

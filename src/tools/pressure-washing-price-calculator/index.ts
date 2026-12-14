@@ -4,10 +4,10 @@ import { clamp, money, num } from '../../lib/types';
 export default {
   slug: 'pressure-washing-price-calculator',
   industry: 'cleaning',
-  name: 'Pressure Washing Price Calculator',
-  tagline: 'Price the job by surface, not by guess. No signup.',
-  title: 'Pressure Washing Price Calculator — Free Power Washing Cost Estimator',
-  description: 'Price a pressure washing or power washing job in seconds: driveway, house siding, deck or patio by square feet — with a fair cost range, time estimate and per-sqft rate. Free, no signup.',
+  name: 'Pressure Washing Pricing Calculator for Pros',
+  tagline: 'Price each job by surface, square footage and minimum charge. No signup.',
+  title: 'Pressure Washing Pricing Calculator for Pros',
+  description: 'Set rates by surface, square footage and job minimum. Build a pressure washing quote that covers labor, chemicals and setup. Free, no signup.',
   result: { label: 'Suggested quote' },
   fields: [
     {

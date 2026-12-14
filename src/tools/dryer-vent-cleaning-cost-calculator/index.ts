@@ -16,10 +16,10 @@ const BANDS: Record<string, { lo: number; hi: number; label: string }> = {
 export default {
   slug: 'dryer-vent-cleaning-cost-calculator',
   industry: 'cleaning',
-  name: 'Dryer Vent Cleaning Cost Calculator',
-  tagline: 'Price per vent by location, before the $49 special turns into a $300 upsell. No signup.',
-  title: 'Dryer Vent Cleaning Cost Calculator — Free 2026 Price per Vent',
-  description: 'Dryer vent cleaning costs $100–350 per vent in 2026 — price by location (ground $100–250, second floor $130–300, roof $150–350) and vent count. Free, instant, no signup.',
+  name: 'Dryer Vent Cleaning Pricing Calculator for Pros',
+  tagline: 'Set a service minimum and price by outlet location and access. No signup.',
+  title: 'Dryer Vent Cleaning Pricing Calculator for Pros',
+  description: 'Price dryer vent cleaning by outlet location, duct length and access. Set a service minimum and quote add-on work. Free, no signup.',
   result: { label: 'Suggested quote' },
   fields: [
     { id: 'vents', label: 'How many dryer vents', kind: 'number', default: 1, hint: 'most homes: 1' },

@@ -11,8 +11,11 @@ const imagePath='/images/homeowners/'+x.slug.replace(/-cost$/,'')+'.webp';
 const current=x.scenarios[x.defaultScenario];
 const related=services.filter(v=>v.slug!==x.slug).sort((a,b)=>Number(b.group===x.group)-Number(a.group===x.group)).slice(0,3);
 const pro=TOOLS.find(t=>t.slug===x.proSlug);
+const serviceUrl=new URL(servicePath(x),Astro.site).toString();
+const breadcrumbSchema={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Home','item':new URL('/',Astro.site).toString()},{'@type':'ListItem','position':2,'name':'Home service costs','item':new URL('/homeowners/',Astro.site).toString()},{'@type':'ListItem','position':3,'name':x.name,'item':serviceUrl}]};
 ---
-<BaseLayout title={x.title+' | Main Street Toolbox'} description={x.description} path={servicePath(x)} ogImage={imagePath}>
+<BaseLayout title={x.seoTitle} description={x.seoDescription} path={servicePath(x)} ogImage={imagePath}>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
 <main class="container hc-page">
  <nav class="hc-crumb" aria-label="Breadcrumb"><a href="/homeowners/">Home service costs</a><span aria-hidden="true"> / </span>{x.name}</nav>
  <div class="hc-hero">
@@ -56,6 +59,16 @@ const pro=TOOLS.find(t=>t.slug===x.proSlug);
   </div>
   <noscript><p>JavaScript is required for the interactive comparison. The published scenario prices are below.</p></noscript>
  </section>
+ {x.slug==='sprinkler-winterization-cost' && <section class="hc-section hc-source-comparison">
+  <h2>Why sprinkler winterization price guides differ</h2>
+  <p>Published national estimates use different project samples and zone assumptions. Keep the sources separate rather than treating them as one average.</p>
+  <div class="hc-factors">
+   <article><span>HOMEGUIDE</span><h3>$50–$150</h3><p>Blowout or manual drain for up to 12 zones; typically $5–$10 per additional zone.</p><a href="https://homeguide.com/costs/winterize-sprinkler-system-cost" target="_blank" rel="noopener noreferrer">See HomeGuide methodology →</a></article>
+   <article><span>ANGI · 2026</span><h3>$56–$133</h3><p>$91 reported average across 8,225 verified projects; extra zones may add $10–$20 each.</p><a href="https://www.angi.com/articles/how-much-cost-winterize-sprinkler-system.htm" target="_blank" rel="noopener noreferrer">See Angi project data →</a></article>
+   <article><span>HOW TO COMPARE</span><h3>Same system, same scope</h3><p>Confirm zone count, pump or backflow work, blowout method and spring startup before comparing two quotes.</p></article>
+  </div>
+  <p class="hc-small">The quote checker above uses the HomeGuide scenarios as its selected calculation basis. Angi is an independent cross-check, not blended into that range.</p>
+ </section>}
  <section class="hc-section">
   <div class="hc-section-head"><h2>Price examples</h2><p>Typical published ranges for specific jobs, not contractor offers.</p></div>
   <div class="hc-table-wrap"><table><thead><tr><th scope="col">Job scope</th><th scope="col">Estimated range</th></tr></thead><tbody>{x.scenarios.map(s=><tr><th scope="row">{s.label}</th><td><strong>{priceText(s.low,s.high)}</strong><small>{s.unit}</small></td></tr>)}</tbody></table></div>
@@ -110,7 +123,7 @@ import '../../scripts/homeownerQuote';
 .hc-verdict{margin:15px 0 10px;font-size:.94rem;font-weight:650}
 .hc-section{margin-top:36px}.hc-section-head{margin-bottom:12px}
 .hc-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}.hc-table-wrap table{width:100%;border-collapse:collapse;text-align:left}.hc-table-wrap th,.hc-table-wrap td{padding:12px 17px;border-bottom:1px solid var(--line);vertical-align:middle}.hc-table-wrap thead th{background:var(--paper-2);font-size:.79rem;text-transform:uppercase;letter-spacing:.04em}.hc-table-wrap tbody th{font-weight:500}.hc-table-wrap tr:last-child>*{border-bottom:0}.hc-table-wrap td{white-space:nowrap;color:var(--green);width:35%;font-variant-numeric:tabular-nums}.hc-table-wrap td small{display:block;font-size:.75rem;font-weight:400;color:var(--ink-2)}
-.hc-factors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.hc-factors article{padding:17px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.hc-factors article>span{color:var(--green);font-weight:700;font-size:.8rem}.hc-factors h3{font-size:1.15rem;margin:6px 0 8px}.hc-factors p{font-size:.88rem;color:var(--ink-2)}
+.hc-source-comparison .hc-factors a{display:inline-block;margin-top:9px;font-size:.8rem;font-weight:650}.hc-factors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.hc-factors article{padding:17px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.hc-factors article>span{color:var(--green);font-weight:700;font-size:.8rem}.hc-factors h3{font-size:1.15rem;margin:6px 0 8px}.hc-factors p{font-size:.88rem;color:var(--ink-2)}
 .hc-scope{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hc-scope>div{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:12px}.hc-scope h2{font-size:1.18rem}.hc-scope ul,.hc-questions ol,.hc-sources ul{padding-left:21px;margin:12px 0}.hc-scope li,.hc-questions li,.hc-sources li{margin:6px 0}
 .hc-questions{padding:20px;border:1px solid var(--line-2);border-radius:12px}.hc-questions button{margin-top:8px}#hc-copy-status{font-size:.8rem;margin-left:10px}
 .hc-faq details{border-bottom:1px solid var(--line);padding:13px 0}.hc-faq summary{cursor:pointer;font-weight:650}.hc-faq details p{margin-top:9px;color:var(--ink-2)}

@@ -2,7 +2,7 @@
 // Never mix per-visit, per-season, or per-hour prices in quote comparisons.
 export type Scenario={label:string;low:number;high:number;unit:string;basis:string};
 type Source={name:string;url:string;note:string};
-export type Service={slug:string;name:string;title:string;description:string;imageAlt:string;group:string;headline:[number,number];unit:string;scope:string;scenarios:Scenario[];defaultScenario:number;factors:[string,string][];included:string[];extras:string[];ask:string[];faq:[string,string][];sources:Source[];proSlug:string;keyword:string};
+export type Service={slug:string;name:string;title:string;description:string;seoTitle:string;seoDescription:string;imageAlt:string;group:string;headline:[number,number];unit:string;scope:string;scenarios:Scenario[];defaultScenario:number;factors:[string,string][];included:string[];extras:string[];ask:string[];faq:[string,string][];sources:Source[];proSlug:string;keyword:string};
 const s=(label:string,low:number,high:number,unit:string,basis:string):Scenario=>({label,low,high,unit,basis});
 const hg=(path:string,note:string):Source=>({name:'HomeGuide',url:'https://homeguide.com/costs/'+path,note});
 const angi=(path:string,note:string):Source=>({name:'Angi',url:'https://www.angi.com/articles/'+path,note});
@@ -10,6 +10,7 @@ export const reviewed='December 14, 2026';
 export const services:Service[]=[
 {
  slug:'sprinkler-winterization-cost',name:'Sprinkler winterization',title:'Sprinkler Blowout Cost: How Much to Winterize 6–12 Zones?',description:'Compare sprinkler blowout prices by system size, method and extra zones. Check your winterization quote against published US prices.',
+ seoTitle:'Sprinkler Blowout Cost for Homeowners (2026)',seoDescription:'Compare US sprinkler blowout prices for 6–12 zones, extra zones and pump systems. Check your winterization quote against published HomeGuide and Angi ranges.',
  imageAlt:'An irrigation sprinkler head spraying water',group:'Seasonal care',headline:[50,150],unit:'per visit',scope:'Standard residential blowout, up to 12 zones (HomeGuide).',defaultScenario:0,
  scenarios:[s('Standard blowout, up to 12 zones',50,150,'per visit','HomeGuide standard blowout range'),s('14 zones',60,170,'per visit','Standard range + 2 extra zones at $5–$10 each'),s('16 zones',70,190,'per visit','Standard range + 4 extra zones at $5–$10 each'),s('Lake pump system',100,170,'per visit','HomeGuide pump system range'),s('Manual draining',75,150,'per visit','HomeGuide manual drain range'),s('Winterization + spring startup',140,180,'per plan','HomeGuide plan for 1–5 zones')],
  factors:[['Zones','More zones mean additional labor; some companies include only six in the base fee.'],['System type','Pumps, backflow equipment and complicated layouts can raise the cost.'],['Timing','A last-minute appointment before a freeze can cost more.']],
@@ -19,6 +20,7 @@ export const services:Service[]=[
 },
 {
  slug:'snow-removal-cost',name:'Snow removal',title:'Driveway Snow Removal Cost: Per Visit vs. Seasonal Prices',description:'See what driveway plowing, snow blowing and seasonal snow service typically cost. Compare a per-push or seasonal quote for your home.',
+ seoTitle:'Driveway Snow Removal Cost (2026)',seoDescription:'Compare US driveway snow removal prices per push, per storm and per season. Check whether plowing, sidewalks and salt are included before you hire.',
  imageAlt:'A residential driveway partially cleared of winter snow',group:'Seasonal care',headline:[30,70],unit:'per visit',scope:'Basic residential driveway plowing (HomeGuide).',defaultScenario:0,
  scenarios:[s('Driveway plowing only',30,70,'per visit','HomeGuide basic driveway clearing'),s('Driveway + sidewalk',30,100,'per visit','HomeGuide combined clearing range'),s('Steep or gravel driveway, snow blowing',50,100,'per visit','HomeGuide difficult driveway range; may exceed $100'),s('Snow blowing, standard visit',40,75,'per visit','HomeGuide snow blower service range'),s('Seasonal driveway contract',200,600,'per season','HomeGuide seasonal plan; may cap visits'),s('Driveway plow + one salting application (1,000 sq ft)',50,135,'per visit','Sum of $30–$70 plow and $20–$65 salt ranges')],
  factors:[['Driveway and access','Longer, steeper or gravel drives can require extra time and different equipment.'],['Snow depth','Repeated pushes or deep snow may be billed separately.'],['Contract terms','Check trigger depth, maximum visits, walks and de-icing.']],
@@ -28,6 +30,7 @@ export const services:Service[]=[
 },
 {
  slug:'lawn-mowing-cost',name:'Lawn mowing',title:'Lawn Mowing Cost by Yard Size & Frequency: ¼ to 1 Acre',description:'Compare weekly and biweekly grass-cutting prices by mowable lawn size. Check what you should expect to pay per visit.',
+ seoTitle:'Lawn Mowing Cost by Yard Size (2026)',seoDescription:'Compare US lawn mowing prices by yard size and weekly or biweekly visits. Check a contractor quote against published per-visit ranges.',
  imageAlt:'A lawn mower cutting a green residential lawn',group:'Yard care',headline:[45,65],unit:'per visit',scope:'Quarter-acre lawn, weekly mowing (HomeGuide).',defaultScenario:1,
  scenarios:[s('⅛ acre · weekly',30,40,'per visit','HomeGuide weekly ⅛-acre range'),s('¼ acre · weekly',45,65,'per visit','HomeGuide weekly ¼-acre range'),s('¼ acre · every two weeks',60,85,'per visit','HomeGuide biweekly ¼-acre range'),s('½ acre · weekly',50,75,'per visit','HomeGuide weekly ½-acre range'),s('½ acre · every two weeks',65,100,'per visit','HomeGuide biweekly ½-acre range'),s('1 acre · weekly',60,100,'per visit','HomeGuide weekly 1-acre range'),s('1 acre · every two weeks',80,150,'per visit','HomeGuide biweekly 1-acre range'),s('Overgrown lawn / first cut',70,150,'per visit','HomeGuide one-time overgrown mowing range')],
  factors:[['Mowable area','Price depends on grass area, not the full lot including the house and drive.'],['Frequency','Longer grass between visits can make a single cut more expensive.'],['Access and terrain','Slopes, gates and obstacles affect mowing and trimming time.']],
@@ -37,6 +40,7 @@ export const services:Service[]=[
 },
 {
  slug:'leaf-removal-cost',name:'Leaf removal',title:'Leaf Cleanup Cost by Yard Size: ¼ Acre, ½ Acre & More',description:'Find a leaf-removal budget by yard size and check whether your fall cleanup quote includes hauling and disposal.',
+ seoTitle:'Leaf Removal Cost by Yard Size (2026)',seoDescription:'Compare US leaf cleanup prices for quarter-acre, half-acre and one-acre yards. See how hauling, leaf volume and disposal affect your fall cleanup quote.',
  imageAlt:'A leaf rake beside a pile of fallen autumn leaves',group:'Yard care',headline:[200,400],unit:'per cleanup',scope:'Quarter-acre residential yard (HomeGuide).',defaultScenario:1,
  scenarios:[s('5,000 sq ft',150,350,'per cleanup','HomeGuide 5,000 sq ft range'),s('¼ acre',200,400,'per cleanup','HomeGuide quarter-acre range'),s('½ acre',300,500,'per cleanup','HomeGuide half-acre range'),s('¾ acre',350,700,'per cleanup','HomeGuide three-quarter-acre range'),s('1 acre',450,1000,'per cleanup','HomeGuide one-acre range')],
  factors:[['Yard size','More ground usually means more labor and equipment time.'],['Leaf volume','Tree coverage and wet, matted leaves make collection harder.'],['Disposal','Bagging and transporting leaves can change the final bill.']],
@@ -46,6 +50,7 @@ export const services:Service[]=[
 },
 {
  slug:'gutter-cleaning-cost',name:'Gutter cleaning',title:'Gutter Cleaning Cost for a 1-, 2- or 3-Story House',description:'Compare gutter cleaning quotes by home height and typical gutter length. See which extra services may affect the bill.',
+ seoTitle:'Gutter Cleaning Cost by Home Height (2026)',seoDescription:'Compare US gutter cleaning prices by home height and linear feet. Check whether downspouts, guards and debris disposal are included.',
  imageAlt:'Leaves and debris accumulated in a residential rain gutter',group:'Exterior maintenance',headline:[119,234],unit:'per job',scope:'National typical project range (Angi, 2026).',defaultScenario:1,
  scenarios:[s('One-story home',145,250,'per job','Angi 2026 typical project range by height'),s('Two-story home',180,360,'per job','Angi 2026 typical project range by height'),s('Three-story home',210,450,'per job','Angi 2026 typical project range by height'),s('150 ft, one story (length-based)',143,188,'per job','150 ft × $0.95–$1.25/ft, rounded; minimum fees may apply'),s('150 ft, two stories (length-based)',150,278,'per job','150 ft × $1.00–$1.85/ft, rounded; minimum fees may apply')],
  factors:[['Height','Higher gutters take more time and safe access equipment.'],['Gutter length','Long runs and complicated rooflines increase the work.'],['Condition','Heavy debris, clogs and installed guards may need additional work.']],
@@ -55,6 +60,7 @@ export const services:Service[]=[
 },
 {
  slug:'house-cleaning-cost',name:'House cleaning',title:'House Cleaning Cost for a 2- or 3-Bedroom Home',description:'Compare standard, deep and move-out cleaning prices for common home sizes. Check your cleaner’s quote by rooms and scope.',
+ seoTitle:'House Cleaning Cost by Home Size (2026)',seoDescription:'Compare US house cleaning prices for standard, deep and move-out visits. Check a 2- to 4-bedroom quote against published price ranges.',
  imageAlt:'A person vacuuming a home kitchen floor',group:'Indoor maintenance',headline:[135,180],unit:'per visit',scope:'Standard cleaning of a 3-bedroom, 2-bath home (HomeGuide).',defaultScenario:1,
  scenarios:[s('2 bed / 2 bath · standard',95,130,'per visit','HomeGuide room-based standard cleaning'),s('3 bed / 2 bath · standard',135,180,'per visit','HomeGuide room-based standard cleaning'),s('4 bed / 3 bath · standard',140,200,'per visit','HomeGuide room-based standard cleaning'),s('2 bed / 2 bath · deep clean',135,195,'per visit','HomeGuide room-based deep cleaning'),s('3 bed / 2 bath · deep clean',180,280,'per visit','HomeGuide room-based deep cleaning'),s('3 bed / 2 bath · move-out',180,300,'per visit','HomeGuide room-based move-out cleaning'),s('3 bed / 2 bath · standard + oven',150,215,'per visit','Standard range + $15–$35 oven add-on')],
  factors:[['Rooms and bathrooms','More surfaces and bathrooms require more time.'],['Cleaning type','Deep and move-out work generally includes additional tasks.'],['Condition and frequency','Clutter, a first visit and infrequent cleaning can raise labor time.']],
@@ -64,6 +70,7 @@ export const services:Service[]=[
 },
 {
  slug:'driveway-pressure-washing-cost',name:'Driveway pressure washing',title:'Pressure Wash Driveway Cost: 400, 600 & 1,000 Sq Ft',description:'Estimate a driveway pressure washing budget by surface area. Compare your quote with published square-foot rates and check minimum fees.',
+ seoTitle:'Driveway Pressure Washing Cost (2026)',seoDescription:'Compare US driveway pressure washing prices by square footage. Check surface type, stain treatment and minimum visit fees before booking.',
  imageAlt:'A pressure washer cleaning block paving on a driveway',group:'Exterior maintenance',headline:[180,330],unit:'per job',scope:'600 sq ft driveway, using Angi’s published $0.30–$0.55 per sq ft.',defaultScenario:1,
  scenarios:[s('400 sq ft',120,220,'per job','400 × $0.30–$0.55/sq ft'),s('600 sq ft',180,330,'per job','600 × $0.30–$0.55/sq ft'),s('800 sq ft',240,440,'per job','800 × $0.30–$0.55/sq ft'),s('1,000 sq ft',300,550,'per job','1,000 × $0.30–$0.55/sq ft'),s('1,200 sq ft',360,660,'per job','1,200 × $0.30–$0.55/sq ft')],
  factors:[['Area','Square footage is a common basis for the quote.'],['Surface and stains','Pavers, oil stains and heavy growth can need different cleaning methods.'],['Minimum visit fee','Small driveways can cost more than their area alone suggests.']],
@@ -73,6 +80,7 @@ export const services:Service[]=[
 },
 {
  slug:'dryer-vent-cleaning-cost',name:'Dryer vent cleaning',title:'Dryer Vent Cleaning Cost: Wall Vent vs. Roof Vent',description:'Compare dryer exhaust cleaning costs by vent location and check whether a quoted service includes the full exhaust duct.',
+ seoTitle:'Dryer Vent Cleaning Cost by Outlet (2026)',seoDescription:'Compare US dryer vent cleaning prices for wall, second-floor and roof outlets. Check whether the full exhaust duct is included in the quote.',
  imageAlt:'Lint buildup removed from a clothes dryer vent',group:'Indoor maintenance',headline:[80,185],unit:'per job',scope:'Standard residential dryer exhaust cleaning (HomeGuide).',defaultScenario:0,
  scenarios:[s('Basement or first-floor vent',80,150,'per job','HomeGuide first-floor vent range'),s('Second-floor vent',110,185,'per job','HomeGuide second-floor vent range'),s('Roof outlet',150,250,'per job','HomeGuide roof-access vent range'),s('Cleaning + bird nest removal',120,250,'per job','HomeGuide combined job range')],
  factors:[['Vent location','A roof or high wall outlet needs more access time.'],['Duct length and bends','Longer ducts and complicated routing increase the work.'],['Blockage','Heavy lint or a bird nest can need additional removal.']],
