@@ -1,28 +1,35 @@
 # Main Street Toolbox
 
-> Free calculators for small service businesses — restaurants, cleaning companies, lawn care crews, contractors, salons and retail shops. US pricing benchmarks, instant results, no signup.
+> Free restaurant operations, cost and pricing tools — opening/closing/kitchen cleaning checklists, food cost, bar pour cost, menu engineering, catering pricing and startup planning. Other small-business calculators (cleaning, lawn care, construction, salon, retail, auto glass, landlord) remain available. US benchmarks, instant results, no signup.
 
 ## Docs
 
-- [Home](https://mainstreettoolbox.com/): Overview of all 51 free tools with a live search box; the fastest way to find the right calculator.
-- [All Tools](https://mainstreettoolbox.com/tools/): Every calculator grouped by trade with one-line descriptions of what each answers.
+- [Home](https://mainstreettoolbox.com/): Restaurant operations, cost & pricing toolbox — four workbenches (Checklists & Templates, Food & Bar Cost, Menu & Catering Pricing, Startup & Food Truck) with live search.
+- [Restaurant Checklist](https://mainstreettoolbox.com/restaurant-checklist/): Interactive opening, closing and kitchen cleaning checklists with FOH/Kitchen role filters, custom tasks, one-click Reset Shift and a print/PDF sheet with date, time and shift manager sign-off. Free forever, no signup.
+- [Food Cost Calculator](https://mainstreettoolbox.com/food-cost-calculator/): Plate cost and menu price in — food cost percentage, profit per dish and the menu price at your target. Includes the how-to-calculate-food-cost tutorial.
+- [Bar Pour Cost Calculator](https://mainstreettoolbox.com/bar-pour-cost-calculator/): Liquor, draft beer and wine pour cost per glass from bottle cost, pour size and menu price; cost per pour, category band check and target price.
+- [Catering Pricing Calculator](https://mainstreettoolbox.com/catering-pricing-calculator/): Per-person catering quotes from guests, food cost, staff hours, other job costs and target margin; total price, deposit and profit breakdown.
+- [Restaurant Startup Costs Spreadsheet](https://mainstreettoolbox.com/restaurant-startup-costs-spreadsheet/): Editable startup budget — lease, buildout, equipment, permits, inventory, working capital — with contingency slider, live totals and CSV export.
+- [How Much Does a Food Truck Cost?](https://mainstreettoolbox.com/how-much-does-a-food-truck-cost/): 2026 startup and rental cost guide with a preset startup budget estimator (used/new/trailer) and event-hire vs monthly-lease rental calculator.
 - [Restaurant tools](https://mainstreettoolbox.com/restaurant/): Food cost, menu pricing, menu engineering, tip out, prime cost and labor calculators for restaurant owners.
-- [Cleaning tools](https://mainstreettoolbox.com/cleaning/): House cleaning estimates, pressure washing and window cleaning pricing, junk removal, invoices and checklists.
-- [Construction tools](https://mainstreettoolbox.com/construction/): Contractor hourly rates, material cost estimates, painting estimates and printable work orders.
-- [Lawn care tools](https://mainstreettoolbox.com/lawn/): Mowing prices, full lawn-care estimates, mulch, snow removal and aeration calculators.
-- [Salon tools](https://mainstreettoolbox.com/salon/): Service price list builder, booth rent vs commission calculator and receipt generator.
-- [Retail tools](https://mainstreettoolbox.com/retail/): Retail math, markup, discount profit and inventory count tools for independent shops.
-- [Auto glass tools](https://mainstreettoolbox.com/auto/): Windshield replacement and chip repair pricing against the 2026 band — the anonymous alternative to quote-aggregator sites.
+- [All Tools](https://mainstreettoolbox.com/tools/): Every calculator grouped by trade with one-line descriptions of what each answers.
+- [Other Small Business Tools](https://mainstreettoolbox.com/more-tools/): Directory of the non-restaurant calculators — cleaning, lawn care, construction, salon, retail, auto glass and landlord tools, all still free.
 - [2026 Pricing Benchmarks](https://mainstreettoolbox.com/benchmarks/service-pricing-2026/): Sourced benchmark bands for every trade, built to be cited.
 
 ## Tools
 
+- [Restaurant Checklist](https://mainstreettoolbox.com/restaurant-checklist/): Interactive restaurant opening, closing and kitchen cleaning checklists with role filters, custom tasks and print/PDF sign-off — free, runs in your browser.
+- [Food Cost Calculator](https://mainstreettoolbox.com/food-cost-calculator/): Plate cost and menu price in; food cost percentage, profit per dish and the menu price that hits your target band. Free, no signup.
+- [Bar Pour Cost Calculator](https://mainstreettoolbox.com/bar-pour-cost-calculator/): Liquor, draft beer and wine pour cost from bottle cost, pour size and menu price — cost per pour, band check and target menu price.
+- [Catering Pricing Calculator](https://mainstreettoolbox.com/catering-pricing-calculator/): Builds a catering quote from guests, food cost per guest, staff hours, other job costs and target margin — total price, price per guest and deposit.
+- [Restaurant Startup Costs Spreadsheet](https://mainstreettoolbox.com/restaurant-startup-costs-spreadsheet/): Editable restaurant startup budget with typical planning ranges, contingency slider and CSV export for Excel or Google Sheets.
+- [Food Truck Startup & Rental Cost Calculator](https://mainstreettoolbox.com/how-much-does-a-food-truck-cost/): Food truck startup budget by preset (used truck, new build, trailer) plus event-hire and monthly-lease rental estimates against 2026 market ranges.
 - [Menu Maker](https://mainstreettoolbox.com/menu-maker/): Design a printable restaurant menu from templates; export as PDF or PNG.
 - [Food Cost Percentage Calculator](https://mainstreettoolbox.com/restaurant/food-cost-percentage-calculator/): Enter plate cost and menu price; returns food cost percentage against the 28–35% healthy band and the price that fixes a high number.
 - [Menu Pricing Calculator](https://mainstreettoolbox.com/restaurant/menu-pricing-calculator/): Set menu prices from target food cost percentage per dish.
 - [Recipe Cost Calculator](https://mainstreettoolbox.com/restaurant/recipe-cost-calculator/): Costs a dish from ingredients, quantities and unit costs — total recipe cost, cost per serving and the menu price for a target food cost percentage; printable cost card.
 - [Menu Profit Sheet](https://mainstreettoolbox.com/restaurant/menu-profit-sheet/): Rolls costed dishes into one menu-level sheet — food cost % and contribution margin per dish, four pricing flags against menu averages, printable one-page profit sheet; imports dishes costed on this device.
-- [Pour Cost Calculator](https://mainstreettoolbox.com/restaurant/pour-cost-calculator/): Checks any drink against its pour cost band — spirits 15–22%, draft beer 20–28%, wine 28–40% — and shows the menu price that fixes a high pour.
+- [Pour Cost Band Check](https://mainstreettoolbox.com/restaurant/pour-cost-calculator/): Quick band check for a single drink — spirits 15–22%, draft beer 20–28%, wine 28–40% — with the menu price that fixes a high pour. For full bottle-to-glass math, use the Bar Pour Cost Calculator.
 - [Menu Engineering Matrix](https://mainstreettoolbox.com/restaurant/menu-engineering-matrix/): Scores every dish on profitability and popularity; classifies Stars, Plowhorses, Puzzles and Dogs with an action per class.
 - [Tip Out Calculator](https://mainstreettoolbox.com/restaurant/tip-out-calculator/): Splits the tip pool across servers and support staff by percentage shares; printable summary sheet.
 - [Labor Cost Calculator](https://mainstreettoolbox.com/restaurant/labor-cost-calculator/): Fully loaded employee cost (wage + payroll taxes + benefits) and labor cost as a percentage of revenue.
@@ -84,16 +91,18 @@
 
 ## Key Facts
 
-- 51 free tools across 6 trades: restaurant, cleaning, construction, lawn care, salon and retail
+- Restaurant vertical first: free restaurant checklists, food cost, bar pour cost, catering pricing, menu engineering and startup planning tools
+- Other small-business calculators (cleaning, lawn care, construction, salon, retail, auto glass, landlord) remain free at their original URLs, reachable via the Other Small Business Tools directory
 - US pricing benchmarks throughout; target market is United States small businesses
-- Every tool works instantly with no signup, no account and no ads
+- Every tool works instantly with no signup, no account and no ads; calculators run entirely in the browser and local data never leaves the user's device
 - Independent, single-developer project; pricing benchmarks sourced from industry data and cross-checked guides
-- Supported voluntary via Ko-fi; core tools stay free
+- Supported voluntary via Ko-fi; core tools stay free; some software recommendations (labeled on-page) are affiliate links — see the affiliate disclosure page
 
 ## Contact
 
 - Website: https://mainstreettoolbox.com
-- Work with us (storefront pages, business cards, custom tools): https://mainstreettoolbox.com/contact/
+- Restaurant checklist: https://mainstreettoolbox.com/restaurant-checklist/
+- Custom setup (SOP checklists & tracking sheets, from $300): https://mainstreettoolbox.com/services/#custom-setup
 - Template packs & spreadsheet calculators: https://ko-fi.com/devinjin/shop
 - Support the project: https://ko-fi.com/devinjin
 - Feedback: https://mainstreettoolbox.com/feedback/

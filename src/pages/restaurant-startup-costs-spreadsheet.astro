@@ -1,0 +1,605 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Restaurant Startup Costs Spreadsheet — Free Estimator';
+const description =
+  'Estimate restaurant startup costs with an editable spreadsheet: lease, buildout, equipment, permits, inventory and working capital. Export CSV free, no signup.';
+const url = new URL('/restaurant-startup-costs-spreadsheet/', Astro.site).toString();
+
+interface LineDef { id: string; name: string; range: string; cost: number }
+const CATEGORIES: { id: string; name: string; note: string; lines: LineDef[] }[] = [
+  {
+    id: 'legal',
+    name: 'Legal & permits',
+    note: 'Fees vary widely by city and state. Confirm every license with your local health department and building office.',
+    lines: [
+      { id: 'legal-entity', name: 'Business entity & licenses', range: '$500–$2,000', cost: 1000 },
+      { id: 'legal-permits', name: 'Permits & health inspections', range: '$500–$3,000', cost: 1200 },
+      { id: 'legal-liquor', name: 'Liquor license (if serving alcohol)', range: '$1,500–$10,000+', cost: 2500 },
+      { id: 'legal-insurance', name: 'Insurance (first year)', range: '$1,200–$4,000', cost: 1800 },
+    ],
+  },
+  {
+    id: 'location',
+    name: 'Location & buildout',
+    note: 'The largest variable. A second-generation restaurant space with existing hood and plumbing can cut buildout dramatically.',
+    lines: [
+      { id: 'loc-lease', name: 'Lease deposit & first month', range: '$3,000–$15,000', cost: 8000 },
+      { id: 'loc-buildout', name: 'Renovation & buildout', range: '$15,000–$75,000', cost: 35000 },
+      { id: 'loc-ff', name: 'Furniture, fixtures & décor', range: '$3,000–$15,000', cost: 6000 },
+      { id: 'loc-sign', name: 'Signage & storefront', range: '$1,000–$5,000', cost: 2500 },
+    ],
+  },
+  {
+    id: 'equipment',
+    name: 'Kitchen & equipment',
+    note: 'Used equipment in good condition can cut this category by 30–50%. Budget for service and installation too.',
+    lines: [
+      { id: 'eq-line', name: 'Cooking line (range, fryer, oven, hood)', range: '$12,000–$45,000', cost: 18000 },
+      { id: 'eq-fridge', name: 'Refrigeration (walk-in, reach-ins, freezers)', range: '$5,000–$20,000', cost: 8000 },
+      { id: 'eq-dish', name: 'Dishwashing & sinks', range: '$2,000–$8,000', cost: 4000 },
+      { id: 'eq-small', name: 'Smallwares & prep equipment', range: '$1,500–$4,000', cost: 2500 },
+    ],
+  },
+  {
+    id: 'opening',
+    name: 'Technology & opening',
+    note: 'Everything it takes to turn the lights on and get the first guests through the door.',
+    lines: [
+      { id: 'open-pos', name: 'POS hardware & software setup', range: '$800–$3,000', cost: 1500 },
+      { id: 'open-web', name: 'Website, online ordering & menu', range: '$500–$3,000', cost: 1200 },
+      { id: 'open-inv', name: 'Initial inventory (food & supplies)', range: '$3,000–$10,000', cost: 5000 },
+      { id: 'open-hire', name: 'Hiring, uniforms & training', range: '$1,000–$3,500', cost: 2000 },
+      { id: 'open-mkt', name: 'Pre-opening marketing', range: '$500–$3,000', cost: 1500 },
+    ],
+  },
+  {
+    id: 'working',
+    name: 'Working capital',
+    note: 'Cash to cover rent, payroll and bills while sales ramp up. Most new restaurants need at least three months.',
+    lines: [
+      { id: 'work-buffer', name: 'Cash buffer (first 3 months)', range: '$10,000–$40,000', cost: 20000 },
+    ],
+  },
+];
+
+const FAQS = [
+  {
+    q: 'How much does it cost to open a restaurant?',
+    a: 'It depends heavily on location, size and buildout. The editable spreadsheet above starts at $121,700 in typical line items — about $133,870 with a 10% contingency. Small cafés and takeout spots often land lower; full-service restaurants with a bar, patio or heavy renovation routinely spend $175,000–$400,000 or more.',
+  },
+  {
+    q: 'How much working capital should a new restaurant have?',
+    a: 'Plan for at least three months of fixed costs — rent, utilities, insurance, loan payments and core payroll — in the bank on opening day. Six months is safer if your concept is new to the area or your buildout has already run over budget.',
+  },
+  {
+    q: 'Which restaurant startup costs get underestimated most?',
+    a: 'Buildout change orders, utility upgrades, hood and fire-suppression work, POS setup, initial inventory, training payroll and the slow first months of sales. A 10% contingency on the whole budget is a minimum; 15% is reasonable for a first-time owner.',
+  },
+  {
+    q: 'How much does a liquor license cost?',
+    a: 'It varies enormously by state and municipality. Beer and wine licenses can cost a few hundred to a few thousand dollars a year, while full liquor licenses in quota states can trade for tens or hundreds of thousands of dollars. Confirm requirements with your state alcohol control board before signing a lease.',
+  },
+  {
+    q: 'Can I export the startup costs spreadsheet to Excel or Google Sheets?',
+    a: 'Yes. Click Download CSV and open the file in Excel, Google Sheets or Numbers. Your edited numbers and custom line items are included, along with subtotal, contingency and total rows.',
+  },
+  {
+    q: 'Are these restaurant startup cost estimates financial advice?',
+    a: 'No. The ranges are planning estimates for budgeting conversations and vary by market, concept and building. Get written quotes from contractors, equipment dealers and your local licensing offices before you commit money.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Restaurant Startup Costs Spreadsheet',
+  url,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript. Runs entirely in your browser; your budget is stored in local storage only.',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@type': 'Organization', name: 'Main Street Toolbox', url: new URL('/', Astro.site).toString() },
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Restaurant Startup Costs Spreadsheet', item: url },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} path="/restaurant-startup-costs-spreadsheet/">
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <header class="ss-hero">
+    <div class="container">
+      <p class="crumbs"><a href="/">Home</a> / <b style="color:var(--ink)">Restaurant Startup Costs Spreadsheet</b></p>
+      <span class="eyebrow">Startup &amp; Food Truck · Free spreadsheet tool</span>
+      <h1>Restaurant Startup Costs Spreadsheet</h1>
+      <p class="ss-lead">An editable startup budget for a new restaurant or café: change any line item, add your own, set a contingency, and download the sheet as a CSV for Excel or Google Sheets.</p>
+      <p class="ss-trust">Free Forever · No Signup · Runs 100% in your browser</p>
+    </div>
+  </header>
+
+  <main class="container ss-main" id="spreadsheet">
+    <section class="ss-summary card" aria-live="polite">
+      <div class="ss-sum-item">
+        <span>Subtotal</span>
+        <b id="ss-subtotal">$121,700</b>
+      </div>
+      <div class="ss-sum-item">
+        <span>Contingency <span class="ss-pct" id="ss-cont-pct">10%</span></span>
+        <input type="range" id="ss-contingency" min="0" max="25" step="1" value="10" aria-label="Contingency percentage" />
+        <b id="ss-contingency-amt">$12,170</b>
+      </div>
+      <div class="ss-sum-item ss-total">
+        <span>Total cash needed</span>
+        <b id="ss-total">$133,870</b>
+      </div>
+      <div class="ss-sum-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="ss-csv">Download CSV</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="ss-print">Print / PDF</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="ss-reset">Reset to typical</button>
+      </div>
+    </section>
+    <p class="ss-note">Every number is an editable planning estimate — replace it with your own quotes. Your edits stay in this browser only.</p>
+
+    <div class="ss-table-wrap card">
+      <table class="ss-table" id="ss-table">
+        <thead>
+          <tr><th scope="col">Line item</th><th scope="col">Typical range</th><th scope="col">Your estimate</th><th scope="col" aria-label="Remove custom item"></th></tr>
+        </thead>
+        {CATEGORIES.map((cat) => (
+          <tbody data-category={cat.id}>
+            <tr class="ss-cat-row"><th colspan="4" scope="colgroup">{cat.name} <span class="ss-cat-sub" data-cat-total={cat.id}></span></th></tr>
+            {cat.lines.map((line) => (
+              <tr data-line={line.id} data-default={line.cost}>
+                <td class="ss-name">{line.name}</td>
+                <td class="ss-range">{line.range}</td>
+                <td class="ss-input-cell"><div class="money-wrap"><input class="input ss-input" type="text" inputmode="decimal" value={line.cost.toLocaleString('en-US')} data-cost={line.id} data-default={line.cost} aria-label={`${line.name} estimate in dollars`} /></div></td>
+                <td></td>
+              </tr>
+            ))}
+            <tr class="ss-cat-total"><td colspan="2">{cat.name} subtotal</td><td colspan="2"><b data-cat-total-cell={cat.id}>—</b></td></tr>
+          </tbody>
+        ))}
+        <tbody data-category-custom></tbody>
+        <tfoot>
+          <tr><td colspan="2">Subtotal</td><td colspan="2"><b id="ss-foot-subtotal">$121,700</b></td></tr>
+          <tr><td colspan="2">Contingency (<span id="ss-foot-pct">10%</span>)</td><td colspan="2"><b id="ss-foot-cont">$12,170</b></td></tr>
+          <tr class="ss-foot-total"><td colspan="2">Total cash needed</td><td colspan="2"><b id="ss-foot-total">$133,870</b></td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <form class="card ss-add" id="ss-add-form" novalidate>
+      <h2>Add your own line item</h2>
+      <div class="ss-add-grid">
+        <div class="field">
+          <label for="ss-add-cat">Category</label>
+          <select class="input" id="ss-add-cat">
+            <option value="custom">Custom / other</option>
+            {CATEGORIES.map((c) => <option value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="ss-add-name">Line item</label>
+          <input class="input" id="ss-add-name" type="text" maxlength="80" placeholder="e.g. Outdoor patio permit" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="ss-add-cost">Estimate</label>
+          <div class="money-wrap"><input class="input" id="ss-add-cost" type="text" inputmode="decimal" placeholder="0" autocomplete="off" /></div>
+        </div>
+        <button type="submit" class="btn btn-primary ss-add-btn">+ Add line</button>
+      </div>
+      <p class="ss-add-err" id="ss-add-err" role="alert" hidden></p>
+    </form>
+  </main>
+
+  <article class="container ss-article">
+    <section>
+      <h2>What does it cost to open a restaurant?</h2>
+      <p>There is no single national number that means anything for your city, your space and your menu. What a spreadsheet can do is show you the shape of the investment and which line items actually move it. The editable sheet above starts with <b>$121,700</b> in typical line items — roughly <b>$133,870</b> once you add a 10% contingency — modelled on a modest full-service restaurant or café with a real kitchen.</p>
+      <p>Small takeout spots, coffee shops and food trailers often open for less because the buildout, equipment list and staffing are simpler. Full-service restaurants with a bar, dining room, patio and heavy renovation routinely spend <b>$175,000–$400,000+</b>. The useful exercise is not picking the right average; it is replacing every line in the sheet with a written quote or your own best number and watching the total change.</p>
+
+      <h2>What’s inside the startup costs spreadsheet</h2>
+      <p>The sheet is grouped into the five categories lenders and partners expect to see:</p>
+      <ul class="ss-list">
+        <li><b>Legal &amp; permits</b> — entity formation, business licenses, health permits, liquor license if you serve alcohol, and the first year of insurance.</li>
+        <li><b>Location &amp; buildout</b> — lease deposit and first month, renovation, furniture, fixtures, décor and signage. This is usually the biggest single swing in the budget.</li>
+        <li><b>Kitchen &amp; equipment</b> — the cooking line and hood, refrigeration, dishwashing and sinks, plus smallwares. Buying quality used equipment can cut this category by 30–50%.</li>
+        <li><b>Technology &amp; opening</b> — POS setup, website and online ordering, initial inventory, hiring and training, and pre-opening marketing.</li>
+        <li><b>Working capital</b> — the cash buffer that keeps the doors open while sales ramp up. It is its own category for a reason.</li>
+      </ul>
+      <p>Every row shows a typical planning range next to your own estimate, so you can sanity-check a quote without leaving the sheet. The ranges are deliberately broad: a liquor license alone can cost a few hundred dollars in one state and tens of thousands in another.</p>
+
+      <h2>How to use the startup costs spreadsheet</h2>
+      <ol class="ss-steps">
+        <li><b>Replace each estimate with your own.</b> Click any number under Your estimate and type the real figure from a quote, a lease offer or your supplier.</li>
+        <li><b>Add missing lines.</b> Patio permits, hood cleaning deposits, security systems, utility deposits and delivery vehicle costs belong on the sheet. Use Add your own line item.</li>
+        <li><b>Set a contingency.</b> The slider adds a buffer on top of the subtotal. 10% is a sensible floor; 15% is reasonable for a first buildout.</li>
+        <li><b>Export and share.</b> Download CSV opens in Excel, Google Sheets or Numbers. Print / PDF gives you a one-page budget to bring to a lender, partner or landlord.</li>
+      </ol>
+
+      <h2>Working capital is the line most new restaurants underestimate</h2>
+      <p>New restaurants rarely open at full sales. Most owners plan for at least <b>three months</b> of fixed costs — rent, utilities, insurance, loan payments and core payroll — sitting in the bank on day one, and six months if the concept is new to the neighbourhood or the buildout has already run over. Without that buffer, a slow first month turns into unpaid vendors, reduced hours and a menu that gets cut before guests ever find their favourite dish.</p>
+      <p>Once you have a total, pressure-test it against the business model: the <a href="/restaurant/break-even-calculator/">Restaurant Break-Even Calculator</a> shows how many covers or sales dollars you need to cover fixed costs, and the <a href="/food-cost-calculator/">Food Cost Calculator</a> checks the menu margins you are building the budget around.</p>
+
+      <h2>Related restaurant tools</h2>
+      <p>Opening a mobile food business instead? The <a href="/how-much-does-a-food-truck-cost/">food truck cost guide</a> breaks down truck purchase, buildout and rental costs. For every shift after opening day, use the <a href="/restaurant-checklist/">free restaurant checklist</a>. If you will cater events to build cash flow while the dining room fills, price jobs with the <a href="/catering-pricing-calculator/">Catering Pricing Calculator</a>.</p>
+
+      <h2>Frequently asked questions</h2>
+      <div class="ss-faq">
+        {FAQS.map((f) => (
+          <details><summary>{f.q}</summary><p>{f.a}</p></details>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <style is:global>
+    .ss-hero { padding: 30px 0 10px; }
+    .ss-hero .crumbs { margin-bottom: 12px; }
+    .ss-hero h1 { font-size: clamp(2rem, 4.2vw, 3rem); margin: 8px 0 10px; }
+    .ss-lead { color: var(--ink-2); font-size: 1.0625rem; max-width: 44rem; margin-bottom: 10px; }
+    .ss-trust { display: inline-block; font-size: var(--fs-400); font-weight: 600; color: var(--olive-2); background: var(--olive-tint); border: 1px solid #D3D9B8; border-radius: 10px; padding: 8px 12px; }
+
+    .ss-main { padding-top: 16px; padding-bottom: 10px; }
+    .ss-summary { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 14px 22px; padding: 16px 18px; border-top: 4px solid var(--tomato); align-items: center; }
+    .ss-sum-item { min-width: 0; }
+    .ss-sum-item > span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+    .ss-sum-item > b { display: block; font: 640 clamp(1.3rem, 2.6vw, 1.75rem)/1.15 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .ss-total > b { color: var(--tomato-2); }
+    .ss-sum-item input[type="range"] { height: 28px; margin: 0; }
+    .ss-pct { color: var(--ink); }
+    .ss-sum-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+    .ss-note { margin: 10px 2px 14px; font-size: 12.5px; color: var(--ink-3); }
+
+    .ss-table-wrap { overflow-x: auto; padding: 0; }
+    .ss-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: var(--fs-400); }
+    .ss-table th, .ss-table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .ss-table thead th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); background: var(--paper-2); }
+    .ss-cat-row th { background: var(--paper); font-family: var(--font-display); font-size: 1rem; color: var(--ink); padding-top: 12px; }
+    .ss-cat-sub { font-family: var(--font-ui); font-weight: 500; font-size: 12px; color: var(--ink-3); margin-left: 8px; }
+    .ss-name { color: var(--ink); font-weight: 500; }
+    .ss-range { color: var(--ink-2); white-space: nowrap; }
+    .ss-input-cell { width: 150px; }
+    .ss-input { height: 36px; text-align: right; font-variant-numeric: tabular-nums; padding-right: 10px; }
+    .ss-cat-total td { color: var(--ink-2); background: var(--paper-2); font-size: 12px; text-align: right; }
+    .ss-cat-total td b { color: var(--ink); }
+    .ss-table tfoot td { padding: 10px 12px; border-top: 1px solid var(--line); color: var(--ink-2); text-align: right; font-size: var(--fs-400); }
+    .ss-table tfoot td b { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .ss-table tfoot .ss-foot-total td { background: var(--tomato-tint); color: var(--tomato-2); font-weight: 700; font-size: 0.95rem; }
+    .ss-table tfoot .ss-foot-total td b { color: var(--tomato-2); }
+    .ss-del { appearance: none; border: 1px solid var(--line-2); background: var(--card); color: var(--ink-3); width: 26px; height: 26px; border-radius: 7px; cursor: pointer; font-size: 15px; }
+    .ss-del:hover { color: var(--bad); border-color: var(--bad); }
+
+    .ss-add { margin-top: 16px; padding: 16px 18px; }
+    .ss-add h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    .ss-add-grid { display: grid; grid-template-columns: 1fr 1.5fr 0.8fr auto; gap: 10px; align-items: end; }
+    .ss-add-grid .field { margin: 0; min-width: 0; }
+    .ss-add-grid label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .ss-add-grid .input { height: 40px; }
+    .ss-add-btn { height: 40px; }
+    .ss-add-err { margin: 8px 0 0; color: var(--bad); font-size: var(--fs-400); font-weight: 600; }
+
+    .ss-article { max-width: 47rem; padding-top: 18px; padding-bottom: 44px; }
+    .ss-article section { border-top: 1px solid var(--line); padding-top: 22px; }
+    .ss-article h2 { font-size: clamp(1.4rem, 2.5vw, 1.75rem); margin: 26px 0 10px; }
+    .ss-article section > h2:first-child { margin-top: 0; }
+    .ss-article p { color: var(--ink-2); line-height: 1.68; margin-bottom: 12px; }
+    .ss-article b { color: var(--ink); }
+    .ss-steps, .ss-list { margin: 6px 0 14px 20px; color: var(--ink-2); display: grid; gap: 7px; line-height: 1.55; }
+    .ss-faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .ss-faq summary { font-weight: 600; cursor: pointer; color: var(--ink); }
+    .ss-faq p { margin: 8px 0 0; }
+    @media (max-width: 760px) {
+      .ss-summary { grid-template-columns: 1fr 1fr; }
+      .ss-total { grid-column: 1 / -1; }
+      .ss-add-grid { grid-template-columns: 1fr 1fr; }
+      .ss-add-btn { grid-column: 1 / -1; }
+    }
+    @media (max-width: 480px) {
+      .ss-add-grid { grid-template-columns: 1fr; }
+      .ss-add-btn { grid-column: auto; }
+    }
+    @media print {
+      @page { margin: 12mm; }
+      body { background: #fff !important; }
+      body::before, .nav, footer.site, .ss-hero, .ss-sum-actions, .ss-note, .ss-add, .ss-article, .ss-faq { display: none !important; }
+      .ss-main { max-width: none; padding: 0; }
+      .ss-summary { box-shadow: none; border: 1px solid #999; grid-template-columns: 1fr 1fr 1fr; }
+      .ss-table-wrap { box-shadow: none; border: 1px solid #999; overflow: visible; }
+      .ss-table { min-width: 0; }
+      .ss-input { border: 0 !important; background: none !important; height: auto; padding: 0; }
+    }
+  </style>
+
+  <script>
+    import { startupTotals, fmtMoney } from '../scripts/restaurantCalc';
+
+    const STORAGE_KEY = 'mst-alxr-ayzj-omcacp-ikuqfzxwfw-q4';
+    const CAT_NAMES: Record<string, string> = {
+      legal: 'Legal & permits',
+      location: 'Location & buildout',
+      equipment: 'Kitchen & equipment',
+      opening: 'Technology & opening',
+      working: 'Working capital',
+      custom: 'Custom / other',
+    };
+    interface CustomLine { id: string; category: string; name: string; cost: string }
+
+    const table = document.getElementById('ss-table') as HTMLTableElement;
+    const customBody = table.querySelector('tbody[data-category-custom]') as HTMLTableSectionElement;
+    const contingencyEl = document.getElementById('ss-contingency') as HTMLInputElement;
+    const addForm = document.getElementById('ss-add-form') as HTMLFormElement;
+    const addCat = document.getElementById('ss-add-cat') as HTMLSelectElement;
+    const addName = document.getElementById('ss-add-name') as HTMLInputElement;
+    const addCost = document.getElementById('ss-add-cost') as HTMLInputElement;
+    const addErr = document.getElementById('ss-add-err') as HTMLElement;
+    const statusNote = document.querySelector('.ss-note') as HTMLElement;
+
+    let custom: CustomLine[] = [];
+    let storageOk = true;
+
+    const parseNum = (v: string): number => {
+      const n = parseFloat(v.replace(/[^0-9.]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    };
+    const fmtInt = (n: number): string => '$' + Math.round(n).toLocaleString('en-US');
+
+    function builtInInputs(): HTMLInputElement[] {
+      return Array.from(table.querySelectorAll<HTMLInputElement>('input[data-cost]'));
+    }
+
+    function customInputs(): HTMLInputElement[] {
+      return Array.from(customBody.querySelectorAll<HTMLInputElement>('input[data-custom-cost]'));
+    }
+
+    function save(): void {
+      if (!storageOk) return;
+      try {
+        const values: Record<string, string> = {};
+        for (const el of builtInInputs()) values[el.dataset.cost as string] = el.value;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ values, custom, contingency: contingencyEl.value }));
+      } catch (err) {
+        storageOk = false;
+        statusNote.textContent = 'This browser is blocking local storage — your edits will stay for this session only.';
+        console.warn('Startup costs spreadsheet: could not save edits.', err);
+      }
+    }
+
+    function renderCustomRow(line: CustomLine): HTMLTableRowElement {
+      const tr = document.createElement('tr');
+      tr.dataset.customId = line.id;
+      tr.dataset.category = line.category;
+      const nameTd = document.createElement('td');
+      nameTd.className = 'ss-name';
+      const catSpan = document.createElement('span');
+      catSpan.className = 'ss-custom-cat';
+      catSpan.textContent = `${CAT_NAMES[line.category] ?? 'Custom'} · `;
+      nameTd.append(catSpan, document.createTextNode(line.name));
+      const rangeTd = document.createElement('td');
+      rangeTd.className = 'ss-range';
+      rangeTd.textContent = 'Your line';
+      const inputTd = document.createElement('td');
+      inputTd.className = 'ss-input-cell';
+      const wrap = document.createElement('div');
+      wrap.className = 'money-wrap';
+      const input = document.createElement('input');
+      input.className = 'input ss-input';
+      input.type = 'text';
+      input.inputMode = 'decimal';
+      input.value = line.cost;
+      input.dataset.customCost = line.id;
+      input.setAttribute('aria-label', `${line.name} estimate in dollars`);
+      wrap.append(input);
+      inputTd.append(wrap);
+      const delTd = document.createElement('td');
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'ss-del';
+      del.dataset.deleteCustom = line.id;
+      del.setAttribute('aria-label', `Remove custom line: ${line.name}`);
+      del.textContent = '×';
+      delTd.append(del);
+      tr.append(nameTd, rangeTd, inputTd, delTd);
+      return tr;
+    }
+
+    function renderTotals(): void {
+      const catTotals: Record<string, number> = {};
+      for (const el of builtInInputs()) {
+        const catId = (el.closest('tbody') as HTMLTableSectionElement).dataset.category ?? 'custom';
+        catTotals[catId] = (catTotals[catId] ?? 0) + Math.max(0, parseNum(el.value));
+      }
+      for (const el of customInputs()) {
+        const tr = el.closest('tr') as HTMLTableRowElement;
+        const catId = tr.dataset.category ?? 'custom';
+        catTotals[catId] = (catTotals[catId] ?? 0) + Math.max(0, parseNum(el.value));
+      }
+      for (const [catId, total] of Object.entries(catTotals)) {
+        const label = table.querySelector<HTMLElement>(`[data-cat-total="${catId}"]`);
+        if (label) label.textContent = `· ${fmtInt(total)}`;
+        const cell = table.querySelector<HTMLElement>(`[data-cat-total-cell="${catId}"]`);
+        if (cell) cell.textContent = fmtInt(total);
+      }
+      const lines = [
+        ...builtInInputs().map((el) => ({ cost: parseNum(el.value) })),
+        ...customInputs().map((el) => ({ cost: parseNum(el.value) })),
+      ];
+      const pct = Math.min(100, Math.max(0, parseNum(contingencyEl.value)));
+      const t = startupTotals(lines, pct);
+      (document.getElementById('ss-subtotal') as HTMLElement).textContent = fmtInt(t.subtotal);
+      (document.getElementById('ss-contingency-amt') as HTMLElement).textContent = fmtInt(t.contingency);
+      (document.getElementById('ss-total') as HTMLElement).textContent = fmtInt(t.total);
+      (document.getElementById('ss-cont-pct') as HTMLElement).textContent = `${pct}%`;
+      (document.getElementById('ss-foot-subtotal') as HTMLElement).textContent = fmtInt(t.subtotal);
+      (document.getElementById('ss-foot-cont') as HTMLElement).textContent = fmtInt(t.contingency);
+      (document.getElementById('ss-foot-pct') as HTMLElement).textContent = `${pct}%`;
+      (document.getElementById('ss-foot-total') as HTMLElement).textContent = fmtInt(t.total);
+    }
+
+    function attachBuiltInEvents(): void {
+      for (const el of builtInInputs()) {
+        if (el.dataset.bound === '1') continue;
+        el.dataset.bound = '1';
+        el.addEventListener('input', () => { renderTotals(); save(); });
+      }
+    }
+
+    function attachCustomEvents(): void {
+      for (const el of customInputs()) {
+        if (el.dataset.bound === '1') continue;
+        el.dataset.bound = '1';
+        el.addEventListener('input', () => {
+          const line = custom.find((c) => c.id === el.dataset.customCost);
+          if (line) line.cost = el.value;
+          renderTotals();
+          save();
+        });
+      }
+    }
+
+    function renderCustom(): void {
+      customBody.innerHTML = '';
+      if (custom.length === 0) return;
+      const head = document.createElement('tr');
+      head.className = 'ss-cat-row';
+      const th = document.createElement('th');
+      th.colSpan = 4;
+      th.scope = 'colgroup';
+      th.textContent = 'Your custom lines';
+      head.append(th);
+      customBody.append(head);
+      for (const line of custom) customBody.append(renderCustomRow(line));
+      attachCustomEvents();
+    }
+
+    function downloadCsv(): void {
+      const rows: string[][] = [
+        ['Category', 'Line item', 'Typical range', 'Your estimate'],
+      ];
+      for (const cat of Array.from(table.querySelectorAll<HTMLTableSectionElement>('tbody[data-category]'))) {
+        const catName = CAT_NAMES[cat.dataset.category ?? ''] ?? cat.dataset.category ?? '';
+        for (const tr of Array.from(cat.querySelectorAll<HTMLTableRowElement>('tr[data-line]'))) {
+          const name = tr.querySelector('.ss-name')?.textContent?.trim() ?? '';
+          const range = tr.querySelector('.ss-range')?.textContent?.trim() ?? '';
+          const input = tr.querySelector<HTMLInputElement>('input[data-cost]');
+          rows.push([catName, name, range, String(Math.round(Math.max(0, parseNum(input?.value ?? '0'))))]);
+        }
+      }
+      for (const line of custom) {
+        rows.push([CAT_NAMES[line.category] ?? 'Custom', line.name, 'Your line', String(Math.round(Math.max(0, parseNum(line.cost))))]);
+      }
+      const builtIn = builtInInputs().map((el) => ({ cost: parseNum(el.value) }));
+      const others = customInputs().map((el) => ({ cost: parseNum(el.value) }));
+      const pct = Math.min(100, Math.max(0, parseNum(contingencyEl.value)));
+      const t = startupTotals([...builtIn, ...others], pct);
+      rows.push([]);
+      rows.push(['', 'Subtotal', '', String(Math.round(t.subtotal))]);
+      rows.push(['', `Contingency (${pct}%)`, '', String(Math.round(t.contingency))]);
+      rows.push(['', 'Total cash needed', '', String(Math.round(t.total))]);
+      const csv = rows.map((r) => r.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = 'restaurant-startup-costs.csv';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    }
+
+    addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = addName.value.replace(/\s+/g, ' ').trim();
+      const cat = addCat.value;
+      if (!name) {
+        addErr.textContent = 'Give the line item a name first.';
+        addErr.hidden = false;
+        addName.focus();
+        return;
+      }
+      if (!(cat in CAT_NAMES)) {
+        addErr.textContent = 'Pick a category for this line item.';
+        addErr.hidden = false;
+        addCat.focus();
+        return;
+      }
+      const cost = Math.max(0, parseNum(addCost.value));
+      const line: CustomLine = { id: `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, category: cat, name, cost: String(Math.round(cost)) };
+      custom.push(line);
+      addErr.hidden = true;
+      addName.value = '';
+      addCost.value = '';
+      renderCustom();
+      renderTotals();
+      save();
+    });
+
+    customBody.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-delete-custom]');
+      if (!btn) return;
+      const id = btn.dataset.deleteCustom;
+      custom = custom.filter((c) => c.id !== id);
+      renderCustom();
+      renderTotals();
+      save();
+    });
+
+    contingencyEl.addEventListener('input', () => { renderTotals(); save(); });
+    (document.getElementById('ss-csv') as HTMLButtonElement).addEventListener('click', downloadCsv);
+    (document.getElementById('ss-print') as HTMLButtonElement).addEventListener('click', () => window.print());
+
+    (document.getElementById('ss-reset') as HTMLButtonElement).addEventListener('click', () => {
+      for (const el of builtInInputs()) el.value = Number(el.dataset.default).toLocaleString('en-US');
+      custom = [];
+      contingencyEl.value = '10';
+      renderCustom();
+      renderTotals();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (err) { console.warn('Startup costs spreadsheet: could not clear saved edits.', err); }
+      statusNote.textContent = 'Reset to typical planning numbers. Every number is an editable estimate — replace it with your own quotes.';
+    });
+
+    // Restore saved edits
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as { values?: Record<string, unknown>; custom?: unknown; contingency?: unknown };
+        if (saved.values && typeof saved.values === 'object') {
+          for (const el of builtInInputs()) {
+            const v = saved.values[el.dataset.cost as string];
+            if (typeof v === 'string' && /^[0-9.,]*$/.test(v)) el.value = v;
+          }
+        }
+        if (Array.isArray(saved.custom)) {
+          custom = saved.custom
+            .filter((c): c is CustomLine => !!c && typeof c === 'object' && typeof (c as CustomLine).id === 'string' && typeof (c as CustomLine).name === 'string')
+            .map((c) => ({ id: c.id, category: CAT_NAMES[c.category] ? c.category : 'custom', name: c.name.slice(0, 80), cost: typeof c.cost === 'string' ? c.cost : '0' }))
+            .filter((c) => /^custom-[a-z0-9-]+$/.test(c.id));
+        }
+        const pct = Number(saved.contingency);
+        if (Number.isFinite(pct) && pct >= 0 && pct <= 25) contingencyEl.value = String(Math.round(pct));
+      }
+    } catch (err) {
+      console.warn('Startup costs spreadsheet: saved edits were invalid; using typical numbers.', err);
+    }
+
+    attachBuiltInEvents();
+    renderCustom();
+    renderTotals();
+  </script>
+</BaseLayout>

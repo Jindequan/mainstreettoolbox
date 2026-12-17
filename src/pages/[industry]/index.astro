@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
 import { byIndustry, INDUSTRY_META } from '../../tools';
 
 export function getStaticPaths() {
@@ -190,6 +191,34 @@ const breadcrumbSchema = {
     <div class="container">
       <div class="most-list">
         {industry === 'restaurant' && (
+          <>
+            <a class="most-row" href="/restaurant-checklist/">
+              <b>Restaurant Checklist</b><span class="tag" style="border:none;background:none;padding:0">opening, closing &amp; kitchen cleaning checklists — interactive, printable PDF, no signup</span>
+              <span class="use">free · no signup</span>
+            </a>
+            <a class="most-row" href="/food-cost-calculator/">
+              <b>Food Cost Calculator</b><span class="tag" style="border:none;background:none;padding:0">plate cost, menu price, food cost % and the price at your target</span>
+              <span class="use">free · no signup</span>
+            </a>
+            <a class="most-row" href="/bar-pour-cost-calculator/">
+              <b>Bar Liquor &amp; Pour Cost Calculator</b><span class="tag" style="border:none;background:none;padding:0">liquor, draft beer and wine pour cost per glass, with the price that hits your band</span>
+              <span class="use">free · no signup</span>
+            </a>
+            <a class="most-row" href="/catering-pricing-calculator/">
+              <b>Catering Pricing Calculator</b><span class="tag" style="border:none;background:none;padding:0">per-person catering quotes from food, labor, other costs and target margin</span>
+              <span class="use">free · no signup</span>
+            </a>
+            <a class="most-row" href="/restaurant-startup-costs-spreadsheet/">
+              <b>Restaurant Startup Costs Spreadsheet</b><span class="tag" style="border:none;background:none;padding:0">editable startup budget with contingency, live totals and CSV export</span>
+              <span class="use">free · no signup</span>
+            </a>
+            <a class="most-row" href="/how-much-does-a-food-truck-cost/">
+              <b>How Much Does a Food Truck Cost?</b><span class="tag" style="border:none;background:none;padding:0">startup and rental cost guide with budget estimators</span>
+              <span class="use">free · no signup</span>
+            </a>
+          </>
+        )}
+        {industry === 'restaurant' && (
           <a class="most-row" href="/menu-maker/">
             <b>Menu Maker</b><span class="tag" style="border:none;background:none;padding:0">design a printable menu — templates, PDF & PNG</span>
             <span class="use">free · no signup</span>
@@ -246,4 +275,6 @@ const breadcrumbSchema = {
     <h2>More on the workbench</h2>
     <p>Every tool here runs in your browser — no account, nothing stored on our servers. If you run a {meta.name.toLowerCase()} business and want a tool we haven't built yet, <a href="/services/">tell us what you'd need</a> — early input goes straight into the build list.</p>
   </section>
+
+  {industry !== 'restaurant' && <RestaurantCrossLinks />}
 </BaseLayout>

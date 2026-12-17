@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import RestaurantCrossLinks from '../components/RestaurantCrossLinks.astro';
 
 const updated = 'September 2026';
 
@@ -116,6 +117,8 @@ const faqSchema = {
     import { initMinWageApp } from '../scripts/minWageApp';
     initMinWageApp(document.getElementById('minWageApp')!);
   </script>
+
+  <RestaurantCrossLinks />
 </BaseLayout>
 
 <style>

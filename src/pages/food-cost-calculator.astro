@@ -1,0 +1,309 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Food Cost Calculator — Free Restaurant Plate Cost Tool';
+const description =
+  'Enter plate cost and menu price to get food cost percentage, profit per dish and the menu price that hits your target. Free, no signup, runs in your browser.';
+const url = new URL('/food-cost-calculator/', Astro.site).toString();
+
+const FAQS = [
+  {
+    q: 'How do I calculate food cost percentage?',
+    a: 'Divide the plate cost by the menu price, then multiply by 100. A dish that costs $4.90 to plate and sells for $16.95 runs a food cost of 28.9% ($4.90 ÷ $16.95 × 100).',
+  },
+  {
+    q: 'What is a healthy food cost percentage?',
+    a: 'Full-service restaurants typically target 28–35%, quick-service restaurants 25–30%, fast casual 28–32%, coffee shops 22–28% and fine dining 30–35% or slightly above. The right number depends on your concept, volume and check average.',
+  },
+  {
+    q: 'Is plate cost the same as food cost percentage?',
+    a: 'No. Plate cost is the dollar cost of the ingredients on one plate. Food cost percentage is that dollar cost divided by the menu price. A $4.90 plate cost is healthy at $16.95 (28.9%) and dangerous at $12.00 (40.8%).',
+  },
+  {
+    q: 'How do I set a menu price from a target food cost percentage?',
+    a: 'Divide the plate cost by your target food cost percentage as a decimal. At a 30% target, a $4.90 plate cost needs a menu price of $4.90 ÷ 0.30 = $16.33. Round to a natural menu price and re-check the percentage.',
+  },
+  {
+    q: 'Should labor be included in food cost?',
+    a: 'No. Food cost covers ingredients only. Labor belongs in prime cost, which combines food cost and labor cost as a share of sales — most operators aim to keep prime cost at or below 60–65%. Mixing labor into food cost hides which lever to pull.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Food Cost Calculator',
+  url,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript. Runs entirely in your browser.',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@type': 'Organization', name: 'Main Street Toolbox', url: new URL('/', Astro.site).toString() },
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Food Cost Calculator', item: url },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} path="/food-cost-calculator/">
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <header class="fc-hero">
+    <div class="container">
+      <p class="crumbs"><a href="/">Home</a> / <b style="color:var(--ink)">Food Cost Calculator</b></p>
+      <span class="eyebrow">Food &amp; Bar Cost · Free tool</span>
+      <h1>Food Cost Calculator</h1>
+      <p class="fc-lead">Enter what a dish costs you and what you charge. See the food cost percentage, profit per plate, and the menu price that lands inside the healthy 28–35% band.</p>
+      <p class="fc-trust">Free Forever · No Signup · Runs 100% in your browser</p>
+    </div>
+  </header>
+
+  <main class="container fc-grid" id="calculator">
+    <form class="card card-pad fc-form" id="fc-form" novalidate aria-label="Food cost calculator inputs">
+      <div class="field">
+        <label for="fc-cost">Plate cost <span class="hint">what the ingredients on one plate cost you</span></label>
+        <div class="money-wrap"><input class="input" id="fc-cost" type="text" inputmode="decimal" value="4.90" autocomplete="off" /></div>
+      </div>
+      <div class="field">
+        <label for="fc-price">Menu price <span class="hint">what you charge for the dish</span></label>
+        <div class="money-wrap"><input class="input" id="fc-price" type="text" inputmode="decimal" value="16.95" autocomplete="off" /></div>
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="fc-target" style="font-weight:600;margin:0">Target food cost %</label>
+          <span class="slider-val" id="fc-target-val">30%</span>
+        </div>
+        <input type="range" id="fc-target" min="20" max="40" step="1" value="30" />
+      </div>
+      <div class="fc-form-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="fc-reset">Reset to example</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="fc-print">Print result</button>
+      </div>
+      <p class="fc-form-note">Saved in this browser only — nothing is uploaded.</p>
+    </form>
+
+    <aside class="card result-card fc-result" aria-live="polite">
+      <div class="result-lbl">Food cost</div>
+      <div class="result-num" id="fc-pct">28.9%</div>
+      <div class="result-sub" id="fc-sub">Profit per dish <b>$12.05</b> · Menu price at 30% target <b>$16.33</b></div>
+      <div class="gauge">
+        <div class="gauge-scale" aria-hidden="true">
+          <span class="zone-ok" style="left:56%;width:14%"></span>
+          <span class="marker" id="fc-pin" style="left:calc(57.8% - 2px)"></span>
+        </div>
+        <div class="gauge-labels"><span>0%</span><span>healthy band 28–35%</span><span>50%</span></div>
+      </div>
+      <div class="verdict ok" id="fc-verdict" data-level="ok">
+        <span id="fc-verdict-icon">✓</span>
+        <span id="fc-verdict-txt">28.9% is inside the 28–35% healthy band for a full-service restaurant.</span>
+      </div>
+      <div class="fc-breakdown" id="fc-breakdown">
+        <div><span>Cost per plate</span><b id="fc-b-cost">$4.90</b></div>
+        <div><span>Menu price</span><b id="fc-b-price">$16.95</b></div>
+        <div><span>Gross profit per dish</span><b id="fc-b-profit">$12.05</b></div>
+        <div><span>Price for <span id="fc-b-target">30%</span> food cost</span><b id="fc-b-need">$16.33</b></div>
+      </div>
+      <div class="print-credit">Made with mainstreettoolbox.com — free restaurant cost calculators</div>
+    </aside>
+  </main>
+
+  <article class="container fc-article">
+    <section>
+      <h2>How to calculate food cost</h2>
+      <p>Food cost percentage is the share of the menu price that goes to the ingredients on the plate. The formula is simple:</p>
+      <p class="fc-formula"><b>Food cost % = (Plate cost ÷ Menu price) × 100</b></p>
+      <p>Take a burger that costs <b>$4.90</b> to plate (patty, bun, cheese, sauce, garnish and a waste allowance) and sells for <b>$16.95</b>. Divide 4.90 by 16.95 and multiply by 100: the dish runs a <b>28.9% food cost</b>, and it leaves <b>$12.05</b> of gross profit per plate. To hit a 30% target instead, divide the plate cost by 0.30 — <b>$16.33</b> — then round to a natural menu price.</p>
+      <h2>What is a good food cost percentage?</h2>
+      <p>There is no single right number, but every restaurant style has a working band. These are the ranges US operators and hospitality groups commonly benchmark against:</p>
+      <table>
+        <thead><tr><th>Concept</th><th>Typical food cost</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Coffee shop / bakery</td><td><b>22–28%</b></td><td>Low-cost ingredients, high perceived value</td></tr>
+          <tr><td>Quick service (QSR)</td><td><b>25–30%</b></td><td>Mechanical portions, high throughput</td></tr>
+          <tr><td>Fast casual</td><td><b>28–32%</b></td><td>Fresher ingredients, build-your-own menus</td></tr>
+          <tr><td>Casual / full-service dining</td><td><b>28–35%</b></td><td>Wider menu, larger portions, table service</td></tr>
+          <tr><td>Fine dining</td><td><b>30–35%+</b></td><td>Premium proteins accepted against higher check averages</td></tr>
+        </tbody>
+      </table>
+      <p>Read your number against your own concept, not against the lowest number you have heard. A steakhouse running 33% food cost with strong sales and a healthy prime cost is in better shape than a café at 24% whose portions are driving guests away.</p>
+
+      <h2>What belongs in plate cost</h2>
+      <p>Plate cost is the direct cost of everything that leaves the kitchen on that plate: the protein at its trimmed weight, the starch, the vegetables, the sauce, the garnish and any side served with it. Add a waste or yield allowance for trim, spoilage and over-portioning — 5–10% is a reasonable starting point for most kitchens. Do not include labor, rent or utilities; those belong in prime cost and overhead. Paper goods and to-go packaging belong there too unless the dish is only sold as takeout.</p>
+      <p>Cost the dish from a recipe, not from memory. Weigh the ingredients the way the line actually plates them, then re-check whenever a supplier invoice moves or a cook changes the build. Portion drift — the 6 oz pour that becomes 7 oz — is the quietest way a healthy menu slips out of band.</p>
+
+      <h2>How to bring a high food cost down</h2>
+      <p><b>Price first.</b> When the calculator flags a dish above 35%, start with the menu price that brings it back to your target. Guests notice a shrinking plate faster than a dollar on the menu.</p>
+      <p><b>Re-plate second.</b> If the market will not carry the higher price, change the cost structure: a cheaper cut, a different starch, a smaller garnish or a simpler build that keeps the dish recognizable.</p>
+      <p><b>Then renegotiate and control waste.</b> Supplier prices move; review the top ten ingredients that drive most of your cost, and track waste so it stops hiding inside the percentage. When you want to rank the whole menu, the <a href="/restaurant/menu-engineering-matrix/">Menu Engineering Matrix</a> sorts every dish into Stars, Plowhorses, Puzzles and Dogs by profitability and popularity.</p>
+
+      <h2>Related restaurant tools</h2>
+      <p>Cost a dish ingredient by ingredient with the <a href="/restaurant/recipe-cost-calculator/">Recipe Cost Calculator</a>; set a new price from scratch with the <a href="/restaurant/menu-pricing-calculator/">Menu Pricing Calculator</a>; or read the full <a href="/guides/food-cost-percentage/">food cost percentage guide</a>. If you pour drinks too, the <a href="/bar-pour-cost-calculator/">Bar Liquor &amp; Pour Cost Calculator</a> checks your liquor cost per glass against the right band. And before the next shift, run the <a href="/restaurant-checklist/">free restaurant checklist</a>.</p>
+
+      <h2>Frequently asked questions</h2>
+      <div class="fc-faq">
+        {FAQS.map((f) => (
+          <details><summary>{f.q}</summary><p>{f.a}</p></details>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <style is:global>
+    .fc-hero { padding: 30px 0 10px; }
+    .fc-hero .crumbs { margin-bottom: 12px; }
+    .fc-hero h1 { font-size: clamp(2rem, 4.2vw, 3rem); margin: 8px 0 10px; }
+    .fc-lead { color: var(--ink-2); font-size: 1.0625rem; max-width: 42rem; margin-bottom: 10px; }
+    .fc-trust { display: inline-block; font-size: var(--fs-400); font-weight: 600; color: var(--olive-2); background: var(--olive-tint); border: 1px solid #D3D9B8; border-radius: 10px; padding: 8px 12px; }
+
+    .fc-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; padding-top: 14px; padding-bottom: 26px; }
+    .fc-grid > * { min-width: 0; }
+    .fc-form .field { margin-bottom: 20px; }
+    .fc-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fc-form-note { margin-top: 10px; font-size: 12px; color: var(--ink-3); }
+    .fc-result { border-top-color: var(--tomato); }
+    .fc-breakdown { margin-top: 16px; border-top: 1px dashed var(--line-2); padding-top: 12px; display: grid; gap: 6px; }
+    .fc-breakdown > div { display: flex; justify-content: space-between; gap: 12px; font-size: var(--fs-400); color: var(--ink-2); }
+    .fc-breakdown b { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .gauge-scale .zone-ok { background: var(--olive-tint); border-inline: 1px solid var(--olive); }
+
+    .fc-article { max-width: 47rem; padding-top: 8px; padding-bottom: 44px; }
+    .fc-article section { border-top: 1px solid var(--line); padding-top: 22px; }
+    .fc-article h2 { font-size: clamp(1.4rem, 2.5vw, 1.75rem); margin: 26px 0 10px; }
+    .fc-article section > h2:first-child { margin-top: 0; }
+    .fc-article p { color: var(--ink-2); line-height: 1.68; margin-bottom: 12px; }
+    .fc-article b { color: var(--ink); }
+    .fc-article table { border-collapse: collapse; width: 100%; font-size: var(--fs-400); margin: 12px 0 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-s); overflow: hidden; }
+    .fc-article th, .fc-article td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .fc-article tr:last-child td { border-bottom: 0; }
+    .fc-article th { background: var(--paper-2); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+    .fc-formula { background: var(--paper-2); border: 1px dashed var(--line-2); border-radius: var(--r-s); padding: 12px 14px; color: var(--ink) !important; }
+    .fc-faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .fc-faq summary { font-weight: 600; cursor: pointer; color: var(--ink); }
+    .fc-faq p { margin: 8px 0 0; }
+    @media (max-width: 860px) {
+      .fc-grid { grid-template-columns: minmax(0, 1fr); }
+      .fc-result { position: static; }
+    }
+    @media print {
+      body::before, .nav, footer.site, .fc-hero, .fc-form, .fc-article, .fc-faq { display: none !important; }
+      .fc-grid { display: block; padding: 0; }
+      .fc-result { box-shadow: none; border: 1px solid #999; position: static; }
+      .print-credit { display: block; text-align: center; font-size: 10px; color: #777; margin-top: 14px; }
+    }
+  </style>
+
+  <script>
+    import { calcFoodCost, fmtMoney } from '../scripts/restaurantCalc';
+
+    const STORAGE_KEY = 'mst-food-cost-calculator-v1';
+    const DEFAULTS = { cost: 4.9, price: 16.95, target: 30 };
+
+    const costEl = document.getElementById('fc-cost') as HTMLInputElement;
+    const priceEl = document.getElementById('fc-price') as HTMLInputElement;
+    const targetEl = document.getElementById('fc-target') as HTMLInputElement;
+    const targetVal = document.getElementById('fc-target-val') as HTMLElement;
+    const pctEl = document.getElementById('fc-pct') as HTMLElement;
+    const subEl = document.getElementById('fc-sub') as HTMLElement;
+    const pinEl = document.getElementById('fc-pin') as HTMLElement;
+    const verdictEl = document.getElementById('fc-verdict') as HTMLElement;
+    const verdictIcon = document.getElementById('fc-verdict-icon') as HTMLElement;
+    const verdictTxt = document.getElementById('fc-verdict-txt') as HTMLElement;
+    const breakdownEl = document.getElementById('fc-breakdown') as HTMLElement;
+
+    const parseNum = (v: string): number => {
+      const n = parseFloat(v.replace(/[^0-9.]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    function save(): void {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ cost: costEl.value, price: priceEl.value, target: targetEl.value }));
+      } catch (err) {
+        console.warn('Food cost calculator: could not save inputs in local storage.', err);
+      }
+    }
+
+    function restore(): void {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw) as { cost?: string; price?: string; target?: string | number };
+        if (typeof saved.cost === 'string') costEl.value = saved.cost;
+        if (typeof saved.price === 'string') priceEl.value = saved.price;
+        const t = Number(saved.target);
+        if (Number.isFinite(t) && t >= 20 && t <= 40) targetEl.value = String(Math.round(t));
+      } catch (err) {
+        console.warn('Food cost calculator: saved inputs were invalid; using defaults.', err);
+      }
+    }
+
+    function render(): void {
+      const target = Number(targetEl.value) || DEFAULTS.target;
+      targetVal.textContent = `${target}%`;
+      const r = calcFoodCost(parseNum(costEl.value), parseNum(priceEl.value), target);
+
+      if (!r.valid) {
+        pctEl.textContent = '—';
+        subEl.innerHTML = 'Enter a plate cost and menu price above $0 to see your food cost.';
+        verdictEl.dataset.level = 'info';
+        verdictEl.className = 'verdict';
+        verdictIcon.textContent = 'ℹ';
+        verdictTxt.textContent = 'Enter the plate cost and menu price to check this dish.';
+        pinEl.style.left = '0%';
+        breakdownEl.hidden = true;
+        return;
+      }
+      breakdownEl.hidden = false;
+      pctEl.textContent = `${r.foodCostPct.toFixed(1)}%`;
+      subEl.innerHTML = `Profit per dish <b>${fmtMoney(r.grossProfit)}</b> · Menu price at ${target}% target <b>${fmtMoney(r.targetPrice)}</b>`;
+      const pos = Math.min(100, Math.max(0, (r.foodCostPct / 50) * 100));
+      pinEl.style.left = `calc(${pos}% - 2px)`;
+      verdictEl.dataset.level = r.level;
+      verdictEl.className = `verdict ${r.level}`;
+      const icon = { ok: '✓', warn: '!', bad: '✕', info: 'ℹ' }[r.level];
+      verdictIcon.textContent = icon;
+
+      if (r.position === 'in-band') {
+        verdictTxt.textContent = `${r.foodCostPct.toFixed(1)}% is inside the 28–35% healthy band for a full-service restaurant.`;
+      } else if (r.position === 'low') {
+        verdictTxt.textContent = `${r.foodCostPct.toFixed(1)}% is below the 28–35% band. Check portions and make sure the dish is not underpriced.`;
+      } else if (r.position === 'above') {
+        verdictTxt.textContent = `${r.foodCostPct.toFixed(1)}% is above the 35% ceiling. Price it at ${fmtMoney(r.targetPrice)} to hit a ${target}% target.`;
+      } else {
+        verdictTxt.textContent = `${r.foodCostPct.toFixed(1)}% is in danger territory. You need about ${fmtMoney(r.targetPrice)} for a ${target}% food cost — or re-plate the dish.`;
+      }
+
+      (document.getElementById('fc-b-cost') as HTMLElement).textContent = fmtMoney(parseNum(costEl.value));
+      (document.getElementById('fc-b-price') as HTMLElement).textContent = fmtMoney(parseNum(priceEl.value));
+      (document.getElementById('fc-b-profit') as HTMLElement).textContent = fmtMoney(r.grossProfit);
+      (document.getElementById('fc-b-target') as HTMLElement).textContent = `${target}%`;
+      (document.getElementById('fc-b-need') as HTMLElement).textContent = fmtMoney(r.targetPrice);
+    }
+
+    [costEl, priceEl, targetEl].forEach((el) => el.addEventListener('input', () => { render(); save(); }));
+    (document.getElementById('fc-reset') as HTMLButtonElement).addEventListener('click', () => {
+      costEl.value = String(DEFAULTS.cost);
+      priceEl.value = String(DEFAULTS.price);
+      targetEl.value = String(DEFAULTS.target);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (err) { console.warn('Food cost calculator: could not clear saved inputs.', err); }
+      render();
+    });
+    (document.getElementById('fc-print') as HTMLButtonElement).addEventListener('click', () => window.print());
+
+    restore();
+    render();
+  </script>
+</BaseLayout>

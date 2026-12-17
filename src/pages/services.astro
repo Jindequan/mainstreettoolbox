@@ -1,42 +1,83 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const offers = [
-  { id: 'property', title: 'Lawn care & property services', description: 'Turn your own rates, minimum charges and service list into a reusable price sheet and branded estimate. Use it for mowing, snow removal, cleanups or seasonal work.', subject: 'Property service pricing and quote setup', detail: 'My services and pricing rules: ', link: '/lawn/lawn-care-estimate-generator/', linkText: 'Try the free estimate tool' },
-  { id: 'fba', title: 'Amazon FBA & spreadsheet automation', description: 'Convert recurring supplier packing lists, map SKUs and cartons, and validate your shipment files. Ask about a custom conversion or integration for your workflow.', subject: 'FBA packing list workflow', detail: 'My file formats and the step I need automated: ', link: '/tools/amazon-fba-box-content-converter/', linkText: 'Try the free converter' },
-  { id: 'restaurant', title: 'Restaurant pricing & cost setup', description: 'Build a practical cost and pricing worksheet around your own ingredients, menu and business rules, with a reusable editable file.', subject: 'Restaurant menu cost and pricing setup', detail: 'My menu and current cost process: ', link: '/restaurant/menu-pricing-calculator/', linkText: 'Try the free pricing tool' },
-  { id: 'other', title: 'Other custom business tools', description: 'Need a calculator, document generator, file conversion or small workflow built around your business? Tell us what you are trying to get done.', subject: 'Custom business tool', detail: 'The task I want to simplify: ', link: '/tools/', linkText: 'Explore the free tools' },
-];
-const email = 'feedback@mainstreettoolbox.com';
-const mail = (offer: typeof offers[number]) => 'mailto:' + email + '?subject=' + encodeURIComponent(offer.subject) + '&body=' + encodeURIComponent('Hi Main Street Toolbox,\n\nBusiness: \n' + offer.detail + '\nCurrent process or example (optional): \n\nThanks!');
+
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 ---
-<BaseLayout title="Custom business tools & setup — Main Street Toolbox" description="Get a custom quote for pricing worksheets, branded estimates, FBA file conversions and small business workflows. Start with our free tools." path="/services/">
-  <main class="section">
-    <div class="container" style="max-width:60rem">
-      <span class="eyebrow">Beyond the free tools</span>
-      <h1 style="font-size:var(--fs-800);margin:12px 0">Make the tools work for your business.</h1>
-      <p style="max-width:43rem;color:var(--ink-2);font-size:1.0625rem">Our free tools stay free. If you need a custom version, reusable business template or automation, tell us what you need. We will confirm the scope and price before any paid work begins.</p>
-      <div class="offer-grid">
-        {offers.map(offer => (
-          <section class="card card-pad offer" id={offer.id}>
-            <h2>{offer.title}</h2>
-            <p>{offer.description}</p>
-            <a class="btn btn-primary" href={mail(offer)} data-service-offer={offer.id}>Request a custom quote by email</a>
-            <a href={offer.link}>{offer.linkText} →</a>
-          </section>
-        ))}
-      </div>
-      <div class="card card-pad" style="margin-top:24px">
-        <h2>Prefer to write directly?</h2>
-        <p>Email <a href={`mailto:${email}`}>{email}</a>. Include your business type, what takes too much time today, and the result you want. Please do not send passwords, customer details or confidential files in your first message.</p>
-        <p>No signup, no obligation, no newsletter. The free tools remain available without contacting us.</p>
+<BaseLayout
+  title="Concierge Setup — We build your cost system for you"
+  description="Send us your purchase records and menu — we set up your complete cost chain and hand back a working system plus a printable monthly report."
+  path="/services/"
+>
+  <section class="section" style="padding-bottom:12px">
+    <div class="container" style="max-width:52rem">
+      <span class="eyebrow">Concierge setup</span>
+      <h1 style="font-size:var(--fs-800);margin:12px 0 8px">Don't want to do the numbers?<br/>We'll do them <em style="color:var(--green)">for</em> you.</h1>
+      <p style="color:var(--ink-2);max-width:38rem;font-size:1.0625rem">
+        Snap your purchase records, your menu and last month's sales. We build your complete cost chain —
+        plate costs, menu pricing, prime cost and a monthly profit picture — and hand it back as a working
+        system you can keep using for free, plus a clean printable report.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:16px">
+    <div class="container" style="max-width:52rem">
+      <div class="card card-pad form-card">
+        <h2 style="font-size:var(--fs-600);margin-bottom:16px">Tell us about your business</h2>
+        {endpoint ? (
+          <form action={endpoint} method="POST">
+            <div class="field"><label for="s-name">Your name</label><input class="input" id="s-name" name="name" required /></div>
+            <div class="field"><label for="s-email">Email</label><input class="input" id="s-email" name="email" type="email" required /></div>
+            <div class="field">
+              <label for="s-type">Business type</label>
+              <select class="input" id="s-type" name="type">
+                <option>Restaurant / café / bar</option>
+                <option>Cleaning business</option>
+                <option>Lawn care</option>
+                <option>Construction / handyman</option>
+                <option>Salon / barber</option>
+                <option>Retail shop</option>
+                <option>Other small business</option>
+              </select>
+            </div>
+            <div class="field"><label for="s-data">What records do you have?</label><textarea id="s-data" name="data" placeholder="e.g. supplier invoices, a menu, last month's sales…"></textarea></div>
+            <div class="field"><label for="s-goal">What do you want to know?</label><textarea id="s-goal" name="goal" placeholder="e.g. what each dish really costs me, and what I should charge…"></textarea></div>
+            <button class="btn btn-primary" type="submit" style="width:100%">Request a setup — $99 founding price</button>
+            <p class="form-note">5 setups per month, first come first served. We reply by email — no calls, no sales pitch.</p>
+          </form>
+        ) : (
+          <div>
+            <p style="color:var(--ink-2)">Intake is opening soon. Email
+              <a href="mailto:feedback@mainstreettoolbox.com?subject=Concierge%20setup">feedback@mainstreettoolbox.com</a>
+              with your business type and what you'd like to know, and we'll take it from there.</p>
+            <p class="form-note">5 setups per month · founding price $99 · reply by email, no calls, no sales pitch.</p>
+          </div>
+        )}
       </div>
     </div>
-  </main>
+  <section class="section" style="padding-top:16px" id="custom-setup">
+    <div class="container" style="max-width:52rem">
+      <div class="card card-pad" style="border-left:4px solid var(--tomato)">
+        <span class="eyebrow" style="color:var(--tomato-2)">Custom Setup · from $300</span>
+        <h2 style="font-size:var(--fs-700);margin:10px 0 8px">Custom SOP checklists &amp; tracking sheets for your restaurant</h2>
+        <p style="color:var(--ink-2);max-width:40rem">
+          We build the paperwork around how your kitchen actually runs: opening and closing SOP checklists for
+          your stations, inventory count sheets for your storage layout, food-safety temperature tracking logs,
+          prep par sheets and tip-pool worksheets. Delivered as editable Excel / Google Sheets plus print-ready
+          PDFs your managers can sign off on paper.
+        </p>
+        <ul style="margin:10px 0 12px 20px;color:var(--ink-2);display:grid;gap:5px">
+          <li><b style="color:var(--ink)">Custom SOP checklists</b> — opening, closing and cleaning, matched to your stations and equipment</li>
+          <li><b style="color:var(--ink)">Inventory &amp; food-safety tracking</b> — count sheets, temperature logs, date-labeling routines</li>
+          <li><b style="color:var(--ink)">Editable + printable</b> — Excel / Google Sheets masters plus print-ready PDF versions</li>
+        </ul>
+        <p style="color:var(--ink-2);margin-bottom:12px">
+          Typical engagements start at <b style="color:var(--ink)">$300</b> depending on the number of stations
+          and sheets. Tell us your setup and we will quote before any work starts.
+        </p>
+        <a class="btn btn-primary" href="mailto:feedback@mainstreettoolbox.com?subject=Custom%20Setup%20%E2%80%94%20SOP%20checklists%20%26%20tracking%20sheets&body=Hi%20Main%20Street%20Toolbox%2C%0A%0ABusiness%3A%20%0AStations%20%2F%20areas%3A%20%0AWhat%20I%20need%20built%3A%20%0A%0AThanks.">Request a Custom Setup quote →</a>
+        <p class="form-note">We reply by email with a fixed quote — no calls, no sales pitch.</p>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
-<style>
-  .offer-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:24px; }
-  .offer { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
-  .offer h2 { font-size:var(--fs-600); margin:0; }
-  .offer p { color:var(--ink-2); flex:1; margin:0; }
-  @media(max-width:680px){.offer-grid{grid-template-columns:1fr}.offer .btn{white-space:normal;height:auto;padding:12px}}
-</style>

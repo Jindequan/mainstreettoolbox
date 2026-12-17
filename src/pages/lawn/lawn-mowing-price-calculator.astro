@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
 ---
 <BaseLayout
   title="Lawn Mowing Pricing Calculator for Lawn Pros"
@@ -339,4 +340,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     lotInput.value = fmtInt(state.sqft);
     render();
   </script>
+
+  <RestaurantCrossLinks />
 </BaseLayout>

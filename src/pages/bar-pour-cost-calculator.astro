@@ -1,0 +1,398 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Bar Pour Cost Calculator — Liquor & Drink Cost Percentage';
+const description =
+  'Calculate liquor, wine and draft beer pour cost from bottle cost, pour size and menu price. See cost per pour, pour cost % and target price. Free, no signup.';
+const url = new URL('/bar-pour-cost-calculator/', Astro.site).toString();
+
+const FAQS = [
+  {
+    q: 'What is a good pour cost percentage for a bar?',
+    a: 'Most bars target 18–24% across the whole beverage program. By category, spirits and cocktails usually run 15–22%, draft beer 20–28% and wine by the glass 28–40%, because open wine bottles spoil and draft lines lose beer to foam and cleaning.',
+  },
+  {
+    q: 'How do I calculate liquor cost per pour?',
+    a: 'Divide the bottle cost by the number of pours it yields. A 750 ml bottle holds about 25.36 oz; at a 1.5 oz pour that is 16.9 pours, so a $28 bottle costs about $1.66 per pour. Divide that cost by the menu price and multiply by 100 to get pour cost percentage.',
+  },
+  {
+    q: 'What is the difference between liquor cost and pour cost?',
+    a: 'Liquor cost is the dollar cost of the spirit in the glass. Pour cost is that dollar figure shown as a percentage of the drink price. Operators use the terms loosely, but the percentage is the number that tells you whether a drink is priced to make money.',
+  },
+  {
+    q: 'Why is wine pour cost higher than spirits?',
+    a: 'Wine by the glass is priced to sell through open bottles before they oxidize, so a higher 28–40% band is normal. Spirits concentrate margin into small 1.5–2 oz pours, which is why a 15–22% liquor cost is the target for cocktails.',
+  },
+  {
+    q: 'How do I price a cocktail to hit my target pour cost?',
+    a: 'Add the cost of every alcoholic component in the drink — base spirit, liqueur, wine or beer — then divide by your target pour cost as a decimal. A drink costing $1.66 in alcohol needs a menu price of $1.66 ÷ 0.18 = $9.22 to run an 18% pour cost.',
+  },
+  {
+    q: 'Does the calculator account for spillage and over-pouring?',
+    a: 'Yes. Enter an optional waste allowance — 5% is a reasonable starting point for most bars — and the calculator spreads that loss across the usable pours so your cost per pour and pour cost percentage reflect real bar conditions.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Bar Liquor & Pour Cost Calculator',
+  url,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript. Runs entirely in your browser.',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@type': 'Organization', name: 'Main Street Toolbox', url: new URL('/', Astro.site).toString() },
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Bar Pour Cost Calculator', item: url },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} path="/bar-pour-cost-calculator/">
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <header class="pc-hero">
+    <div class="container">
+      <p class="crumbs"><a href="/">Home</a> / <b style="color:var(--ink)">Bar Pour Cost Calculator</b></p>
+      <span class="eyebrow">Food &amp; Bar Cost · Free bar tool</span>
+      <h1>Bar Liquor &amp; Pour Cost Calculator</h1>
+      <p class="pc-lead">Work out what each pour of liquor, draft beer or wine costs your bar — and the menu price that keeps the drink inside its category band.</p>
+      <p class="pc-trust">Free Forever · No Signup · Runs 100% in your browser</p>
+    </div>
+  </header>
+
+  <main class="container pc-grid" id="calculator">
+    <form class="card card-pad pc-form" id="pc-form" novalidate aria-label="Bar pour cost calculator inputs">
+      <div class="field">
+        <label for="pc-category">Drink category</label>
+        <select class="input" id="pc-category">
+          <option value="spirits" selected>Spirits &amp; cocktails (band 15–22%)</option>
+          <option value="draft">Draft beer (band 20–28%)</option>
+          <option value="wine">Wine by the glass (band 28–40%)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pc-bottle" id="pc-bottle-label">Bottle cost <span class="hint" id="pc-bottle-hint">what you pay for the bottle</span></label>
+        <div class="money-wrap"><input class="input" id="pc-bottle" type="text" inputmode="decimal" value="28.00" autocomplete="off" /></div>
+      </div>
+      <div class="field">
+        <label for="pc-size" id="pc-size-label">Bottle size (ml) <span class="hint">750 ml = 25.36 oz</span></label>
+        <input class="input" id="pc-size" type="text" inputmode="decimal" value="750" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="pc-pour">Pour size (oz) <span class="hint">the alcohol that goes in the glass</span></label>
+        <input class="input" id="pc-pour" type="text" inputmode="decimal" value="1.5" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="pc-price">Menu price <span class="hint">what the drink sells for</span></label>
+        <div class="money-wrap"><input class="input" id="pc-price" type="text" inputmode="decimal" value="11.00" autocomplete="off" /></div>
+      </div>
+      <div class="field">
+        <label for="pc-waste">Spillage &amp; over-pour allowance <span class="hint">optional — 5% is a common starting point</span></label>
+        <input class="input" id="pc-waste" type="text" inputmode="decimal" value="0" autocomplete="off" />
+      </div>
+      <div class="pc-form-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="pc-reset">Reset example</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="pc-print">Print result</button>
+      </div>
+      <p class="pc-form-note">Saved in this browser only — nothing is uploaded.</p>
+    </form>
+
+    <aside class="card result-card pc-result" aria-live="polite">
+      <div class="result-lbl">Pour cost</div>
+      <div class="result-num" id="pc-pct">15.1%</div>
+      <div class="result-sub" id="pc-sub">Cost per pour <b>$1.66</b> · Menu price at 18% target <b>$9.21</b></div>
+      <div class="gauge">
+        <div class="gauge-scale" aria-hidden="true">
+          <span class="zone-ok" id="pc-zone" style="left:30%;width:14%"></span>
+          <span class="marker" id="pc-pin" style="left:calc(30.1% - 2px)"></span>
+        </div>
+        <div class="gauge-labels"><span>0%</span><span id="pc-band-label">bar band 15–22%</span><span>50%</span></div>
+      </div>
+      <div class="verdict ok" id="pc-verdict" data-level="ok">
+        <span id="pc-verdict-icon">✓</span>
+        <span id="pc-verdict-txt">15.1% is inside the 15–22% band for spirits and cocktails.</span>
+      </div>
+      <div class="pc-breakdown">
+        <div><span>Type</span><b id="pc-b-type">Spirits &amp; cocktails</b></div>
+        <div><span>Pours per bottle / keg</span><b id="pc-b-pours">16.9</b></div>
+        <div><span>Cost per pour</span><b id="pc-b-cost">$1.66</b></div>
+        <div><span>Gross profit per drink</span><b id="pc-b-profit">$9.34</b></div>
+        <div><span>Band &amp; target</span><b id="pc-b-band">15–22% · 18%</b></div>
+        <div><span>Menu price for target</span><b id="pc-b-need">$9.21</b></div>
+      </div>
+      <div class="print-credit">Made with mainstreettoolbox.com — free bar &amp; restaurant cost calculators</div>
+    </aside>
+  </main>
+
+  <article class="container pc-article">
+    <section>
+      <h2>What is pour cost?</h2>
+      <p>Pour cost is the bar version of food cost: the cost of the alcohol in the glass divided by what the drink sells for. A cocktail built on <b>$1.66</b> of gin sold at <b>$11</b> runs a <b>15.1% pour cost</b>. Across a whole beverage program — liquor, beer and wine together — most bars aim for <b>18–24%</b>. Above 25% and the bar is working hard just to pay for its own inventory.</p>
+      <p>Operators often say “liquor cost” when they mean the same thing: the percentage of a drink’s price that goes to the alcohol. Watch the percentage per drink and across the bar, because a single over-poured cocktail or an uncalibrated draft tap is invisible until the monthly inventory count catches it.</p>
+
+      <h2>How to calculate liquor cost per pour</h2>
+      <p>You do not need to drain a bottle to find the cost of one drink. Work it out in three steps:</p>
+      <ol class="pc-steps">
+        <li><b>Pours per bottle.</b> Convert the bottle to ounces (750 ml = 25.36 oz, 1 liter = 33.81 oz) and divide by the pour size. At 1.5 oz, a 750 ml spirits bottle gives about <b>16.9 pours</b>. A half-barrel keg (15.5 gal) holds about 1,984 oz, which is <b>124 pours</b> at 16 oz.</li>
+        <li><b>Cost per pour.</b> Divide the bottle or keg cost by the pours it yields. A $28 bottle gives a cost of about <b>$1.66 per 1.5 oz pour</b>. If you add a spillage or over-pour allowance, the calculator spreads that loss across the usable pours.</li>
+        <li><b>Pour cost percentage.</b> Divide cost per pour by the menu price and multiply by 100. $1.66 ÷ $11.00 × 100 = <b>15.1%</b>. To price a drink from a target, divide cost per pour by the target percentage: $1.66 ÷ 0.18 = <b>$9.22</b>.</li>
+      </ol>
+      <p>The same math prices a glass of wine: a $18 bottle of wine at a 5 oz pour gives about 5 pours, or $3.55 per glass — a 29.6% pour cost at $12 a glass, right inside the wine band.</p>
+
+      <h2>What is a good pour cost by drink category?</h2>
+      <p>Different products carry different bands because they behave differently behind the bar. These are the benchmarks US bars and beverage programs work from:</p>
+      <table>
+        <thead><tr><th>Category</th><th>Healthy band</th><th>Typical target</th><th>Why the band sits there</th></tr></thead>
+        <tbody>
+          <tr><td>Spirits &amp; cocktails</td><td><b>15–22%</b></td><td>~18%</td><td>Small pours concentrate margin in every glass</td></tr>
+          <tr><td>Draft beer</td><td><b>20–28%</b></td><td>~24%</td><td>Foam, line cleaning and spillage eat yield</td></tr>
+          <tr><td>Wine by the glass</td><td><b>28–40%</b></td><td>~34%</td><td>Open bottles oxidize; the list prices for spoilage</td></tr>
+          <tr><td>Whole bar program</td><td><b>18–24%</b></td><td>~20%</td><td>Blended target across liquor, beer and wine</td></tr>
+        </tbody>
+      </table>
+      <p>Treat the band as a range to manage inside, not a score to drive to zero. A bar running 12% liquor cost is usually underpouring or overcharging for its market; a bar at 30% is either giving drinks away or buying too high.</p>
+
+      <h2>How to lower bar pour cost without shorting guests</h2>
+      <p><b>Measure every pour.</b> Jiggers, measured pour spouts or a scale keep a 1.5 oz pour at 1.5 oz. Free-pouring is where liquor cost quietly drifts upward, especially during a rush.</p>
+      <p><b>Fix the price before the pour.</b> When the calculator flags a drink above its band, the result card shows the menu price that brings it back to target. Raising a cocktail by a dollar is easier for guests to accept than a noticeably shorter drink.</p>
+      <p><b>Look after draft and wine.</b> Clean draft lines on schedule, keep kegs at the right temperature and pressure, and pour wine by the glass from a fresh bottle program so open bottles do not become waste. For wine pricing, remember that the higher band already builds spoilage into the price.</p>
+      <p><b>Cost the whole cocktail, not just the base spirit.</b> Liqueurs, syrups, mixers, garnishes and the second spirit in a split-base drink all count. Cost each recipe, review the bar menu quarterly against sales, and use the <a href="/restaurant/menu-engineering-matrix/">Menu Engineering Matrix</a> to spot the drinks guests love that are dragging your margin.</p>
+
+      <h2>Related restaurant tools</h2>
+      <p>Put the kitchen on the same discipline with the <a href="/food-cost-calculator/">Food Cost Calculator</a> and the <a href="/restaurant/recipe-cost-calculator/">Recipe Cost Calculator</a>. Price a catered event with the <a href="/catering-pricing-calculator/">Catering Pricing Calculator</a>, and open the bar cleanly with the <a href="/restaurant-checklist/">free restaurant opening checklist</a>.</p>
+
+      <h2>Frequently asked questions</h2>
+      <div class="pc-faq">
+        {FAQS.map((f) => (
+          <details><summary>{f.q}</summary><p>{f.a}</p></details>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <style is:global>
+    .pc-hero { padding: 30px 0 10px; }
+    .pc-hero .crumbs { margin-bottom: 12px; }
+    .pc-hero h1 { font-size: clamp(2rem, 4.2vw, 3rem); margin: 8px 0 10px; }
+    .pc-lead { color: var(--ink-2); font-size: 1.0625rem; max-width: 42rem; margin-bottom: 10px; }
+    .pc-trust { display: inline-block; font-size: var(--fs-400); font-weight: 600; color: var(--olive-2); background: var(--olive-tint); border: 1px solid #D3D9B8; border-radius: 10px; padding: 8px 12px; }
+
+    .pc-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; padding-top: 14px; padding-bottom: 26px; }
+    .pc-grid > * { min-width: 0; }
+    .pc-form .field { margin-bottom: 16px; }
+    .pc-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pc-form-note { margin-top: 10px; font-size: 12px; color: var(--ink-3); }
+    .pc-result { border-top-color: var(--tomato); }
+    .pc-breakdown { margin-top: 16px; border-top: 1px dashed var(--line-2); padding-top: 12px; display: grid; gap: 6px; }
+    .pc-breakdown > div { display: flex; justify-content: space-between; gap: 12px; font-size: var(--fs-400); color: var(--ink-2); }
+    .pc-breakdown b { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .gauge-scale .zone-ok { background: var(--olive-tint); border-inline: 1px solid var(--olive); }
+
+    .pc-article { max-width: 47rem; padding-top: 8px; padding-bottom: 44px; }
+    .pc-article section { border-top: 1px solid var(--line); padding-top: 22px; }
+    .pc-article h2 { font-size: clamp(1.4rem, 2.5vw, 1.75rem); margin: 26px 0 10px; }
+    .pc-article section > h2:first-child { margin-top: 0; }
+    .pc-article p { color: var(--ink-2); line-height: 1.68; margin-bottom: 12px; }
+    .pc-article b { color: var(--ink); }
+    .pc-steps { margin: 6px 0 14px 20px; color: var(--ink-2); display: grid; gap: 8px; line-height: 1.6; }
+    .pc-article table { border-collapse: collapse; width: 100%; font-size: var(--fs-400); margin: 12px 0 14px; background: var(--card); border: 1px solid var(--line); }
+    .pc-article th, .pc-article td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .pc-article tr:last-child td { border-bottom: 0; }
+    .pc-article th { background: var(--paper-2); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+    .pc-faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .pc-faq summary { font-weight: 600; cursor: pointer; color: var(--ink); }
+    .pc-faq p { margin: 8px 0 0; }
+    @media (max-width: 860px) {
+      .pc-grid { grid-template-columns: minmax(0, 1fr); }
+      .pc-result { position: static; }
+    }
+    @media (max-width: 560px) {
+      .pc-article table { display: block; overflow-x: auto; }
+    }
+    @media print {
+      body::before, .nav, footer.site, .pc-hero, .pc-form, .pc-article, .pc-faq { display: none !important; }
+      .pc-grid { display: block; padding: 0; }
+      .pc-result { box-shadow: none; border: 1px solid #999; position: static; }
+      .print-credit { display: block; text-align: center; font-size: 10px; color: #777; margin-top: 14px; }
+    }
+  </style>
+
+  <script>
+    import { calcPourCost, fmtMoney, POUR_BANDS, type PourCategory } from '../scripts/restaurantCalc';
+
+    const STORAGE_KEY = 'mst-bar-pour-cost-calculator-v1';
+    const DEFAULTS: Record<PourCategory, { bottle: string; size: string; pour: string; price: string; waste: string }> = {
+      spirits: { bottle: '28.00', size: '750', pour: '1.5', price: '11.00', waste: '0' },
+      draft: { bottle: '180.00', size: '58674', pour: '16', price: '7.00', waste: '0' },
+      wine: { bottle: '18.00', size: '750', pour: '5', price: '12.00', waste: '0' },
+    };
+    const COPY: Record<PourCategory, { name: string; costLabel: string; costHint: string; sizeLabel: string; sizeHint: string }> = {
+      spirits: { name: 'spirits and cocktails', costLabel: 'Bottle cost', costHint: 'what you pay for the bottle', sizeLabel: 'Bottle size (ml)', sizeHint: '750 ml = 25.36 oz' },
+      draft: { name: 'draft beer', costLabel: 'Keg cost', costHint: 'what you pay for the keg', sizeLabel: 'Keg size (ml)', sizeHint: 'half-barrel 15.5 gal = 58,674 ml' },
+      wine: { name: 'wine by the glass', costLabel: 'Bottle cost', costHint: 'what you pay for the bottle', sizeLabel: 'Bottle size (ml)', sizeHint: '750 ml = 25.36 oz' },
+    };
+
+    const catEl = document.getElementById('pc-category') as HTMLSelectElement;
+    const bottleEl = document.getElementById('pc-bottle') as HTMLInputElement;
+    const sizeEl = document.getElementById('pc-size') as HTMLInputElement;
+    const pourEl = document.getElementById('pc-pour') as HTMLInputElement;
+    const priceEl = document.getElementById('pc-price') as HTMLInputElement;
+    const wasteEl = document.getElementById('pc-waste') as HTMLInputElement;
+    const bottleLabel = document.getElementById('pc-bottle-label') as HTMLElement;
+    const bottleHint = document.getElementById('pc-bottle-hint') as HTMLElement;
+    const sizeLabel = document.getElementById('pc-size-label') as HTMLElement;
+
+    const pctEl = document.getElementById('pc-pct') as HTMLElement;
+    const subEl = document.getElementById('pc-sub') as HTMLElement;
+    const zoneEl = document.getElementById('pc-zone') as HTMLElement;
+    const pinEl = document.getElementById('pc-pin') as HTMLElement;
+    const bandLabel = document.getElementById('pc-band-label') as HTMLElement;
+    const verdictEl = document.getElementById('pc-verdict') as HTMLElement;
+    const verdictIcon = document.getElementById('pc-verdict-icon') as HTMLElement;
+    const verdictTxt = document.getElementById('pc-verdict-txt') as HTMLElement;
+    const breakdownEl = document.querySelector('.pc-breakdown') as HTMLElement;
+
+    const parseNum = (v: string): number => {
+      const n = parseFloat(v.replace(/[^0-9.]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    };
+    const currentCategory = (): PourCategory => {
+      const v = catEl.value;
+      return v === 'draft' || v === 'wine' ? v : 'spirits';
+    };
+
+    function save(): void {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          category: catEl.value, bottle: bottleEl.value, size: sizeEl.value, pour: pourEl.value, price: priceEl.value, waste: wasteEl.value,
+        }));
+      } catch (err) {
+        console.warn('Bar pour cost calculator: could not save inputs in local storage.', err);
+      }
+    }
+
+    function updateLabels(cat: PourCategory): void {
+      const c = COPY[cat];
+      bottleLabel.innerHTML = `${c.costLabel} <span class="hint" id="pc-bottle-hint">${c.costHint}</span>`;
+      sizeLabel.innerHTML = `${c.sizeLabel} <span class="hint">${c.sizeHint}</span>`;
+    }
+
+    function render(): void {
+      const cat = currentCategory();
+      const band = POUR_BANDS[cat];
+      const r = calcPourCost({
+        bottleCost: parseNum(bottleEl.value),
+        bottleMl: parseNum(sizeEl.value),
+        pourOz: parseNum(pourEl.value),
+        menuPrice: parseNum(priceEl.value),
+        category: cat,
+        wastePct: Math.min(50, Math.max(0, parseNum(wasteEl.value))),
+      });
+
+      const zoneLeft = (band.lo / 50) * 100;
+      const zoneWidth = ((band.hi - band.lo) / 50) * 100;
+      zoneEl.style.left = `${zoneLeft}%`;
+      zoneEl.style.width = `${zoneWidth}%`;
+      bandLabel.textContent = `bar band ${band.lo}–${band.hi}%`;
+
+      if (!r.valid) {
+        pctEl.textContent = '—';
+        subEl.textContent = 'Enter bottle cost, size, pour size and menu price to see pour cost.';
+        verdictEl.className = 'verdict';
+        verdictEl.dataset.level = 'info';
+        verdictIcon.textContent = 'ℹ';
+        verdictTxt.textContent = 'Enter positive numbers for the bottle, pour and menu price.';
+        pinEl.style.left = '0%';
+        breakdownEl.hidden = true;
+        return;
+      }
+      breakdownEl.hidden = false;
+      pctEl.textContent = `${r.pourCostPct.toFixed(1)}%`;
+      subEl.innerHTML = `Cost per pour <b>${fmtMoney(r.costPerPour)}</b> · Menu price at ${band.target}% target <b>${fmtMoney(r.targetPrice)}</b>`;
+      const pos = Math.min(100, Math.max(0, (r.pourCostPct / 50) * 100));
+      pinEl.style.left = `calc(${pos}% - 2px)`;
+      verdictEl.className = `verdict ${r.level}`;
+      verdictEl.dataset.level = r.level;
+      verdictIcon.textContent = ({ ok: '✓', warn: '!', bad: '✕', info: 'ℹ' } as const)[r.level];
+
+      if (r.position === 'below') {
+        verdictTxt.textContent = `${r.pourCostPct.toFixed(1)}% is below the ${band.lo}–${band.hi}% band for ${COPY[cat].name} — a generous pour or a strong price.`;
+      } else if (r.position === 'in-band') {
+        verdictTxt.textContent = `${r.pourCostPct.toFixed(1)}% is inside the ${band.lo}–${band.hi}% band for ${COPY[cat].name}.`;
+      } else if (r.position === 'above') {
+        verdictTxt.textContent = `${r.pourCostPct.toFixed(1)}% is above the ${band.hi}% ceiling for ${COPY[cat].name}. Price it at ${fmtMoney(r.targetPrice)} to hit ${band.target}%.`;
+      } else {
+        verdictTxt.textContent = `${r.pourCostPct.toFixed(1)}% is far above the band — this pour is drinking your margin.`;
+      }
+
+      (document.getElementById('pc-b-type') as HTMLElement).textContent = band.label;
+      (document.getElementById('pc-b-pours') as HTMLElement).textContent = r.poursPerBottle.toFixed(1);
+      (document.getElementById('pc-b-cost') as HTMLElement).textContent = fmtMoney(r.costPerPour);
+      (document.getElementById('pc-b-profit') as HTMLElement).textContent = fmtMoney(r.profitPerDrink);
+      (document.getElementById('pc-b-band') as HTMLElement).textContent = `${band.lo}–${band.hi}% · ${band.target}%`;
+      (document.getElementById('pc-b-need') as HTMLElement).textContent = fmtMoney(r.targetPrice);
+    }
+
+    catEl.addEventListener('change', () => {
+      const cat = currentCategory();
+      const d = DEFAULTS[cat];
+      bottleEl.value = d.bottle;
+      sizeEl.value = d.size;
+      pourEl.value = d.pour;
+      priceEl.value = d.price;
+      wasteEl.value = d.waste;
+      updateLabels(cat);
+      render();
+      save();
+    });
+    [bottleEl, sizeEl, pourEl, priceEl, wasteEl].forEach((el) => el.addEventListener('input', () => { render(); save(); }));
+
+    (document.getElementById('pc-reset') as HTMLButtonElement).addEventListener('click', () => {
+      const cat = currentCategory();
+      const d = DEFAULTS[cat];
+      bottleEl.value = d.bottle;
+      sizeEl.value = d.size;
+      pourEl.value = d.pour;
+      priceEl.value = d.price;
+      wasteEl.value = d.waste;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (err) { console.warn('Bar pour cost calculator: could not clear saved inputs.', err); }
+      render();
+    });
+    (document.getElementById('pc-print') as HTMLButtonElement).addEventListener('click', () => window.print());
+
+    // Restore saved state
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as Record<string, string>;
+        if (saved.category === 'spirits' || saved.category === 'draft' || saved.category === 'wine') catEl.value = saved.category;
+        const cat = currentCategory();
+        for (const [key, el] of [['bottle', bottleEl], ['size', sizeEl], ['pour', pourEl], ['price', priceEl], ['waste', wasteEl]] as const) {
+          if (typeof saved[key] === 'string' && saved[key].length < 16) el.value = saved[key];
+        }
+        updateLabels(cat);
+      } else {
+        updateLabels(currentCategory());
+      }
+    } catch (err) {
+      console.warn('Bar pour cost calculator: saved inputs were invalid; using category defaults.', err);
+      updateLabels(currentCategory());
+    }
+    render();
+  </script>
+</BaseLayout>

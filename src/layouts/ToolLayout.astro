@@ -2,6 +2,7 @@
 import {services as homeownerServices,servicePath} from '../data/homeowner-prices';
 // 工具页通用模板 — 产品设计-v1.1 §3.1 的 15 条交互规格在此落地
 import BaseLayout from './BaseLayout.astro';
+import RestaurantCrossLinks from '../components/RestaurantCrossLinks.astro';
 import type { RegisteredTool } from '../lib/types';
 import { defaultValues, TOOLS } from '../tools';
 
@@ -262,6 +263,8 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
       </div>
     </div>
   </section>
+
+  <RestaurantCrossLinks />
 
   <script type="application/json" id="tool-boot" set:html={JSON.stringify({ slug: tool.slug, params: tool.params })} />
   <script src="../scripts/toolRuntime.ts"></script>

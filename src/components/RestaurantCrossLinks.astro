@@ -1,0 +1,98 @@
+---
+// 跨类目“输血”内链模块：所有非餐饮老工具页底部统一指向 4 个核心餐饮工具页。
+// 见规格 §3.3（PageRank Sculpting）：老页面保持原 URL 与 index,follow，仅做权重导流。
+interface Props {
+  heading?: string;
+}
+const {
+  heading = 'Also on Main Street Toolbox: Free Restaurant Checklists & Cost Calculators',
+} = Astro.props;
+
+const links = [
+  {
+    href: '/restaurant-checklist/',
+    title: 'Free Restaurant Checklist',
+    desc: 'Opening, closing & kitchen cleaning checklists — interactive, printable PDF, no signup.',
+  },
+  {
+    href: '/food-cost-calculator/',
+    title: 'Food Cost Calculator',
+    desc: 'Plate cost and menu price in — food cost %, profit per dish and the price at your target.',
+  },
+  {
+    href: '/bar-pour-cost-calculator/',
+    title: 'Bar Pour Cost Calculator',
+    desc: 'Liquor, draft beer and wine pour cost per glass, with the menu price that hits your band.',
+  },
+  {
+    href: '/catering-pricing-calculator/',
+    title: 'Catering Pricing Calculator',
+    desc: 'Per-person catering quotes built from food, labor, overhead and target margin.',
+  },
+];
+---
+
+<section class="crosslinks" aria-labelledby="xlinks-title">
+  <div class="container">
+    <h2 id="xlinks-title">{heading}</h2>
+    <div class="xlinks-grid">
+      {links.map((l) => (
+        <a href={l.href}>
+          <b>{l.title}</b>
+          <span>{l.desc}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .crosslinks {
+    border-top: 1px solid var(--line);
+    background: var(--paper-2);
+    padding: 22px 0 26px;
+  }
+  .crosslinks h2 {
+    font-size: 0.98rem;
+    font-weight: 600;
+    font-family: var(--font-ui);
+    color: var(--ink-2);
+    margin-bottom: 12px;
+  }
+  .xlinks-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .xlinks-grid a {
+    display: block;
+    min-width: 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-s);
+    padding: 10px 12px;
+    color: var(--ink);
+  }
+  .xlinks-grid a:hover {
+    border-color: var(--olive);
+    text-decoration: none;
+  }
+  .xlinks-grid b {
+    display: block;
+    font-size: var(--fs-400);
+    color: var(--olive);
+    margin-bottom: 2px;
+  }
+  .xlinks-grid span {
+    display: block;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  @media (max-width: 860px) {
+    .xlinks-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) {
+    .xlinks-grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,149 +1,265 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { TOOLS, INDUSTRY_META, byIndustry } from '../tools';
-import { services,servicePath } from '../data/homeowner-prices';
+import { TOOLS, byIndustry } from '../tools';
 
+const restaurantTools = byIndustry('restaurant');
+
+// 首页搜索只索引餐饮垂直线（规格 §3.1-3.2：首页 100% 聚焦餐饮 4 大栏目）
 const searchIndex = [
-  { n: 'Menu Maker', i: 'restaurant', t: 'design a printable menu', u: '/menu-maker/' },
-  { n: 'Amazon FBA Box Content Converter', i: 'e-commerce', t: 'convert supplier packing lists into shipment-specific Amazon box content files', u: '/tools/amazon-fba-box-content-converter/' },
-  { n: 'P7M File Reader', i: 'documents', t: 'free P7M to PDF, XML, FatturaPA invoices and batch ZIP', u: '/tools/p7m/' },
-  ...services.map(s=>({n:s.name+' cost',i:'homeowners',t:s.description,u:servicePath(s)})),
-  ...TOOLS.map((t) => ({ n: t.name, i: t.industry, t: t.tagline, u: `/${t.industry}/${t.slug}/` })),
+  { n: 'Restaurant Checklist', i: 'checklists', t: 'opening, closing and kitchen cleaning checklist — print or PDF', u: '/restaurant-checklist/' },
+  { n: 'Food Cost Calculator', i: 'food cost', t: 'plate cost, menu price, food cost percentage and target price', u: '/food-cost-calculator/' },
+  { n: 'Bar Pour Cost Calculator', i: 'bar cost', t: 'liquor, draft beer and wine pour cost per glass', u: '/bar-pour-cost-calculator/' },
+  { n: 'Catering Pricing Calculator', i: 'catering', t: 'per-person catering quote from food, labor and margin', u: '/catering-pricing-calculator/' },
+  { n: 'Restaurant Startup Costs Spreadsheet', i: 'startup', t: 'startup budget with editable line items and CSV export', u: '/restaurant-startup-costs-spreadsheet/' },
+  { n: 'How Much Does a Food Truck Cost?', i: 'food truck', t: 'startup and rental cost guide with a budget estimator', u: '/how-much-does-a-food-truck-cost/' },
+  { n: 'Menu Engineering Matrix', i: 'menu', t: 'four-quadrant menu analysis — stars, plowhorses, puzzles, dogs', u: '/restaurant/menu-engineering-matrix/' },
+  { n: 'Menu Maker', i: 'menu', t: 'design a printable restaurant menu', u: '/menu-maker/' },
+  { n: 'How to Calculate Food Cost', i: 'guide', t: 'food cost percentage tutorial and benchmarks', u: '/guides/food-cost-percentage/' },
+  ...restaurantTools.map((t) => ({ n: t.name, i: 'restaurant', t: t.tagline, u: `/restaurant/${t.slug}/` })),
 ];
+
+const columns = [
+  {
+    key: 'checklists',
+    eyebrow: 'Shift routines',
+    title: 'Checklists & Templates',
+    blurb: 'Shift-ready opening, closing and kitchen cleaning checklists. Tick them off on a phone, or print a clean sheet for the clipboard.',
+    accent: 'tomato',
+    links: [
+      { label: 'Restaurant Checklist (interactive + PDF)', href: '/restaurant-checklist/', primary: true },
+      { label: 'Opening Checklist', href: '/restaurant-checklist/#opening-checklist' },
+      { label: 'Closing Checklist', href: '/restaurant-checklist/#closing-checklist' },
+      { label: 'Kitchen Cleaning Checklist', href: '/restaurant-checklist/#kitchen-cleaning-checklist' },
+    ],
+  },
+  {
+    key: 'cost',
+    eyebrow: 'Plate & pour cost',
+    title: 'Food & Bar Cost',
+    blurb: 'Know what every plate and every pour really costs — and the price that brings it back into a healthy band.',
+    accent: 'olive',
+    links: [
+      { label: 'Food Cost Calculator', href: '/food-cost-calculator/', primary: true },
+      { label: 'How to Calculate Food Cost (tutorial)', href: '/guides/food-cost-percentage/' },
+      { label: 'Bar Liquor & Pour Cost Calculator', href: '/bar-pour-cost-calculator/' },
+      { label: 'Recipe Cost Calculator', href: '/restaurant/recipe-cost-calculator/' },
+    ],
+  },
+  {
+    key: 'menu',
+    eyebrow: 'Pricing & margin',
+    title: 'Menu & Catering Pricing',
+    blurb: 'Find the dishes that carry the menu, price the next catering job with margin built in, and put it all on paper.',
+    accent: 'tomato',
+    links: [
+      { label: 'Menu Engineering Matrix', href: '/restaurant/menu-engineering-matrix/', primary: true },
+      { label: 'Catering Pricing Calculator', href: '/catering-pricing-calculator/' },
+      { label: 'Menu Pricing Calculator', href: '/restaurant/menu-pricing-calculator/' },
+      { label: 'Menu Maker — printable menus', href: '/menu-maker/' },
+    ],
+  },
+  {
+    key: 'startup',
+    eyebrow: 'Before day one',
+    title: 'Startup & Food Truck',
+    blurb: 'Budget the build-out before you sign a lease or buy a truck — editable line items, live totals and CSV export.',
+    accent: 'olive',
+    links: [
+      { label: 'Restaurant Startup Costs Spreadsheet', href: '/restaurant-startup-costs-spreadsheet/', primary: true },
+      { label: 'How Much Does a Food Truck Cost?', href: '/how-much-does-a-food-truck-cost/' },
+      { label: 'Restaurant Break-Even Calculator', href: '/restaurant/break-even-calculator/' },
+    ],
+  },
+];
+
+const description =
+  'Free restaurant checklists, food cost and bar pour cost calculators, menu engineering, catering pricing and startup tools. No signup — runs in your browser.';
 ---
+
 <BaseLayout
-  title="Home Service Cost Guides & Pricing Tools | Main Street Toolbox"
-  description="Compare US home-service prices as a homeowner, or price jobs and build estimates as a service pro. Free calculators, sourced cost guides and quote checks."
+  title="Main Street Toolbox — Free Restaurant Operations, Cost & Pricing Tools"
+  description={description}
   path="/"
 >
-  <header class="hero">
+  <header class="hero rc-hero">
     <div class="container hero-grid">
       <div>
-        <span class="eyebrow">Free forever · No signup · No ads</span>
-        <h1>Know the price. Quote the job. <em>Run the business.</em></h1>
-        <p class="hero-sub">Compare home-service costs as a homeowner, or price the same work as a service pro. Start with a real job, use the numbers, and build a clearer quote.</p>
+        <span class="eyebrow">Free Forever · No Signup · Runs 100% in your browser</span>
+        <h1>Free restaurant tools for <em>every shift.</em></h1>
+        <p class="hero-sub">Opening and closing checklists, kitchen cleaning lists, food cost, bar pour cost, catering pricing and startup planning — one calm toolbox for restaurant owners and managers.</p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="/restaurant-checklist/">Open the Restaurant Checklist →</a>
+          <a class="btn btn-secondary" href="/food-cost-calculator/">Check a dish's food cost</a>
+        </div>
+
         <div class="search-wrap">
           <div class="searchbar">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" placeholder="Search tools — try “tip out” or “food cost”" id="tool-search" aria-label="Search tools" autocomplete="off" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" placeholder="Search restaurant tools — try “checklist” or “pour cost”" id="tool-search" aria-label="Search restaurant tools" autocomplete="off" />
           </div>
           <div class="search-pop" id="search-pop" aria-live="polite"></div>
         </div>
         <div class="hot-chips">
-          <a class="chip" href="/menu-maker/" style="border-color:var(--green);color:var(--green);font-weight:600">Menu Maker — design & print</a>
-          {TOOLS.slice(0, 3).map((t) => <a class="chip" href={`/${t.industry}/${t.slug}/`}>{t.name}</a>)}
+          <a class="chip chip-hot" href="/restaurant-checklist/">Restaurant Checklist</a>
+          <a class="chip" href="/bar-pour-cost-calculator/">Pour Cost Calculator</a>
+          <a class="chip" href="/catering-pricing-calculator/">Catering Pricing</a>
+          <a class="chip" href="/restaurant-startup-costs-spreadsheet/">Startup Costs</a>
         </div>
       </div>
 
-      <div class="card mini-tool" aria-label="Live example: tip out calculator">
-        <div class="mini-title"><span>Tip Out Calculator</span><span style="color:var(--green)">● live</span></div>
+      <div class="card mini-tool" aria-label="Live example: food cost check">
+        <div class="mini-title"><span>Quick food cost check</span><span class="mini-live">● live</span></div>
         <div class="mini-row">
-          <input id="m-tips" inputmode="decimal" value="847" aria-label="Tips this week" />
-          <input id="m-servers" inputmode="numeric" value="3" aria-label="Servers" />
+          <label class="mini-field">
+            <span>Plate costs you</span>
+            <span class="mini-money"><i>$</i><input id="m-cost" inputmode="decimal" value="4.90" aria-label="Plate cost in dollars" /></span>
+          </label>
+          <label class="mini-field">
+            <span>Menu price</span>
+            <span class="mini-money"><i>$</i><input id="m-price" inputmode="decimal" value="16.95" aria-label="Menu price in dollars" /></span>
+          </label>
         </div>
-        <div class="mini-answer">
-          <div class="num" id="m-out">$197.63</div>
-          <div class="lbl">to each of <b id="m-n">3</b> servers <span style="color:var(--ink-3)">— after a 70 / 20 / 10 split</span></div>
+        <div class="mini-answer" id="m-answer" data-level="ok">
+          <div class="num" id="m-out">28.9%</div>
+          <div class="lbl" id="m-verdict">food cost — inside the healthy 28–35% band</div>
         </div>
+        <a class="mini-link" href="/food-cost-calculator/">Open the full Food Cost Calculator →</a>
       </div>
     </div>
   </header>
 
   <section class="trust">
     <div class="container trust-in">
-      <span><b>No signup</b> — every tool works instantly</span>
-      <span><b>No ads</b> — your numbers stay yours</span>
-      <span><b>Mobile-first</b> — built for the walk-in cooler, not the desk</span>
+      <span><b>Free Forever</b> — every tool is free, no paywall</span>
+      <span><b>No Signup</b> — open a page and start working</span>
+      <span><b>Runs 100% in your browser</b> — shift and cost data never leaves your device</span>
     </div>
   </section>
 
-  <section class="section" style="padding-top:24px;padding-bottom:24px"><div class="container"><a class="flag-card" href="/homeowners/"><div><p class="flag-eyebrow">For homeowners</p><b>Know what home services should cost</b><p>Compare snow removal, lawn mowing, cleaning and other home-service prices. Check your quote for free.</p></div><span class="go">Compare home service costs →</span></a></div></section>
-  <section class="flagship">
-    <div class="container flagship-in">
-      <div>
-        <p class="flag-eyebrow">Featured tool</p>
-        <h2>Free Estimate Generator</h2>
-        <p>Pick your trade for realistic 2026 prices, tweak the line items, print or PDF — under 5 minutes. No signup.</p>
-      </div>
-      <a class="btn btn-primary" href="/estimate-generator/">Build an estimate →</a>
-    </div>
-  </section>
-
-  <section class="section">
+  <section class="section rc-pillars" id="toolbox">
     <div class="container">
-      <div class="section-head"><h2>Pick your trade</h2><a href="/tools/">All tools →</a></div>
-      <div class="trades">
-        {Object.entries(INDUSTRY_META).map(([id, meta]) => (
-          meta.live ? (
-            <a class="trade" href={`${meta.path}/`}>
-              <span><b>{meta.name}</b><span>{byIndustry(id).length} tools · {meta.blurb}</span></span>
-              <span class="go">→</span>
-            </a>
-          ) : (
-            <span class="trade soon" aria-disabled="true">
-              <span><b>{meta.name}</b><span>{meta.blurb}</span></span>
-              <span class="soon-badge">Soon</span>
-            </span>
-          )
+      <div class="section-head">
+        <h2>Four restaurant workbenches</h2>
+        <span class="pillar-note">Everything below is free · no account · no ads</span>
+      </div>
+      <div class="pillars">
+        {columns.map((c) => (
+          <article class={`pillar pillar-${c.accent}`}>
+            <span class="pillar-eyebrow">{c.eyebrow}</span>
+            <h3>{c.title}</h3>
+            <p>{c.blurb}</p>
+            <ul>
+              {c.links.map((l) => (
+                <li class={l.primary ? 'is-primary' : ''}>
+                  <a href={l.href}>{l.label}{l.primary && <span aria-hidden="true"> →</span>}</a>
+                </li>
+              ))}
+            </ul>
+          </article>
         ))}
       </div>
     </div>
   </section>
 
-  <section id="jump-back" class="section" hidden>
+  <section class="flagship">
+    <div class="container flagship-in">
+      <div>
+        <p class="flag-eyebrow">Featured tool · Checklists &amp; Templates</p>
+        <h2>Free Restaurant Checklist</h2>
+        <p>Opening, closing and kitchen cleaning checklists in one place. Filter by FOH or Kitchen &amp; BOH, tick tasks as the shift moves, add your own house tasks, and print a clean sheet with date, time and manager sign-off. Your progress is saved only in this browser.</p>
+      </div>
+      <a class="btn btn-primary" href="/restaurant-checklist/">Open the checklist →</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><h2>More restaurant calculators</h2><a href="/restaurant/">Restaurant hub →</a></div>
+      <div class="most-list">
+        {restaurantTools.map((t) => (
+          <a class="most-row" href={`/restaurant/${t.slug}/`}>
+            <b>{t.name}</b>
+            <span class="tag" style="border:none;background:none;padding:0">{t.tagline}</span>
+            <span class="use">free · no signup</span>
+          </a>
+        ))}
+        <a class="most-row" href="/menu-maker/">
+          <b>Menu Maker</b>
+          <span class="tag" style="border:none;background:none;padding:0">design a printable menu — templates, PDF &amp; PNG</span>
+          <span class="use">free · no signup</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="jump-back" class="section" hidden style="padding-top:0">
     <div class="container">
       <div class="section-head"><h2>Jump back in</h2></div>
       <div class="jump-list" id="jump-list"></div>
     </div>
   </section>
 
-  <section class="section most" style="border-top:1px solid var(--line)">
-    <div class="container">
-      <div class="section-head"><h2>The essentials</h2><a href="/tools/">See all →</a></div>
-      <div class="most-list" data-stats-sort>
-        <a class="most-row" href="/menu-maker/" data-stats-slug="menu-maker">
-          <span class="most-rank">1</span><b>Menu Maker</b><span class="tag">Restaurant</span>
-          <span class="use" data-uses-for="menu-maker" hidden></span>
-        </a>
-        <a class="most-row" href="/mileage-deduction-calculator/">
-          <span class="most-rank">2</span><b>2026 Mileage Deduction Calculator</b><span class="tag">Taxes</span>
-        </a>
-        <a class="most-row" href="/minimum-wage-calculator/">
-          <span class="most-rank">3</span><b>Minimum Wage Calculator by State</b><span class="tag">Payroll</span>
-        </a>
-        {TOOLS.slice(0, 4).map((t) => (
-          <a class="most-row" href={`/${t.industry}/${t.slug}/`} data-stats-slug={t.slug}>
-            <span class="most-rank">·</span><b>{t.name}</b><span class="tag">{INDUSTRY_META[t.industry]?.name ?? 'Tool'}</span>
-            <span class="use" data-uses-for={t.slug} hidden></span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
   <script>
-    const tips = document.getElementById('m-tips') as HTMLInputElement;
-    const n = document.getElementById('m-servers') as HTMLInputElement;
-    const update = () => {
-      const t = parseFloat(String(tips.value).replace(/[^0-9.]/g, '')) || 0;
-      const c = Math.max(1, parseInt(n.value) || 1);
-      document.getElementById('m-n')!.textContent = String(c);
-      document.getElementById('m-out')!.textContent =
-        '$' + ((t * 0.7) / c).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    // 首页迷你食物成本计算器
+    const costEl = document.getElementById('m-cost') as HTMLInputElement;
+    const priceEl = document.getElementById('m-price') as HTMLInputElement;
+    const num = (v: string) => {
+      const n = parseFloat(v.replace(/[^0-9.]/g, ''));
+      return Number.isFinite(n) ? n : 0;
     };
-    tips.addEventListener('input', update);
-    n.addEventListener('input', update);
+    const update = () => {
+      const cost = num(costEl.value);
+      const price = num(priceEl.value);
+      const out = document.getElementById('m-out')!;
+      const verdict = document.getElementById('m-verdict')!;
+      const box = document.getElementById('m-answer')!;
+      if (cost <= 0 || price <= 0) {
+        out.textContent = '—';
+        verdict.textContent = 'enter plate cost and menu price to check a dish';
+        box.dataset.level = 'info';
+        return;
+      }
+      const pct = (cost / price) * 100;
+      out.textContent = pct.toFixed(1) + '%';
+      if (pct < 28) {
+        verdict.textContent = 'food cost — below the 28–35% band (check portions or pricing)';
+        box.dataset.level = 'ok';
+      } else if (pct <= 35) {
+        verdict.textContent = 'food cost — inside the healthy 28–35% band';
+        box.dataset.level = 'ok';
+      } else if (pct <= 40) {
+        verdict.textContent = `food cost — tight. Aim for $${(cost / 0.3).toFixed(2)} at a 30% target`;
+        box.dataset.level = 'warn';
+      } else {
+        verdict.textContent = `food cost — danger. Aim for $${(cost / 0.3).toFixed(2)} at a 30% target`;
+        box.dataset.level = 'bad';
+      }
+    };
+    costEl.addEventListener('input', update);
+    priceEl.addEventListener('input', update);
+    update();
   </script>
 
   <script>
-    // Jump back in：读取工具页写入的 mst-recent，返回访客直接续上
+    // Jump back in：读取工具页写入的 mst-recent，只展示餐饮垂直线路径
     try {
       const raw = localStorage.getItem('mst-recent');
       const list = raw ? (JSON.parse(raw) as { u: string; n: string }[]) : [];
-      if (list.length) {
+      const isRestaurant = (u: string) =>
+        u.startsWith('/restaurant/') ||
+        u.startsWith('/restaurant-') ||
+        u.startsWith('/food-cost') ||
+        u.startsWith('/bar-pour') ||
+        u.startsWith('/catering-pricing') ||
+        u.startsWith('/how-much-does-a-food-truck') ||
+        u.startsWith('/menu-maker') ||
+        u.startsWith('/guides/food-cost');
+      const recent = list.filter((x) => typeof x?.u === 'string' && isRestaurant(x.u)).slice(0, 6);
+      if (recent.length) {
         const section = document.getElementById('jump-back')!;
         const listEl = document.getElementById('jump-list')!;
-        for (const item of list) {
+        for (const item of recent) {
           const a = document.createElement('a');
           a.href = item.u;
           a.className = 'jump-row';
@@ -157,42 +273,24 @@ const searchIndex = [
         }
         section.hidden = false;
       }
-    } catch { /* localStorage 不可用：区块保持隐藏 */ }
+    } catch (err) {
+      console.warn('mst-recent unavailable; hiding Jump back in', err);
+    }
   </script>
 
-  <style>
-    .jump-list { display: grid; gap: 8px; max-width: 34rem; }
-    .jump-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-m); color: var(--ink); }
-    .jump-row:hover { text-decoration: none; border-color: var(--line-2); }
-  </style>
-
-  <style>
-    .search-wrap { position: relative; max-width: 34rem; }
-    .search-pop {
-      position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30;
-      background: var(--card); border: 1px solid var(--line-2); border-radius: var(--r-m);
-      box-shadow: var(--shadow-2); overflow: hidden; display: none;
-    }
-    .search-pop.open { display: block; }
-    .search-pop a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; color: var(--ink); border-bottom: 1px solid var(--line); font-size: .95rem; }
-    .search-pop a:last-child { border-bottom: 0; }
-    .search-pop a:hover { background: var(--paper-2); text-decoration: none; }
-    .search-pop a small { color: var(--ink-3); white-space: nowrap; }
-    .search-pop .none { padding: 12px 14px; color: var(--ink-3); font-size: .9rem; }
-  </style>
-
   <script define:vars={{ searchIndex }}>
-    // 首页工具搜索：静态索引过滤，Enter 直达第一个结果
+    // 首页工具搜索：静态索引过滤（仅餐饮垂直线），Enter 直达第一个结果
     const input = document.getElementById('tool-search');
     const pop = document.getElementById('search-pop');
+    const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const renderPop = (q) => {
       if (!q) { pop.classList.remove('open'); return; }
       const hits = searchIndex
         .filter((t) => t.n.toLowerCase().includes(q) || t.i.includes(q) || t.t.toLowerCase().includes(q))
         .slice(0, 6);
       pop.innerHTML = hits.length
-        ? hits.map((h) => `<a href="${h.u}"><b>${h.n}</b><small>${h.i}</small></a>`).join('')
-        : '<div class="none">Nothing matches — try “food cost” or “invoice”.</div>';
+        ? hits.map((h) => `<a href="${h.u}"><b>${escHtml(h.n)}</b><small>${escHtml(h.i)}</small></a>`).join('')
+        : '<div class="none">Nothing matches — try “checklist”, “food cost” or “pour cost”.</div>';
       pop.classList.add('open');
     };
     input.addEventListener('input', () => renderPop(input.value.trim().toLowerCase()));
@@ -209,7 +307,7 @@ const searchIndex = [
     name: 'Main Street Toolbox',
     url: new URL('/', Astro.site).toString(),
     logo: new URL('/favicon.svg', Astro.site).toString(),
-    description: 'Free home-service cost guides and pricing tools for homeowners and service pros, alongside practical calculators for restaurants, salons and small shops.',
+    description: 'Free restaurant operations, cost and pricing tools — opening, closing and kitchen cleaning checklists, food cost and bar pour cost calculators, menu engineering, catering pricing and startup planning. No signup, no ads, runs in your browser.',
     sameAs: [
       'https://ko-fi.com/devinjin',
       'https://github.com/Jindequan',
@@ -221,14 +319,84 @@ const searchIndex = [
     '@type': 'WebSite',
     name: 'Main Street Toolbox',
     url: new URL('/', Astro.site).toString(),
+    description,
   })} />
-<style>
-.flagship { background: var(--green); color: #fdfbf4; margin: 1.4rem 0 0; }
-.flagship-in { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; padding-block: 1.6rem; }
-.flagship h2 { font-family: var(--font-display); margin: .15rem 0 .3rem; font-size: 1.6rem; color: #fdfbf4; }
-.flagship p { margin: 0; max-width: 34rem; color: rgba(253, 251, 244, .82); }
-.flag-eyebrow { font-size: .75rem !important; letter-spacing: .1em; text-transform: uppercase; color: rgba(253, 251, 244, .65) !important; }
-.flagship .btn-primary { background: #fdfbf4; color: var(--green); font-weight: 700; }
-.flagship .btn-primary:hover { background: #fff; }
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Restaurant workbenches',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Checklists & Templates', url: new URL('/restaurant-checklist/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Food & Bar Cost', url: new URL('/food-cost-calculator/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: 'Menu & Catering Pricing', url: new URL('/catering-pricing-calculator/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 4, name: 'Startup & Food Truck', url: new URL('/restaurant-startup-costs-spreadsheet/', Astro.site).toString() },
+    ],
+  })} />
+
+<style is:global>
+  .rc-hero { padding: 56px 0 48px; }
+  .rc-hero h1 { font-size: var(--fs-900); margin: 14px 0 16px; }
+  .rc-hero h1 em { font-style: italic; color: var(--tomato); }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .chip-hot { border-color: var(--tomato); color: var(--tomato-2); font-weight: 600; background: var(--tomato-tint); }
+  .mini-live { color: var(--olive); }
+  .mini-field { display: block; flex: 1 1 0; min-width: 0; }
+  .mini-field > span:first-child { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+  .mini-money { display: flex; align-items: center; gap: 2px; border: 1.5px solid var(--line-2); border-radius: var(--r-s); background: var(--paper); padding: 0 10px; height: 42px; }
+  .mini-money:focus-within { border-color: var(--olive); background: var(--card); }
+  .mini-money i { font: 640 1.05rem var(--font-display); color: var(--ink-3); font-style: normal; }
+  .mini-money input { border: 0; outline: 0; background: none; width: 100%; min-width: 0; height: 100%; font: 640 1.15rem var(--font-display); color: var(--ink); }
+  .mini-answer[data-level="warn"] { background: var(--warn-tint); border-color: #E8C9A8; }
+  .mini-answer[data-level="bad"] { background: var(--bad-tint); border-color: #E7B8AE; }
+  .mini-answer[data-level="info"] { background: var(--paper-2); border-color: var(--line-2); }
+  .mini-answer .lbl { line-height: 1.4; }
+  .mini-link { display: inline-block; margin-top: 12px; font-size: var(--fs-400); font-weight: 600; color: var(--olive); }
+
+  .pillar-note { font-size: var(--fs-400); color: var(--ink-3); }
+  .pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .pillar {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--r-m);
+    padding: 22px 22px 18px; box-shadow: var(--shadow-1); border-top: 4px solid var(--olive);
+    min-width: 0;
+  }
+  .pillar-tomato { border-top-color: var(--tomato); }
+  .pillar-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .pillar h3 { font-size: 1.45rem; margin: 4px 0 8px; }
+  .pillar p { color: var(--ink-2); margin-bottom: 12px; }
+  .pillar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .pillar li a { display: inline-block; color: var(--ink); font-weight: 500; padding: 3px 0; }
+  .pillar li a:hover { color: var(--olive); }
+  .pillar li.is-primary a { color: var(--olive); font-weight: 700; }
+  .pillar-tomato li.is-primary a { color: var(--tomato-2); }
+
+  .flagship { background: var(--olive); color: #fdfbf4; margin: 0; }
+  .flagship-in { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem 2rem; flex-wrap: wrap; padding-block: 32px; }
+  .flagship h2 { font-family: var(--font-display); margin: .15rem 0 .35rem; font-size: 1.75rem; color: #fdfbf4; }
+  .flagship p { margin: 0; max-width: 42rem; color: rgba(253, 251, 244, .86); }
+  .flag-eyebrow { font-size: .75rem !important; letter-spacing: .1em; text-transform: uppercase; color: rgba(253, 251, 244, .7) !important; }
+  .flagship .btn-primary { background: #fdfbf4; color: var(--olive-2); font-weight: 700; }
+  .flagship .btn-primary:hover { background: #fff; }
+
+  .jump-list { display: grid; gap: 8px; max-width: 34rem; }
+  .jump-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-m); color: var(--ink); }
+  .jump-row:hover { text-decoration: none; border-color: var(--line-2); }
+
+  .search-wrap { position: relative; max-width: 34rem; }
+  .search-pop {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30;
+    background: var(--card); border: 1px solid var(--line-2); border-radius: var(--r-m);
+    box-shadow: var(--shadow-2); overflow: hidden; display: none;
+  }
+  .search-pop.open { display: block; }
+  .search-pop a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; color: var(--ink); border-bottom: 1px solid var(--line); font-size: .95rem; }
+  .search-pop a:last-child { border-bottom: 0; }
+  .search-pop a:hover { background: var(--paper-2); text-decoration: none; }
+  .search-pop a small { color: var(--ink-3); white-space: nowrap; }
+  .search-pop .none { padding: 12px 14px; color: var(--ink-3); font-size: .9rem; }
+
+  @media (max-width: 860px) {
+    .rc-hero { padding: 36px 0 32px; }
+    .pillars { grid-template-columns: 1fr; }
+  }
 </style>
 </BaseLayout>

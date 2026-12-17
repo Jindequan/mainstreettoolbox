@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
 
 // Bespoke 页：引擎与 src/tools/security-deposit-refund-calculator/engine.ts 同款数学（内联 JS 副本）。
 // 51 辖区（50 州+DC）数据全部来自 docs/benchmarks-security-deposit-refund.md（statute 现行文本，2026-10-13 复核 CO/FL/AZ，
@@ -452,6 +453,8 @@ const states = [
     $('deposit') && $('deposit').addEventListener('input', render);
     render();
   </script>
+
+  <RestaurantCrossLinks />
 </BaseLayout>
 
 <style>

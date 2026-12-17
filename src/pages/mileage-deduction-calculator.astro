@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import RestaurantCrossLinks from '../components/RestaurantCrossLinks.astro';
 
 const updated = 'September 2026';
 
@@ -152,6 +153,8 @@ const faqSchema = {
     import { initMileageApp } from '../scripts/mileageApp';
     initMileageApp(document.getElementById('mileageApp')!);
   </script>
+
+  <RestaurantCrossLinks />
 </BaseLayout>
 
 <style>

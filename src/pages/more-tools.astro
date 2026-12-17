@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { INDUSTRY_META, byIndustry } from '../tools';
+
+// 非餐饮老页面的低权重目录页：只从全站页脚 "Other Small Business Tools" 进入。
+// 老页面保持原 URL、index,follow 与 Sitemap 收录（规格 §1.2 / §3.3），本页只负责集中承接入口。
+const nonRestaurant = Object.entries(INDUSTRY_META).filter(([id, meta]) => id !== 'restaurant' && meta.live);
+
+// 未注册进 TOOLS 的手作页（painting-estimate-calculator 无 src/tools 条目）
+const EXTRA_BY_INDUSTRY: Record<string, { name: string; href: string; note: string }[]> = {
+  construction: [
+    { name: 'Painting Cost Calculator', href: '/construction/painting-estimate-calculator/', note: 'three-tier interior & exterior painting estimate with labor, materials and a printable quote' },
+  ],
+};
+
+const generalTools = [
+  { name: 'Free Estimate Generator', href: '/estimate-generator/', note: 'itemized printable estimates across 10 service trades — line items, tax and deposit' },
+  { name: 'Mileage Deduction Calculator & Log', href: '/mileage-deduction-calculator/', note: '2026 IRS business mileage rate by trip date, with a printable log' },
+  { name: 'Minimum Wage Calculator by State', href: '/minimum-wage-calculator/', note: '2026 state minimum wage, weekly/monthly/yearly pay and tipped rules' },
+  { name: 'Amazon FBA Box Content Converter', href: '/tools/amazon-fba-box-content-converter/', note: 'match supplier packing lists to Amazon shipment box-content templates in your browser' },
+];
+
+const guides = [
+  { name: '2026 Service Business Pricing Benchmarks', href: '/benchmarks/service-pricing-2026/', note: 'sourced pricing bands for cleaning, lawn care, construction, salon and more' },
+  { name: 'House Cleaning Prices Guide', href: '/guides/house-cleaning-prices/', note: 'what cleaning companies charge by home size and clean type' },
+  { name: 'Cleaning Invoice Template Guide', href: '/guides/cleaning-invoice-template/', note: 'what a cleaning invoice must include, with a free generator' },
+  { name: 'Post-Construction Cleaning Rates', href: '/guides/post-construction-cleaning-rates/', note: 'per-sqft ranges, scope checklists and bid structure' },
+  { name: 'Booth Rent vs Commission', href: '/guides/booth-rent-vs-commission/', note: 'the real math for salon and barber pay structures' },
+  { name: 'Price List Templates', href: '/guides/price-list-templates/', note: 'free printable service price list templates by trade' },
+  { name: 'Repricing Recurring Clients', href: '/guides/reprice-recurring-clients/', note: 'when and how to raise prices on recurring service customers' },
+];
+
+const pageTitle = 'Other Small Business Tools — Main Street Toolbox';
+const pageDescription =
+  'Free calculators for cleaning, lawn care, construction, salons, retail, auto glass and landlords — the directory of other small business tools.';
+const url = new URL('/more-tools/', Astro.site).toString();
+
+const itemList = [
+  ...nonRestaurant.flatMap(([id, meta]) => [
+    'https://mainstreettoolbox.com' + `${meta.path}/`,
+    ...byIndustry(id).map((t) => `https://mainstreettoolbox.com/${t.industry}/${t.slug}/`),
+    ...(EXTRA_BY_INDUSTRY[id] ?? []).map((e) => `https://mainstreettoolbox.com${e.href}`),
+  ]),
+  ...generalTools.map((g) => `https://mainstreettoolbox.com${g.href}`),
+];
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Other Small Business Tools',
+  description: pageDescription,
+  url,
+  isPartOf: { '@type': 'WebSite', name: 'Main Street Toolbox', url: new URL('/', Astro.site).toString() },
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: itemList.length,
+    itemListElement: itemList.map((u, i) => ({ '@type': 'ListItem', position: i + 1, url: u })),
+  },
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Other Small Business Tools', item: url },
+  ],
+};
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} path="/more-tools/">
+  <script type="application/ld+json" set:html={JSON.stringify(collectionSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <section class="section" style="padding-bottom:20px">
+    <div class="container">
+      <p class="crumbs" style="margin-bottom:12px"><a href="/">Home</a> / <b style="color:var(--ink)">Other Small Business Tools</b></p>
+      <span class="eyebrow">Directory · Other small business tools</span>
+      <h1 style="font-size:var(--fs-800);margin:10px 0 10px">Other Small Business Tools</h1>
+      <p style="color:var(--ink-2);max-width:44rem;font-size:1.0625rem">
+        Main Street Toolbox now focuses on <a href="/">restaurant operations, cost and pricing tools</a>. The free
+        calculators below — for cleaning companies, lawn care crews, contractors, salons, retail shops, auto glass
+        and landlords — stay online at their original addresses, free and unchanged.
+      </p>
+    </div>
+  </section>
+
+  {nonRestaurant.map(([id, meta]) => {
+    const tools = byIndustry(id);
+    const extras = EXTRA_BY_INDUSTRY[id] ?? [];
+    return (
+      <section class="section" style="padding-top:10px;padding-bottom:14px">
+        <div class="container">
+          <div class="section-head" style="margin-bottom:12px">
+            <h2 style="font-size:1.25rem">{meta.name} calculators</h2>
+            <a href={`${meta.path}/`}>{meta.name} hub →</a>
+          </div>
+          <div class="most-list">
+            {extras.map((e) => (
+              <a class="most-row" href={e.href}>
+                <b>{e.name}</b>
+                <span class="tag" style="border:none;background:none;padding:0">{e.note}</span>
+                <span class="use">free · no signup</span>
+              </a>
+            ))}
+            {tools.map((t) => (
+              <a class="most-row" href={`/${t.industry}/${t.slug}/`}>
+                <b>{t.name}</b>
+                <span class="tag" style="border:none;background:none;padding:0">{t.tagline}</span>
+                <span class="use">free · no signup</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="section" style="padding-top:10px;padding-bottom:14px">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:12px"><h2 style="font-size:1.25rem">General small-business tools</h2></div>
+      <div class="most-list">
+        {generalTools.map((g) => (
+          <a class="most-row" href={g.href}>
+            <b>{g.name}</b>
+            <span class="tag" style="border:none;background:none;padding:0">{g.note}</span>
+            <span class="use">free · no signup</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:10px;padding-bottom:40px">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:12px"><h2 style="font-size:1.25rem">Trade guides &amp; benchmarks</h2></div>
+      <div class="most-list">
+        {guides.map((g) => (
+          <a class="most-row" href={g.href}>
+            <b>{g.name}</b>
+            <span class="tag" style="border:none;background:none;padding:0">{g.note}</span>
+            <span class="use">guide</span>
+          </a>
+        ))}
+      </div>
+      <p style="margin-top:18px;color:var(--ink-2);font-size:var(--fs-400)">
+        Looking for the complete list in one place? See the <a href="/tools/">all tools directory</a>.
+        For restaurant checklists, food cost, bar pour cost, catering pricing and startup costs,
+        start from the <a href="/">Main Street Toolbox home page</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import RestaurantCrossLinks from '../components/RestaurantCrossLinks.astro';
 
 const updated = 'September 2026';
 
@@ -183,6 +184,8 @@ const faqSchema = {
     import { initEstimateApp } from '../scripts/estimateApp';
     initEstimateApp(document.getElementById('estimateApp')!);
   </script>
+
+  <RestaurantCrossLinks />
 </BaseLayout>
 
 <style>

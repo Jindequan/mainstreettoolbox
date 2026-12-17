@@ -4,7 +4,7 @@ import { INDUSTRY_META, byIndustry } from '../tools';
 ---
 <BaseLayout
   title="All Tools — Main Street Toolbox"
-  description="Every free Main Street Toolbox calculator, grouped by trade — restaurant, cleaning, lawn care, construction, salon, retail and auto glass. Free, instant, no signup."
+  description="Every free Main Street Toolbox calculator, grouped by trade — restaurant, cleaning, lawn care, construction, salon, retail and auto glass."
   path="/tools/"
 >
   <section class="section" style="padding-bottom:24px">
@@ -57,8 +57,6 @@ import { INDUSTRY_META, byIndustry } from '../tools';
     </div>
   </section>
 
-  <section class="section" style="padding-top:0"><div class="container"><a class="flag-card" href="/tools/p7m/"><div><p class="flag-eyebrow">Private document tools · English / Italiano</p><b>Free P7M file reader and batch converter</b><p>Extract original PDFs and XML, view FatturaPA invoices, export ZIP and Excel — no uploads or signup.</p></div><span class="go">Open tool →</span></a><p style="margin-top:8px"><a href="/it/tools/p7m/" lang="it">Aprire file P7M gratis (Italiano)</a></p></div></section>
-  <section class="section" style="padding-top:0"><div class="container"><a class="flag-card" href="/homeowners/"><div><p class="flag-eyebrow">For homeowners · US prices</p><b>Home service cost guides &amp; quote checker</b><p>Compare eight household services by job scope and see how a quote compares to published price ranges.</p></div><span class="go">Compare prices →</span></a></div></section>
   {Object.entries(INDUSTRY_META).map(([id, meta]) => {
     const tools = byIndustry(id);
     if (tools.length === 0) {

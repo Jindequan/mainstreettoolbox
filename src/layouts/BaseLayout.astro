@@ -62,16 +62,15 @@ const ga = import.meta.env.PUBLIC_GA_ID;
   </script>}
 </head>
 <body class={bodyClass}>
-  <nav class="nav">
+  <nav class="nav" aria-label="Primary">
     <div class="container nav-in">
       <a class="logo" href="/"><span class="logo-mark"></span>Main Street Toolbox</a>
       <div class="nav-links">
-        <a href="/tools/">Tools</a>
-        <a href="/homeowners/">For homeowners</a>
-        <a href="/estimate-generator/">Estimate Generator</a>
-        <a href="/services/" class="nav-help">Get help</a>
-        <a href="/feedback/" class="btn btn-secondary btn-sm">Feedback</a>
-        <a href="/contact/" class="btn btn-primary btn-sm">Contact us</a>
+        <a href="/restaurant-checklist/">Checklists &amp; Templates</a>
+        <a href="/food-cost-calculator/">Food &amp; Bar Cost</a>
+        <a href="/catering-pricing-calculator/">Menu &amp; Catering Pricing</a>
+        <a href="/restaurant-startup-costs-spreadsheet/">Startup &amp; Food Truck</a>
+        <a href="/services/#custom-setup" class="btn btn-primary btn-sm">Custom Setup</a>
       </div>
     </div>
   </nav>
@@ -80,13 +79,37 @@ const ga = import.meta.env.PUBLIC_GA_ID;
     <div class="container foot-grid">
       <div>
         <a class="logo" href="/"><span class="logo-mark"></span>Main Street Toolbox</a>
-        <p style="margin-top:10px;max-width:20rem">Free calculators for Main Street, not Wall Street. Independent, ad-free, and built for small shops.</p>
+        <p style="margin-top:10px;max-width:20rem">Free restaurant operations, cost &amp; pricing tools. Independent, ad-free, and built for small shops.</p>
+        <p class="foot-promise">Free Forever · No Signup · Runs 100% in your browser</p>
       </div>
-      <div><h4>Trades</h4><a href="/cleaning/">Cleaning</a><a href="/lawn/">Lawn Care</a><a href="/construction/">Construction</a><a href="/restaurant/">Restaurant</a><a href="/tools/">All tools</a><a href="/homeowners/">Home service costs</a></div>
-      <div><h4>Company</h4><a href="/estimate-generator/">Estimate Generator</a><a href="/services/">Concierge setup</a><a href="/contact/">Contact</a><a href="https://ko-fi.com/devinjin/shop" target="_blank" rel="noopener">Shop — templates &amp; packs</a><a href="/feedback/">Feedback &amp; tool requests</a></div>
-      <div><h4>Legal</h4><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/affiliate-disclosure/">Affiliate disclosure</a></div>
+      <div>
+        <h4>Restaurant toolbox</h4>
+        <a href="/restaurant-checklist/">Restaurant Checklist</a>
+        <a href="/food-cost-calculator/">Food Cost Calculator</a>
+        <a href="/bar-pour-cost-calculator/">Bar Pour Cost Calculator</a>
+        <a href="/catering-pricing-calculator/">Catering Pricing Calculator</a>
+        <a href="/restaurant-startup-costs-spreadsheet/">Startup Costs Spreadsheet</a>
+        <a href="/how-much-does-a-food-truck-cost/">Food Truck Costs</a>
+      </div>
+      <div>
+        <h4>Work with us</h4>
+        <a href="/services/#custom-setup">Custom Setup — SOP checklists &amp; tracking sheets</a>
+        <a href="/services/">Concierge setup</a>
+        <a href="/contact/">Contact</a>
+        <a href="/feedback/">Feedback &amp; tool requests</a>
+        <a href="https://ko-fi.com/devinjin/shop" target="_blank" rel="noopener">Shop — templates &amp; packs</a>
+      </div>
+      <div>
+        <h4>Legal &amp; trust</h4>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="/affiliate-disclosure/">Affiliate disclosure</a>
+      </div>
     </div>
-    <div class="container"><p class="foot-note">© {new Date().getFullYear()} Main Street Toolbox. Numbers are estimates for guidance only — not financial, legal or tax advice.</p></div>
+    <div class="container foot-low">
+      <a class="foot-more" href="/more-tools/">Other Small Business Tools →</a>
+      <p class="foot-note">© {new Date().getFullYear()} Main Street Toolbox. Numbers are estimates for guidance only — not financial, legal or tax advice.</p>
+    </div>
   </footer>
   {ga && <script is:inline>
     // 转化漏斗测量：mailto 点击=咨询意向、/contact 导航=漏斗上沿。
@@ -97,7 +120,7 @@ const ga = import.meta.env.PUBLIC_GA_ID;
       var loc = a.classList.contains('contact-btn') ? 'contact_page'
         : a.closest('.result-card') ? 'tool_result_card'
         : 'other';
-      gtag('event', 'contact_email_click', { link_location: loc, service_offer: a.getAttribute('data-service-offer') || 'general' });
+      gtag('event', 'contact_email_click', { link_location: loc });
     }, { passive: true });
     document.addEventListener('click', function (e) {
       var a = e.target.closest ? e.target.closest('a[href="/contact/"], a[href="/contact/"]') : null;

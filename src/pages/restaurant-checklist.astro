@@ -1,0 +1,1091 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+type Role = 'foh' | 'boh';
+type Freq = 'daily' | 'weekly';
+interface Task { id: string; text: string; role: Role; freq?: Freq }
+interface TabDef { id: 'opening' | 'closing' | 'cleaning'; label: string; panelTitle: string; hash: string; blurb: string; tasks: Task[] }
+
+const PACK_URL = 'https://ko-fi.com/devinjin/shop';
+
+const TABS: TabDef[] = [
+  {
+    id: 'opening',
+    label: 'Opening Checklist',
+    panelTitle: 'Restaurant Opening Checklist',
+    hash: 'opening-checklist',
+    blurb: 'Front of house and kitchen tasks to finish before the doors open. Filter by role to give each station its own list.',
+    tasks: [
+      { id: 'op-foh-01', role: 'foh', text: 'Unlock the front door, turn on interior and exterior lights, and check the sign and sidewalk.' },
+      { id: 'op-foh-02', role: 'foh', text: 'Walk the dining room: floors clean, tables set, chairs straight, no overnight clutter.' },
+      { id: 'op-foh-03', role: 'foh', text: 'Check restrooms: stocked soap, paper towels and toilet paper; clean mirrors and floors.' },
+      { id: 'op-foh-04', role: 'foh', text: 'Power on POS terminals, receipt printers and card readers; confirm they are online.' },
+      { id: 'op-foh-05', role: 'foh', text: 'Count the opening cash drawer and record the starting till amount.' },
+      { id: 'op-foh-06', role: 'foh', text: 'Check the phone line, voicemail and online ordering or reservation tablets.' },
+      { id: 'op-foh-07', role: 'foh', text: 'Clean glass doors, windows and entry mats; spot-check the front-of-house.' },
+      { id: 'op-foh-08', role: 'foh', text: 'Wipe the host stand, menus and condiment caddies; restock takeout supplies.' },
+      { id: 'op-foh-09', role: 'foh', text: "Review today's reservations, large parties and specials with the team." },
+      { id: 'op-foh-10', role: 'foh', text: 'Set up service stations: napkins, silverware, sanitizer buckets and to-go packaging.' },
+      { id: 'op-boh-01', role: 'boh', text: 'Log walk-in cooler temperatures at 41°F (5°C) or below and freezers at 0°F (-18°C) or below.' },
+      { id: 'op-boh-02', role: 'boh', text: 'Calibrate probe thermometers with an ice-point check and test hot-holding units.' },
+      { id: 'op-boh-03', role: 'boh', text: 'Turn on the hood, ovens, fryers, flat-top and steam tables; confirm pilot lights.' },
+      { id: 'op-boh-04', role: 'boh', text: 'Verify hand sinks have soap, paper towels and hot water; mix sanitizer to label strength.' },
+      { id: 'op-boh-05', role: 'boh', text: "Review the prep list against reservations, par levels and today's deliveries." },
+      { id: 'op-boh-06', role: 'boh', text: 'Pull proteins and produce from the walk-in by FIFO; check dates and label opened items.' },
+      { id: 'op-boh-07', role: 'boh', text: 'Inspect the receiving area: clean, pest-free, scale zeroed, delivery log ready.' },
+      { id: 'op-boh-08', role: 'boh', text: "Taste-check stocks, sauces and today's specials; discard anything past its hold window." },
+      { id: 'op-boh-09', role: 'boh', text: 'Set up prep stations with clean, color-coded cutting boards and sanitized knives.' },
+      { id: 'op-boh-10', role: 'boh', text: 'Check the dish pit: hot water, detergent, sanitizer levels and drain screens clear.' },
+    ],
+  },
+  {
+    id: 'closing',
+    label: 'Closing Checklist',
+    panelTitle: 'Restaurant Closing Checklist',
+    hash: 'closing-checklist',
+    blurb: 'End-of-day money, equipment shutdown, food storage and building security for a clean handoff to tomorrow.',
+    tasks: [
+      { id: 'cl-foh-01', role: 'foh', text: 'Close out all open checks and run the end-of-day POS report.' },
+      { id: 'cl-foh-02', role: 'foh', text: 'Count and reconcile the cash drawer against the POS report; record over/short.' },
+      { id: 'cl-foh-03', role: 'foh', text: 'Batch card receipts and confirm tips are entered for payroll.' },
+      { id: 'cl-foh-04', role: 'foh', text: 'Run the tip-out calculation and have staff sign the pool sheet.' },
+      { id: 'cl-foh-05', role: 'foh', text: 'Wipe down tables, chairs, booths and high chairs; reset the room for the next shift.' },
+      { id: 'cl-foh-06', role: 'foh', text: 'Sweep and mop the dining room, entry and host area.' },
+      { id: 'cl-foh-07', role: 'foh', text: 'Clean restrooms: toilets, sinks, mirrors and floors; restock for the morning.' },
+      { id: 'cl-foh-08', role: 'foh', text: 'Empty trash and recycling, reline bins, and wipe bus tubs and service stations.' },
+      { id: 'cl-foh-09', role: 'foh', text: 'Break down the coffee, tea and soda stations; clean the ice bin scoop and lid.' },
+      { id: 'cl-foh-10', role: 'foh', text: 'Turn off music, TVs and patio heaters; set lights and thermostat to the closing plan.' },
+      { id: 'cl-boh-11', role: 'boh', text: 'Clean the flat-top, burners and oven exteriors; filter or drain fryer oil as scheduled.' },
+      { id: 'cl-boh-12', role: 'boh', text: 'Shut down cooking equipment per manufacturer instructions — never leave fryers on.' },
+      { id: 'cl-boh-13', role: 'boh', text: 'Scrape and detail the grill; empty the grease trap and wipe splash zones.' },
+      { id: 'cl-boh-14', role: 'boh', text: 'Break down the dish pit: clean sinks, drain boards and machine filters.' },
+      { id: 'cl-boh-15', role: 'boh', text: 'Wash, rinse and sanitize prep tables, cutting boards and utensils.' },
+      { id: 'cl-boh-16', role: 'boh', text: 'Wrap, label, date and FIFO all leftovers; discard items past the 7-day rule.' },
+      { id: 'cl-boh-17', role: 'boh', text: 'Take and log closing cooler and freezer temperatures.' },
+      { id: 'cl-boh-18', role: 'boh', text: 'Take trash and cardboard to the dumpster; clean the receiving area.' },
+      { id: 'cl-boh-19', role: 'boh', text: 'Confirm gas, pilot lights and hood are off and no water is standing on the floor.' },
+      { id: 'cl-boh-20', role: 'boh', text: 'Lock the back door, walk-in and windows; check exterior lights and set the alarm.' },
+    ],
+  },
+  {
+    id: 'cleaning',
+    label: 'Kitchen Cleaning Checklist',
+    panelTitle: 'Restaurant Kitchen Cleaning Checklist',
+    hash: 'kitchen-cleaning-checklist',
+    blurb: 'Daily sanitation and weekly deep-cleaning tasks for the cooking line, dish pit, walk-ins, restrooms and dining room.',
+    tasks: [
+      { id: 'clean-01', role: 'boh', freq: 'daily', text: 'Wash, rinse and sanitize all food-contact surfaces between tasks and at close.' },
+      { id: 'clean-02', role: 'boh', freq: 'daily', text: 'Clean and sanitize cutting boards, knives and prep tables after each use.' },
+      { id: 'clean-03', role: 'boh', freq: 'daily', text: 'Scrub the flat-top and scrape the grill; empty the grease drawer.' },
+      { id: 'clean-04', role: 'boh', freq: 'daily', text: 'Clean fryer baskets, drain or filter oil per schedule, and wipe the fryer station.' },
+      { id: 'clean-05', role: 'boh', freq: 'daily', text: 'Break down and sanitize the dish pit: sinks, drain boards and dish machine filters.' },
+      { id: 'clean-06', role: 'boh', freq: 'daily', text: 'Verify the dish machine final rinse reaches 180°F or the sanitizer ppm on label.' },
+      { id: 'clean-07', role: 'boh', freq: 'daily', text: 'Wipe cooler handles and door gaskets; check walk-in cooler and freezer temperatures and log them.' },
+      { id: 'clean-08', role: 'boh', freq: 'daily', text: 'Check hood exterior and baffle edges for grease; wipe splash zones on the cooking line.' },
+      { id: 'clean-09', role: 'boh', freq: 'daily', text: 'Empty trash and compost; wash bins and check the dumpster pad for pests.' },
+      { id: 'clean-10', role: 'boh', freq: 'daily', text: 'Clean and sanitize the ice bin scoop, holder and ice machine door.' },
+      { id: 'clean-11', role: 'foh', freq: 'daily', text: 'Wipe down POS area, host stand and waiter station surfaces; sanitize menus.' },
+      { id: 'clean-12', role: 'foh', freq: 'daily', text: 'Clean restroom sinks, toilets and floors; restock soap and towels.' },
+      { id: 'clean-13', role: 'foh', freq: 'daily', text: 'Sweep and spot-mop dining room floors; wipe table edges and chair seats.' },
+      { id: 'clean-14', role: 'foh', freq: 'daily', text: 'Break down coffee, tea and soda stations; clean nozzles, drip trays and pitchers.' },
+      { id: 'clean-15', role: 'boh', freq: 'weekly', text: 'Deep clean the walk-in cooler: pull product, scrub walls, shelves and fan covers.' },
+      { id: 'clean-16', role: 'boh', freq: 'weekly', text: 'Deep clean the walk-in freezer: scrape ice, clean shelves, check door gaskets.' },
+      { id: 'clean-17', role: 'boh', freq: 'weekly', text: 'Soak hood baffle filters in degreaser; wipe the hood canopy inside and out.' },
+      { id: 'clean-18', role: 'boh', freq: 'weekly', text: 'Pull equipment out and clean behind and under the fryer, flat-top and range.' },
+      { id: 'clean-19', role: 'boh', freq: 'weekly', text: 'Clean oven interiors, racks and door glass; scrub carbon from the cavity.' },
+      { id: 'clean-20', role: 'boh', freq: 'weekly', text: 'Pull floor drain grates, scrub drains and sanitize the floor under equipment.' },
+      { id: 'clean-21', role: 'boh', freq: 'weekly', text: 'Wash walls, switch plates and splash zones behind prep and dish areas.' },
+      { id: 'clean-22', role: 'boh', freq: 'weekly', text: 'Clean light fixtures, ceiling panels and vents in the kitchen and dish pit.' },
+      { id: 'clean-23', role: 'foh', freq: 'weekly', text: 'Deep clean restrooms: grout, baseboards, vents and behind toilets.' },
+      { id: 'clean-24', role: 'foh', freq: 'weekly', text: 'Deep clean dining room: baseboards, booth tracks, window sills and chair legs; run a FIFO label audit.' },
+    ],
+  },
+];
+
+const FAQS = [
+  {
+    q: 'What should be on a daily restaurant opening checklist?',
+    a: 'A daily restaurant opening checklist covers the dining room and restroom walkthrough, POS and card-reader checks, the cash count, cooler and freezer temperatures (41°F and 0°F), hand sinks and sanitizer, equipment startup, the prep list, and FOH and Kitchen & BOH task ownership.',
+  },
+  {
+    q: 'What is the difference between a restaurant closing checklist and a deep cleaning list?',
+    a: 'A restaurant closing checklist covers end-of-day shutdown: POS close-out, cash reconciliation, tip-out, equipment shutdown, leftover labeling, temperature logs and security. A deep cleaning list is the periodic half of a restaurant cleaning checklist — the weekly kitchen cleaning pass for grease, scale and buildup behind equipment and in drains.',
+  },
+  {
+    q: 'Should I use a printable PDF or a restaurant checklist app?',
+    a: 'For one location and a small team, a printable PDF or this free browser checklist is enough. A restaurant checklist app pays off at 10+ employees or several locations needing time-stamped proof, photos, temperature logs and corrective actions across managers.',
+  },
+  {
+    q: 'How do I make sure staff actually complete the kitchen cleaning checklist?',
+    a: 'Assign each task to a named role, keep the kitchen cleaning checklist where the kitchen work happens, keep it short enough to finish during the shift, and require a manager signature. Review missed items at the next pre-shift meeting — checklists nobody follows up on stop being used.',
+  },
+  {
+    q: 'Can I customize and print this checklist for free?',
+    a: 'Yes. Add tasks to any tab of this restaurant checklist, filter by role, then print or save as PDF from your browser. It is free forever, no signup, and the printout includes the date, time and a signature line for the shift manager.',
+  },
+  {
+    q: 'Is my custom checklist data saved or uploaded anywhere?',
+    a: 'No. Everything you tick or type stays in your browser\u2019s local storage on this device. Nothing is sent to our servers, there is no account, and clearing browser data removes it. That covers every restaurant checklist on this page.',
+  },
+];
+
+const url = new URL('/restaurant-checklist/', Astro.site).toString();
+const title = 'Free Restaurant Checklist: Opening, Closing & Cleaning PDF';
+const description =
+  'Interactive, printable restaurant checklists for daily opening, closing, and kitchen cleaning. Check off tasks, track shift progress, and print or save as PDF free.';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Free Restaurant Checklist: Opening, Closing & Kitchen Cleaning',
+  url,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript. Runs entirely in your browser; checklist data is stored in local storage only.',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  featureList: [
+    'Opening, closing and kitchen cleaning restaurant checklists',
+    'Role filter for Front of House (FOH) and Kitchen & BOH',
+    'Custom tasks saved in browser local storage',
+    'One-click Reset Shift that keeps custom tasks',
+    'Print or save as PDF with date, time and shift manager sign-off',
+  ],
+  publisher: { '@type': 'Organization', name: 'Main Street Toolbox', url: new URL('/', Astro.site).toString() },
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Restaurant Tools', item: new URL('/restaurant/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 3, name: 'Restaurant Checklist', item: url },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} path="/restaurant-checklist/" ogImage="/images/restaurant-checklist-progress.png">
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <header class="rc-hero">
+    <div class="container">
+      <p class="crumbs"><a href="/">Home</a> / <a href="/restaurant/">Restaurant</a> / <b style="color:var(--ink)">Restaurant Checklist</b></p>
+      <span class="eyebrow">Free restaurant operations tool</span>
+      <h1>Free Restaurant Checklist: Opening, Closing &amp; Kitchen Cleaning</h1>
+      <p class="rc-lead">Three shift-ready checklists in one place: open the doors, close the day and keep the kitchen clean. Tick tasks on your phone or print a clean sheet — no signup, nothing to install.</p>
+      <p class="rc-trust">Free Forever · No Signup · Print / PDF Ready · Runs 100% in your browser (your shift data never leaves your device)</p>
+    </div>
+  </header>
+
+  <section class="container rc-tool-section" id="checklist-tool" aria-labelledby="rc-tool-title">
+    <h2 id="rc-tool-title" class="rc-sr-only">Interactive restaurant checklist</h2>
+    <div class="rc-tool card">
+      <div class="rc-print-head" aria-hidden="true">
+        <p class="rc-print-brand">Main Street Toolbox · Free Restaurant Checklist</p>
+        <h2 id="rc-print-title">Restaurant Opening Checklist</h2>
+        <div class="rc-print-meta">
+          <span>Date: <b id="rc-print-date">____________________</b></span>
+          <span>Time: <b id="rc-print-time">____________________</b></span>
+          <span>Role: <b id="rc-print-role">All</b></span>
+        </div>
+      </div>
+
+      <div class="rc-tabs" role="tablist" aria-label="Restaurant checklist type">
+        {TABS.map((tab, i) => (
+          <button
+            type="button"
+            role="tab"
+            class="rc-tab"
+            id={`tab-${tab.id}`}
+            data-tab={tab.id}
+            aria-controls={`panel-${tab.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? '0' : '-1'}
+          >{tab.label}</button>
+        ))}
+      </div>
+
+      <div class="rc-toolbar rc-noprint">
+        <div class="rc-progress-wrap">
+          <div class="rc-progress-text" id="rc-progress-text" aria-live="polite">0 / 20 tasks completed (0%)</div>
+          <div class="rc-progress" id="rc-progress" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="rc-progress-bar"></span></div>
+        </div>
+        <div class="rc-controls">
+          <div class="rc-filter" role="group" aria-label="Filter tasks by role">
+            <button type="button" class="rc-filter-btn" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="rc-filter-btn" data-filter="foh" aria-pressed="false">Front of House (FOH)</button>
+            <button type="button" class="rc-filter-btn" data-filter="boh" aria-pressed="false">Kitchen &amp; BOH</button>
+          </div>
+          <div class="rc-buttons">
+            <button type="button" class="rc-btn rc-btn-ghost" id="rc-reset">Reset Shift</button>
+            <button type="button" class="rc-btn rc-btn-secondary" id="rc-add-toggle" aria-expanded="false" aria-controls="rc-add-form">+ Add Custom Task</button>
+            <button type="button" class="rc-btn rc-btn-primary" id="rc-print">Print / Save PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="rc-add-form rc-noprint" id="rc-add-form" hidden novalidate>
+        <label class="rc-sr-only" for="rc-new-text">Custom task description</label>
+        <input class="input rc-add-input" id="rc-new-text" type="text" maxlength="140" placeholder="e.g. Brew the iced tea and check the patio heaters" autocomplete="off" />
+        <label class="rc-sr-only" for="rc-new-role">Who owns this task?</label>
+        <select class="input rc-add-role" id="rc-new-role">
+          <option value="foh">Front of House (FOH)</option>
+          <option value="boh">Kitchen &amp; BOH</option>
+        </select>
+        <button type="submit" class="rc-btn rc-btn-primary">Add task</button>
+        <p class="rc-form-err" id="rc-new-err" role="alert" hidden></p>
+      </form>
+
+      <p class="rc-status" id="rc-status" role="status" aria-live="polite"></p>
+
+      <p class="rc-pack-link rc-noprint">Need an editable team version? <a data-kofi="Editable Restaurant Checklist Pack" href={PACK_URL} target="_blank" rel="noopener">Get the $29 Editable Restaurant Checklist Pack →</a></p>
+      <p class="rc-print-hint rc-noprint">Print / Save PDF prints the tab and role filter you are viewing, with Date, Time and Shift Manager Sign-Off lines.</p>
+
+      {TABS.map((tab, i) => (
+        <div
+          class="rc-panel"
+          role="tabpanel"
+          id={`panel-${tab.id}`}
+          data-panel={tab.id}
+          aria-labelledby={`tab-${tab.id}`}
+          hidden={i !== 0}
+        >
+          <div class="rc-panel-head">
+            <h3>{tab.panelTitle}</h3>
+            <p>{tab.blurb}</p>
+          </div>
+          <ul class="rc-list" data-list>
+            {tab.tasks.map((t) => (
+              <li class="rc-task" data-task-id={t.id} data-role={t.role} data-freq={t.freq ?? ''}>
+                <label class="rc-task-label">
+                  <input type="checkbox" data-check id={`chk-${t.id}`} />
+                  <span class="rc-task-text">{t.text}</span>
+                  <span class="rc-badge rc-badge-role">{t.role === 'foh' ? 'FOH' : 'Kitchen & BOH'}</span>
+                  {t.freq && <span class="rc-badge rc-badge-freq">{t.freq === 'weekly' ? 'Weekly' : 'Daily'}</span>}
+                </label>
+              </li>
+            ))}
+          </ul>
+          <p class="rc-empty" data-empty hidden>No tasks match this role filter. Choose “All” to see every task.</p>
+        </div>
+      ))}
+
+      <div class="rc-print-sign" aria-hidden="true">
+        <div class="rc-sign-row"><span>Shift Manager Sign-Off:</span><i></i></div>
+        <div class="rc-sign-row"><span>Notes / Follow-ups:</span><i></i></div>
+        <p class="rc-print-credit">Made with mainstreettoolbox.com — free restaurant checklists &amp; cost calculators</p>
+      </div>
+    </div>
+    <noscript>
+      <p class="rc-noscript">JavaScript is off, so progress saving and tab switching are unavailable. You can still tick boxes and print this page; enable JavaScript for the full interactive checklist.</p>
+    </noscript>
+    <p class="rc-privacy-note rc-noprint">Your ticks and custom tasks are saved only in this browser on this device. No account, no upload, no server copy.</p>
+  </section>
+
+  <section class="container rc-hide-print rc-pack-wrap" id="checklist-pack" aria-labelledby="rc-pack-title">
+    <div class="rc-pack card">
+      <div>
+        <p class="rc-pack-eyebrow">Editable team version · $29 instant download</p>
+        <h2 id="rc-pack-title">Editable Restaurant Checklist Pack</h2>
+        <p>Prefer to edit and share checklists with your whole team? The $29 Editable Restaurant Checklist Pack gives you Google Sheets and Excel versions, print-ready PDFs and a weekly deep cleaning sheet — so every manager works from the same list.</p>
+        <ul class="rc-pack-list">
+          <li>Google Sheets + Excel editable checklists</li>
+          <li>Print-ready PDF versions for the clipboard</li>
+          <li>Weekly deep cleaning sheet included</li>
+        </ul>
+      </div>
+      <div class="rc-pack-cta">
+        <a class="btn btn-primary" data-kofi="Editable Restaurant Checklist Pack" href={PACK_URL} target="_blank" rel="noopener">Get the $29 pack →</a>
+        <p class="rc-pack-note">Editable Excel / Google Sheets + PDF · secure checkout on Ko-fi</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="container rc-hide-print">
+    <article class="rc-article-body" id="rc-guide">
+      <section aria-labelledby="h-how-to">
+        <h2 id="h-how-to">How to Use This Interactive Restaurant Checklist</h2>
+        <p>This restaurant checklist is built to be used during service, not filed away afterward. Pick the tab for the moment — Opening Checklist, Closing Checklist or Kitchen Cleaning Checklist — then filter by Front of House (FOH) or Kitchen &amp; BOH so each station gets a list that fits its shift.</p>
+        <ol class="rc-steps">
+          <li><b>Tick tasks as they finish.</b> The counter and progress bar update as you go, and progress saves in this browser; come back mid-shift and your ticks are still there.</li>
+          <li><b>Add your house tasks.</b> Use + Add Custom Task for anything specific to your menu, equipment or routine; custom tasks stay for future shifts.</li>
+          <li><b>Reset at shift change.</b> Reset Shift clears the ticks but keeps your custom tasks, ready for the next opening, closing or cleaning shift.</li>
+          <li><b>Print or save a PDF.</b> Print / Save PDF prints the tab and filter you are viewing with the date, time and a signature line for the shift manager.</li>
+        </ol>
+        <p>Every restaurant checklist on this page uses the same controls.</p>
+
+        <div class="rc-shots">
+          <figure class="rc-shot">
+            <span class="rc-shot-badge">Screenshot</span>
+            <button type="button" class="rc-shot-btn" data-lightbox data-full="/images/restaurant-checklist-progress.png" data-caption="Opening Checklist mid-shift: role filter on All, a custom task added, ticks saved in the browser, and the live progress bar at 8 of 21 tasks." aria-label="Enlarge screenshot: opening checklist with progress tracking and role filter">
+              <img src="/images/restaurant-checklist-progress.png" alt="Main Street Toolbox restaurant opening checklist with checked tasks, All / Front of House / Kitchen and BOH role filters, a custom task and a 38% progress bar" width="1280" height="960" loading="lazy" decoding="async" />
+            </button>
+            <figcaption>Fig. 1 — Opening Checklist mid-shift: role filter, custom task, live progress (click to enlarge).</figcaption>
+          </figure>
+          <figure class="rc-shot">
+            <span class="rc-shot-badge">Screenshot</span>
+            <button type="button" class="rc-shot-btn" data-lightbox data-full="/images/restaurant-checklist-print.png" data-caption="The print / PDF view of the Opening Checklist: checked tasks, Date and Time filled in, and the Shift Manager Sign-Off block." aria-label="Enlarge screenshot: print and PDF view with sign-off block">
+              <img src="/images/restaurant-checklist-print.png" alt="Printed restaurant opening checklist with ticked boxes, auto-filled date and time, shift manager sign-off line and notes block" width="1280" height="960" loading="lazy" decoding="async" />
+            </button>
+            <figcaption>Fig. 2 — Print / PDF sheet with checked tasks, date, time and Shift Manager Sign-Off (click to enlarge).</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-opening">
+        <h2 id="h-opening">Restaurant Opening Checklist Essentials (FOH &amp; BOH)</h2>
+        <p>On the floor, a restaurant opening checklist protects the guest’s first impression: a clean dining room, stocked restrooms, wiped menus, working POS terminals and card readers, a counted opening cash drawer, and a host stand that knows today’s reservations and specials. Ten minutes of walking the room catches spills, dead bulbs and empty soap dispensers before they become a server’s problem.</p>
+        <p>In the kitchen, the restaurant opening checklist is a temperature and readiness check. Log every walk-in cooler and freezer — cold holding stays at <b>41°F (5°C) or below</b>, freezers at <b>0°F (-18°C) or below</b>. Confirm hand sinks have soap, towels and hot water, mix sanitizer to label strength, and calibrate probe thermometers with an ice-point check. Turn on the hood, fryers, flat-top and ovens; verify pilot lights and hot-holding temperatures before any food goes in. Review the prep list against reservations, pull product by FIFO, label anything opened, and set up sanitized knives and color-coded cutting boards. Log temperatures as you go — an inspector treats a missing entry like a missing check.</p>
+        <p>A restaurant opening checklist names a role for every task and ends with a signature. When FOH and Kitchen &amp; BOH both know what “done” looks like, the first hour stops depending on whoever remembered the most. Use the <a href="#opening-checklist" data-goto-tab="opening">Opening Checklist tab</a> above to assign, tick and sign off your own opening routine.</p>
+      </section>
+
+      <section aria-labelledby="h-closing">
+        <h2 id="h-closing">Restaurant Closing Checklist for Smooth Handoffs</h2>
+        <p>The closing shift hands three things to tomorrow: the day’s money, clean equipment and safe food. Run the money steps of the closing checklist first. Close out every open check, run the end-of-day POS report, count the cash drawer against it and record any overage or shortage. Batch credit card receipts and confirm tips are entered for payroll. If your team pools tips, run the tip-out calculation and have staff sign the pool sheet before they leave — our <a href="/restaurant/tip-out-calculator/">Tip Out Calculator</a> splits a pool by percentage shares and prints a summary.</p>
+        <p>Then shut down the kitchen. Filter fryers or schedule an oil change, scrape the flat-top and grill, empty the grease trap, and follow the manufacturer’s shutdown steps for ovens, fryers and the hood. Never leave a fryer on overnight. Wrap, label and date leftovers; ready-to-eat TCS food held at 41°F or below is discarded within 7 days of prep, so write the discard date and rotate older product to the front (FIFO). Take and log closing cooler and freezer temperatures. A restaurant checklist that skips temperature logging leaves the morning crew guessing whether the walk-in held overnight. One line on the closing checklist prevents most morning surprises.</p>
+        <p>Finish with the building. Back door locked, walk-in closed, windows latched, exterior lights on, trash and cardboard moved out, alarm set. A signed restaurant closing checklist gives the opening manager a clear record of what was done and what was missed. Use the <a href="#closing-checklist" data-goto-tab="closing">Closing Checklist tab</a> to keep that handoff on one page before the shift lead clocks out.</p>
+      </section>
+
+      <section aria-labelledby="h-cleaning">
+        <h2 id="h-cleaning">Daily &amp; Weekly Restaurant Kitchen Cleaning Checklist</h2>
+        <p>A restaurant cleaning checklist has two rhythms. Daily kitchen cleaning keeps the line safe for the next shift: wash, rinse and sanitize food-contact surfaces, cutting boards, knives and prep tables; scrub the flat-top and scrape the grill; clean the fryer station; break down the dish pit and sinks; and confirm the dish machine’s final rinse reaches 180°F (165°F on older stationary single-temp racks) or the sanitizer concentration on its label. Spot-clean cooler handles and gaskets, log walk-in temperatures, and empty trash.</p>
+        <p>The weekly restaurant cleaning checklist goes after the places inspectors look and daily wipe-downs miss: behind and under the fryer, flat-top and range; inside the oven; hood baffles soaked in degreaser; walk-in walls, shelves and fan covers; floor drains; the ice machine bin; walls and splash zones behind prep and dish areas. Then finish the front: restrooms, dining-room baseboards, booth tracks and light fixtures. Split kitchen cleaning between the daily cleaning pass and the weekly deep clean so nothing piles up.</p>
+        <p>A weekly restaurant cleaning checklist should also include a FIFO audit: relabel containers, discard expired product, wipe down storage bins. The deductions health departments cite most come from a short list: dirty food-contact surfaces, missing temperature logs, blocked hand sinks, unlabeled containers and date-marking errors. A kitchen cleaning checklist that puts those five items on a signed daily log at the end of every shift turns a surprise inspection into a paperwork check. Print the kitchen cleaning checklist for the dish pit and post a copy on the line, or use the <a href="#kitchen-cleaning-checklist" data-goto-tab="cleaning">Kitchen Cleaning Checklist tab</a> above.</p>
+      </section>
+
+      <section aria-labelledby="h-app">
+        <h2 id="h-app">Paper Checklist vs. Restaurant Checklist App: Which Should You Use?</h2>
+        <p>For one location and a small team, a printable restaurant checklist is usually enough — and this free browser checklist saves ticks without a clipboard. A dedicated restaurant checklist app earns its monthly fee when you need proof across a team: time-stamped completions, photos, temperature logs, corrective actions and a dashboard of what was missed on each shift. If you run 10+ employees or several sites, that accountability layer is the product; below that, paper and a printable restaurant checklist do the job for less.</p>
+
+        <div class="rc-table-wrap">
+          <table class="rc-compare">
+            <caption>Paper checklist vs. browser checklist vs. restaurant checklist app</caption>
+            <thead>
+              <tr><th scope="col">What matters</th><th scope="col">Paper / printable PDF</th><th scope="col">This browser checklist</th><th scope="col">Restaurant checklist app</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Cost</td><td>Free to print</td><td>Free, no account</td><td>Monthly subscription</td></tr>
+              <tr><td>Setup time</td><td>Print and clip</td><td>Open the page</td><td>Hours to configure</td></tr>
+              <tr><td>Progress saving</td><td>Pen ticks only</td><td>Saved in this browser</td><td>Cloud-synced across devices</td></tr>
+              <tr><td>Custom tasks &amp; roles</td><td>Edit by hand</td><td>Built in (FOH / Kitchen &amp; BOH)</td><td>Yes, with role permissions</td></tr>
+              <tr><td>Photos, temps &amp; audit trail</td><td>No</td><td>No — print and sign-off line</td><td>Yes — timestamps, photos, corrective actions</td></tr>
+              <tr><td>Best for</td><td>Small teams, single site</td><td>Single site, one shift at a time</td><td>10+ employees or multiple locations</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>If a restaurant checklist app is worth testing, three names come up most often. <a href="https://www.7shifts.com/" target="_blank" rel="sponsored nofollow noopener" data-affiliate="7shifts">7shifts</a> pairs scheduling and team communication with shift tasks. <a href="https://www.jolt.com/" target="_blank" rel="sponsored nofollow noopener" data-affiliate="Jolt">Jolt</a> runs digital checklists, temperature logs and compliance routines. <a href="https://safetyculture.com/" target="_blank" rel="sponsored nofollow noopener" data-affiliate="SafetyCulture">SafetyCulture</a> (formerly iAuditor) is built for inspections and safety audits. Each has a free tier or trial worth testing.</p>
+        <p class="rc-disclosure"><b>Affiliate disclosure:</b> the 7shifts, Jolt and SafetyCulture links above are affiliate links — we may earn a commission at no extra cost if you sign up. Recommendations are independent; verify pricing and features with each vendor. See our <a href="/affiliate-disclosure/">affiliate disclosure</a>.</p>
+      </section>
+
+      <section aria-labelledby="h-faq" id="faq">
+        <h2 id="h-faq">Frequently Asked Questions</h2>
+        <div class="rc-faq">
+          {FAQS.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <section class="container rc-hide-print rc-next" aria-labelledby="rc-next-title">
+    <h2 id="rc-next-title">Keep going: cost &amp; pricing tools for restaurants</h2>
+    <div class="rc-next-grid">
+      <a href="/food-cost-calculator/"><b>Food Cost Calculator</b><span>Plate cost and menu price in — food cost %, profit per dish and the price that hits your target band.</span></a>
+      <a href="/bar-pour-cost-calculator/"><b>Bar Pour Cost Calculator</b><span>Liquor, draft beer and wine pour cost per glass, with the menu price that hits your target.</span></a>
+      <a href="/catering-pricing-calculator/"><b>Catering Pricing Calculator</b><span>Build a per-person catering quote from food, labor, overhead and target margin.</span></a>
+      <a href="/restaurant-startup-costs-spreadsheet/"><b>Restaurant Startup Costs Spreadsheet</b><span>Editable startup budget with line items, contingency, live totals and CSV export.</span></a>
+    </div>
+  </section>
+
+  <section class="container rc-hide-print rc-custom" aria-labelledby="rc-custom-title">
+    <div class="rc-custom-in">
+      <div>
+        <p class="rc-pack-eyebrow">Custom Setup · from $300</p>
+        <h2 id="rc-custom-title">Need checklists built around your restaurant?</h2>
+        <p>We build custom SOP checklists, inventory count sheets and food-safety temperature tracking logs for your menu, stations and kitchen layout — delivered as editable spreadsheets plus print-ready sheets.</p>
+      </div>
+      <a class="btn btn-secondary" href="/services/#custom-setup">See Custom Setup →</a>
+    </div>
+  </section>
+
+  <dialog class="rc-lightbox" id="rc-lightbox" aria-labelledby="rc-lightbox-cap">
+    <div class="rc-lightbox-inner">
+      <button type="button" class="rc-lightbox-close" data-lightbox-close aria-label="Close enlarged screenshot">×</button>
+      <img id="rc-lightbox-img" src="/images/restaurant-checklist-progress.png" alt="" />
+      <div class="rc-lightbox-foot">
+        <p id="rc-lightbox-cap"></p>
+        <button type="button" class="btn btn-primary btn-sm" data-lightbox-back>Back to Checklist</button>
+      </div>
+    </div>
+  </dialog>
+
+  <style is:global>
+    .rc-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .rc-tool [hidden] { display: none !important; }
+
+    .rc-hero { padding: 30px 0 14px; }
+    .rc-hero .crumbs { margin-bottom: 12px; }
+    .rc-hero h1 { font-size: clamp(2rem, 4.2vw, 3rem); margin: 8px 0 10px; max-width: 22ch; }
+    .rc-lead { color: var(--ink-2); font-size: 1.0625rem; max-width: 44rem; margin-bottom: 10px; }
+    .rc-trust { display: inline-block; font-size: var(--fs-400); font-weight: 600; color: var(--olive-2); background: var(--olive-tint); border: 1px solid #D3D9B8; border-radius: 10px; padding: 8px 12px; }
+
+    .rc-tool-section { padding-top: 8px; padding-bottom: 20px; }
+    .rc-tool { padding: 0; overflow: hidden; border-top: 4px solid var(--tomato); }
+    .rc-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); background: var(--paper-2); overflow-x: auto; scrollbar-width: thin; }
+    .rc-tab { flex: 1 1 0; min-width: 150px; appearance: none; border: 0; border-bottom: 3px solid transparent; background: none; padding: 14px 12px; font: 600 0.95rem var(--font-ui); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+    .rc-tab:hover { color: var(--ink); background: rgba(86, 101, 44, .06); }
+    .rc-tab[aria-selected="true"] { color: var(--tomato-2); border-bottom-color: var(--tomato); background: var(--card); }
+    .rc-tab:focus-visible, .rc-filter-btn:focus-visible, .rc-btn:focus-visible, .rc-shot-btn:focus-visible { outline: 3px solid var(--olive); outline-offset: 2px; }
+
+    .rc-toolbar { padding: 16px 18px 6px; display: grid; gap: 12px; }
+    .rc-progress-wrap { min-width: 0; }
+    .rc-progress-text { font-weight: 600; font-size: 0.95rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .rc-progress { height: 10px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); overflow: hidden; margin-top: 6px; }
+    .rc-progress span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--olive), #7C8C42); transition: width .2s ease; border-radius: 999px; }
+    .rc-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .rc-filter { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+    .rc-filter-btn { appearance: none; border: 0; background: none; padding: 7px 10px; border-radius: 7px; font: 600 0.8rem var(--font-ui); color: var(--ink-2); cursor: pointer; }
+    .rc-filter-btn[aria-pressed="true"] { background: var(--card); color: var(--olive-2); box-shadow: var(--shadow-1); }
+    .rc-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rc-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: var(--r-s); border: 1.5px solid transparent; font: 600 0.84rem var(--font-ui); cursor: pointer; white-space: nowrap; }
+    .rc-btn-primary { background: var(--olive); color: #fdfbf4; }
+    .rc-btn-primary:hover { background: var(--olive-2); }
+    .rc-btn-secondary { background: var(--card); color: var(--ink); border-color: var(--line-2); }
+    .rc-btn-secondary:hover { border-color: var(--olive); color: var(--olive-2); }
+    .rc-btn-ghost { background: none; color: var(--ink-2); border-color: var(--line-2); }
+    .rc-btn-ghost:hover { border-color: var(--tomato); color: var(--tomato-2); }
+    .rc-btn-ghost.is-confirming { background: var(--tomato-tint); border-color: var(--tomato); color: var(--tomato-2); }
+
+    .rc-add-form { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 4px; align-items: flex-start; }
+    .rc-add-form .rc-add-input { flex: 2 1 260px; min-width: 0; height: 40px; }
+    .rc-add-form .rc-add-role { flex: 0 1 180px; min-width: 0; height: 40px; }
+    .rc-add-form .rc-btn { height: 40px; }
+    .rc-form-err { flex-basis: 100%; margin: 0; color: var(--bad); font-size: var(--fs-400); font-weight: 600; }
+    .rc-status { margin: 10px 18px 0; min-height: 1.2em; font-size: var(--fs-400); color: var(--olive-2); font-weight: 600; }
+    .rc-pack-link { margin: 2px 18px 0; font-size: var(--fs-400); color: var(--ink-2); }
+    .rc-pack-link a { font-weight: 600; color: var(--tomato-2); }
+    .rc-print-hint { margin: 6px 18px 0; font-size: 12px; color: var(--ink-3); }
+
+    .rc-panel-head { padding: 16px 18px 10px; border-top: 1px dashed var(--line); margin-top: 12px; }
+    .rc-panel-head h3 { font-size: 1.3rem; margin-bottom: 4px; }
+    .rc-panel-head p { color: var(--ink-2); font-size: 0.9rem; }
+    .rc-list { list-style: none; margin: 0; padding: 0 10px 12px; display: grid; gap: 2px; }
+    .rc-task { min-width: 0; display: flex; align-items: flex-start; gap: 4px; }
+    .rc-task-label { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; gap: 10px; padding: 8px 8px; border-radius: 8px; cursor: pointer; }
+    .rc-task-label:hover { background: var(--paper); }
+    .rc-task input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--olive); cursor: pointer; }
+    .rc-task-text { flex: 1 1 auto; min-width: 0; font-size: 0.9375rem; line-height: 1.45; overflow-wrap: anywhere; }
+    .rc-task input[type="checkbox"]:checked + .rc-task-text { color: var(--ink-3); text-decoration: line-through; text-decoration-color: rgba(155, 144, 128, .7); }
+    .rc-badge { flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 3px 8px; white-space: nowrap; border: 1px solid var(--line); color: var(--ink-2); background: var(--paper); }
+    .rc-badge-role { border-color: #D6DCC0; background: var(--olive-tint); color: var(--olive-2); }
+    .rc-task[data-role="foh"] .rc-badge-role { border-color: #EFC9C0; background: var(--tomato-tint); color: var(--tomato-2); }
+    .rc-badge-freq { border-color: var(--line-2); }
+    .rc-del { flex: none; margin-top: 8px; appearance: none; border: 1px solid var(--line-2); background: var(--card); color: var(--ink-3); width: 26px; height: 26px; border-radius: 7px; cursor: pointer; font-size: 15px; line-height: 1; }
+    .rc-del:hover { color: var(--bad); border-color: var(--bad); }
+    .rc-empty { padding: 4px 18px 18px; color: var(--ink-2); }
+    .rc-noscript { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--warn); background: var(--warn-tint); border-radius: var(--r-s); color: #7C3A09; font-size: var(--fs-400); }
+    .rc-privacy-note { margin: 10px 2px 0; font-size: 12px; color: var(--ink-3); }
+
+    .rc-print-head, .rc-print-sign { display: none; }
+
+    /* Pack card */
+    .rc-pack-wrap { padding-top: 4px; padding-bottom: 14px; }
+    .rc-pack { display: flex; align-items: center; justify-content: space-between; gap: 18px 32px; flex-wrap: wrap; padding: 22px 24px; border-left: 4px solid var(--tomato); }
+    .rc-pack > div:first-child { flex: 1 1 420px; min-width: 0; }
+    .rc-pack-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tomato-2); margin-bottom: 4px; }
+    .rc-pack h2 { font-size: 1.45rem; margin-bottom: 6px; }
+    .rc-pack p { color: var(--ink-2); }
+    .rc-pack-list { margin: 10px 0 0 18px; color: var(--ink-2); font-size: var(--fs-400); display: grid; gap: 3px; }
+    .rc-pack-cta { display: grid; gap: 6px; justify-items: start; }
+    .rc-pack-note { font-size: 12px; color: var(--ink-3); max-width: 220px; }
+
+    /* Article */
+    .rc-article-body { max-width: 47rem; padding: 22px 0 8px; }
+    .rc-article-body section { padding: 26px 0 6px; border-top: 1px solid var(--line); margin-top: 26px; }
+    .rc-article-body section:first-child { border-top: 0; margin-top: 0; padding-top: 8px; }
+    .rc-article-body h2 { font-size: clamp(1.45rem, 2.6vw, 1.85rem); margin-bottom: 12px; }
+    .rc-article-body h3 { font-size: 1.1rem; margin: 14px 0 6px; }
+    .rc-article-body p { color: var(--ink-2); margin-bottom: 12px; line-height: 1.68; }
+    .rc-article-body b { color: var(--ink); }
+    .rc-steps { margin: 4px 0 16px 20px; color: var(--ink-2); display: grid; gap: 7px; line-height: 1.55; }
+    .rc-steps b { color: var(--ink); }
+
+    /* Screenshots + lightbox */
+    .rc-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 18px 0 6px; }
+    .rc-shot { position: relative; margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 12px 10px; box-shadow: var(--shadow-1); min-width: 0; }
+    .rc-shot-badge { position: absolute; top: 10px; left: 10px; z-index: 2; background: var(--ink); color: #fdfbf4; font: 700 10px/1 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px; pointer-events: none; }
+    .rc-shot-btn { display: block; width: 100%; padding: 0; border: 1px solid var(--line-2); background: var(--paper); border-radius: 8px; overflow: hidden; cursor: zoom-in; }
+    .rc-shot-btn img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top center; }
+    .rc-shot figcaption { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; margin-top: 8px; }
+
+    .rc-lightbox { border: 0; padding: 0; background: transparent; max-width: min(1120px, 94vw); width: 94vw; max-height: 92vh; overflow: visible; }
+    .rc-lightbox::backdrop { background: rgba(26, 22, 16, .82); }
+    .rc-lightbox-inner { position: relative; background: var(--card); border: 1px solid var(--line-2); border-radius: var(--r-m); box-shadow: var(--shadow-2); padding: 12px; display: grid; gap: 10px; max-height: 92vh; }
+    .rc-lightbox-inner img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+    .rc-lightbox-close { position: absolute; top: -14px; right: -14px; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; z-index: 2; }
+    .rc-lightbox-close:hover { background: var(--tomato); color: #fff; border-color: var(--tomato); }
+    .rc-lightbox-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; }
+    .rc-lightbox-foot p { margin: 0; color: var(--ink-2); font-size: 0.875rem; flex: 1 1 260px; }
+
+    .rc-table-wrap { overflow-x: auto; margin: 14px 0 16px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--card); }
+    .rc-compare { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 620px; }
+    .rc-compare caption { text-align: left; padding: 10px 12px; font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--line); background: var(--paper-2); }
+    .rc-compare th, .rc-compare td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .rc-compare tbody tr:last-child td { border-bottom: 0; }
+    .rc-compare thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); background: var(--paper); }
+    .rc-compare td:first-child { font-weight: 600; color: var(--ink); }
+    .rc-compare td { color: var(--ink-2); }
+    .rc-disclosure { font-size: 0.82rem; background: var(--paper-2); border: 1px dashed var(--line-2); border-radius: var(--r-s); padding: 10px 12px; }
+
+    .rc-faq details { border-bottom: 1px solid var(--line); padding: 13px 0; }
+    .rc-faq summary { font-weight: 600; cursor: pointer; color: var(--ink); }
+    .rc-faq p { margin: 8px 0 0; }
+
+    /* Next links */
+    .rc-next { padding-top: 10px; padding-bottom: 18px; }
+    .rc-next h2 { font-size: 1.35rem; margin-bottom: 12px; }
+    .rc-next-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .rc-next-grid a { display: block; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-m); padding: 13px 14px; color: var(--ink); }
+    .rc-next-grid a:hover { border-color: var(--olive); text-decoration: none; }
+    .rc-next-grid b { display: block; color: var(--olive-2); font-size: 0.93rem; margin-bottom: 4px; }
+    .rc-next-grid span { display: block; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+
+    .rc-custom { padding-top: 4px; padding-bottom: 44px; }
+    .rc-custom-in { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-m); padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; }
+    .rc-custom-in > div { flex: 1 1 420px; min-width: 0; }
+    .rc-custom-in h2 { font-size: 1.3rem; margin-bottom: 6px; }
+    .rc-custom-in p { color: var(--ink-2); }
+
+    @media (max-width: 900px) {
+      .rc-next-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .rc-shots { grid-template-columns: 1fr; }
+      .rc-tab { min-width: 0; padding: 12px 8px; font-size: 0.82rem; white-space: normal; line-height: 1.25; }
+      .rc-badge-role { display: none; }
+      .rc-task-label { gap: 8px; padding: 9px 6px; }
+    }
+    @media (max-width: 520px) {
+      .rc-next-grid { grid-template-columns: 1fr; }
+      .rc-buttons { width: 100%; }
+      .rc-buttons .rc-btn { flex: 1 1 auto; }
+      .rc-filter { width: 100%; }
+      .rc-filter-btn { flex: 1 1 auto; }
+      .rc-toolbar, .rc-add-form { padding-inline: 12px; }
+      .rc-pack-link, .rc-print-hint, .rc-status { margin-inline: 12px; }
+      .rc-list { padding-inline: 4px; }
+      .rc-panel-head { padding-inline: 12px; }
+    }
+
+    /* ---------- Print / Save PDF: only the checklist sheet ---------- */
+    @page { margin: 14mm; }
+    @media print {
+      html, body { background: #fff !important; }
+      body::before, .nav, footer.site, .rc-hero, .rc-hide-print, .rc-noprint, .rc-noscript, .rc-privacy-note, .rc-tabs, .rc-toolbar, .rc-add-form, .rc-status, .rc-toast { display: none !important; }
+      .rc-tool-section { padding: 0 !important; max-width: none !important; }
+      .rc-tool { border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; padding: 0 !important; }
+      .rc-print-head { display: block !important; border-bottom: 2px solid #1a1a1a; padding-bottom: 8px; margin-bottom: 10px; }
+      .rc-print-brand { font-size: 9pt; letter-spacing: .04em; text-transform: uppercase; color: #444; margin: 0 0 2px; }
+      .rc-print-head h2 { font-family: var(--font-display); font-size: 19pt; margin: 0 0 6px; color: #111; }
+      .rc-print-meta { display: flex; gap: 22px; flex-wrap: wrap; font-size: 10pt; color: #222; }
+      .rc-print-meta b { font-weight: 600; }
+      .rc-panel-head { display: none !important; }
+      .rc-list { display: block !important; padding: 0 !important; margin: 0 !important; }
+      .rc-task { break-inside: avoid; page-break-inside: avoid; border-bottom: 1px solid #d8d8d8; }
+      .rc-task-label { display: flex !important; align-items: flex-start; gap: 8px; padding: 5px 0 !important; }
+      .rc-task input[type="checkbox"] { width: 13px !important; height: 13px !important; margin-top: 2px; accent-color: #111 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .rc-task-text { font-size: 10.5pt !important; line-height: 1.35 !important; color: #111 !important; text-decoration: none !important; }
+      .rc-badge { font-size: 7.5pt; padding: 1px 5px; border: 1px solid #999; background: #fff !important; color: #333 !important; text-transform: none; letter-spacing: 0; }
+      .rc-empty { display: none !important; }
+      .rc-del { display: none !important; }
+      .rc-print-sign { display: block !important; margin-top: 22px; break-inside: avoid; }
+      .rc-sign-row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 18px; font-size: 10.5pt; color: #111; }
+      .rc-sign-row span { font-weight: 600; white-space: nowrap; }
+      .rc-sign-row i { flex: 1 1 auto; border-bottom: 1px solid #111; height: 16px; }
+      .rc-print-credit { font-size: 8pt; color: #666; text-align: center; margin: 14px 0 0; }
+    }
+  </style>
+
+  <script>
+    type Role = 'foh' | 'boh';
+    type TabId = 'opening' | 'closing' | 'cleaning';
+    type Filter = 'all' | 'foh' | 'boh';
+    interface CustomTask { id: string; text: string; role: Role }
+    interface ChecklistState {
+      version: 1;
+      tab: TabId;
+      filter: Filter;
+      checked: Record<string, true>;
+      custom: Record<TabId, CustomTask[]>;
+    }
+
+    const STORAGE_KEY = 'mst-restaurant-checklist-v1';
+    const TAB_IDS: TabId[] = ['opening', 'closing', 'cleaning'];
+    const FILTERS: Filter[] = ['all', 'foh', 'boh'];
+    const HASH_TO_TAB: Record<string, TabId> = {
+      'opening-checklist': 'opening',
+      'closing-checklist': 'closing',
+      'kitchen-cleaning-checklist': 'cleaning',
+    };
+    const TAB_TO_HASH: Record<TabId, string> = {
+      opening: 'opening-checklist',
+      closing: 'closing-checklist',
+      cleaning: 'kitchen-cleaning-checklist',
+    };
+    const ROLE_LABEL: Record<Role, string> = { foh: 'Front of House (FOH)', boh: 'Kitchen & BOH' };
+    const FILTER_LABEL: Record<Filter, string> = { all: 'All', foh: 'Front of House (FOH)', boh: 'Kitchen & BOH' };
+
+    const $ = <T extends Element>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
+    const $$ = <T extends Element>(sel: string, root: ParentNode = document) => Array.from(root.querySelectorAll<T>(sel));
+
+    const tool = $('#checklist-tool') as HTMLElement;
+    const tabs = $$<HTMLButtonElement>('[role="tab"]', tool);
+    const panels = $$<HTMLElement>('.rc-panel', tool);
+    const filterBtns = $$<HTMLButtonElement>('.rc-filter-btn', tool);
+    const progressText = $('#rc-progress-text') as HTMLElement;
+    const progressBar = $('#rc-progress') as HTMLElement;
+    const progressFill = $('#rc-progress-bar') as HTMLElement;
+    const statusEl = $('#rc-status') as HTMLElement;
+    const resetBtn = $('#rc-reset') as HTMLButtonElement;
+    const addToggle = $('#rc-add-toggle') as HTMLButtonElement;
+    const addForm = $('#rc-add-form') as HTMLFormElement;
+    const addInput = $('#rc-new-text') as HTMLInputElement;
+    const addRole = $('#rc-new-role') as HTMLSelectElement;
+    const addErr = $('#rc-new-err') as HTMLElement;
+    const printBtn = $('#rc-print') as HTMLButtonElement;
+
+    const freshState = (): ChecklistState => ({
+      version: 1,
+      tab: 'opening',
+      filter: 'all',
+      checked: {},
+      custom: { opening: [], closing: [], cleaning: [] },
+    });
+
+    let storageOk = true;
+
+    function sanitizeCustom(raw: unknown): CustomTask[] {
+      if (!Array.isArray(raw)) return [];
+      const out: CustomTask[] = [];
+      for (const item of raw) {
+        if (!item || typeof item !== 'object') continue;
+        const t = item as Record<string, unknown>;
+        const id = typeof t.id === 'string' && /^custom-[a-z0-9-]+$/.test(t.id) ? t.id : '';
+        const text = typeof t.text === 'string' ? t.text.trim().slice(0, 140) : '';
+        const role: Role = t.role === 'boh' ? 'boh' : 'foh';
+        if (id && text) out.push({ id, text, role });
+      }
+      return out;
+    }
+
+    function loadState(): ChecklistState {
+      const base = freshState();
+      let raw: string | null = null;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY);
+      } catch (err) {
+        storageOk = false;
+        console.warn('Restaurant checklist: local storage unavailable; progress will not persist.', err);
+        return base;
+      }
+      if (!raw) return base;
+      try {
+        const parsed = JSON.parse(raw) as Partial<ChecklistState>;
+        if (!parsed || typeof parsed !== 'object') throw new Error('stored state is not an object');
+        if (TAB_IDS.includes(parsed.tab as TabId)) base.tab = parsed.tab as TabId;
+        if (FILTERS.includes(parsed.filter as Filter)) base.filter = parsed.filter as Filter;
+        if (parsed.checked && typeof parsed.checked === 'object') {
+          for (const [id, v] of Object.entries(parsed.checked)) {
+            if (v === true && /^[a-z0-9-]+$/.test(id)) base.checked[id] = true;
+          }
+        }
+        if (parsed.custom && typeof parsed.custom === 'object') {
+          for (const id of TAB_IDS) base.custom[id] = sanitizeCustom((parsed.custom as Record<string, unknown>)[id]);
+        }
+        return base;
+      } catch (err) {
+        console.warn('Restaurant checklist: saved state was invalid and has been reset.', err);
+        return base;
+      }
+    }
+
+    function saveState(): void {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        if (storageOk) {
+          storageOk = false;
+          setStatus('This browser is blocking local storage — ticks will work for this session only.');
+          console.warn('Restaurant checklist: could not save state.', err);
+        }
+      }
+    }
+
+    let state = loadState();
+    let statusTimer: number | undefined;
+
+    function setStatus(msg: string): void {
+      statusEl.textContent = msg;
+      if (statusTimer) window.clearTimeout(statusTimer);
+      if (msg) statusTimer = window.setTimeout(() => { statusEl.textContent = ''; }, 6000);
+    }
+
+    function activePanel(): HTMLElement {
+      return panels.find((p) => p.dataset.panel === state.tab) as HTMLElement;
+    }
+
+    function makeCustomTaskEl(task: CustomTask, isCustom: boolean): HTMLLIElement {
+      const li = document.createElement('li');
+      li.className = 'rc-task';
+      li.dataset.taskId = task.id;
+      li.dataset.role = task.role;
+      if (isCustom) li.dataset.custom = 'true';
+
+      const label = document.createElement('label');
+      label.className = 'rc-task-label';
+      label.htmlFor = `chk-${task.id}`;
+
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.id = `chk-${task.id}`;
+      input.dataset.check = '';
+      input.checked = state.checked[task.id] === true;
+
+      const text = document.createElement('span');
+      text.className = 'rc-task-text';
+      text.textContent = task.text;
+
+      const badge = document.createElement('span');
+      badge.className = 'rc-badge rc-badge-role';
+      badge.textContent = task.role === 'foh' ? 'FOH' : 'Kitchen & BOH';
+
+      label.append(input, text, badge);
+
+      if (isCustom) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'rc-del';
+        del.dataset.delete = task.id;
+        del.setAttribute('aria-label', `Delete custom task: ${task.text}`);
+        del.textContent = '×';
+        li.append(label, del);
+      } else {
+        li.append(label);
+      }
+      return li;
+    }
+
+    function hydrateCustomTasks(): void {
+      for (const tabId of TAB_IDS) {
+        const list = $(`[data-panel="${tabId}"] [data-list]`, tool) as HTMLElement;
+        for (const task of state.custom[tabId]) {
+          if (list.querySelector(`[data-task-id="${task.id}"]`)) continue;
+          list.append(makeCustomTaskEl(task, true));
+        }
+      }
+    }
+
+    function applyChecks(): void {
+      $$<HTMLInputElement>('input[data-check]', tool).forEach((cb) => {
+        const id = cb.closest<HTMLElement>('.rc-task')?.dataset.taskId ?? '';
+        cb.checked = state.checked[id] === true;
+      });
+    }
+
+    function applyFilter(): void {
+      filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === state.filter)));
+      panels.forEach((panel) => {
+        let visible = 0;
+        $$<HTMLElement>('.rc-task', panel).forEach((li) => {
+          const show = state.filter === 'all' || li.dataset.role === state.filter;
+          li.hidden = !show;
+          if (show) visible += 1;
+        });
+        const empty = $<HTMLElement>('[data-empty]', panel);
+        if (empty) empty.hidden = visible > 0;
+      });
+    }
+
+    function updateProgress(): void {
+      const panel = activePanel();
+      const visible = $$<HTMLElement>('.rc-task', panel).filter((li) => !li.hidden);
+      const total = visible.length;
+      const done = visible.filter((li) => state.checked[li.dataset.taskId ?? ''] === true).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      progressText.textContent = `${done} / ${total} tasks completed (${pct}%)`;
+      progressBar.setAttribute('aria-valuenow', String(pct));
+      progressBar.setAttribute('aria-valuetext', `${done} of ${total} tasks completed (${pct}%)`);
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function applyTab(): void {
+      tabs.forEach((btn) => {
+        const selected = btn.dataset.tab === state.tab;
+        btn.setAttribute('aria-selected', String(selected));
+        btn.tabIndex = selected ? 0 : -1;
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== state.tab;
+      });
+    }
+
+    function fillPrintMeta(): void {
+      const now = new Date();
+      const dateEl = $('#rc-print-date');
+      const timeEl = $('#rc-print-time');
+      const titleEl = $('#rc-print-title');
+      const roleEl = $('#rc-print-role');
+      const tabDef = tabs.find((t) => t.dataset.tab === state.tab);
+      if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      if (timeEl) timeEl.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      if (titleEl && tabDef) titleEl.textContent = panelTitleFor(tabDef.dataset.tab as TabId);
+      if (roleEl) roleEl.textContent = FILTER_LABEL[state.filter];
+    }
+
+    function panelTitleFor(tabId: TabId): string {
+      const panel = panels.find((p) => p.dataset.panel === tabId);
+      return $<HTMLElement>('.rc-panel-head h3', panel)?.textContent?.trim() ?? 'Restaurant Checklist';
+    }
+
+    function selectTab(tabId: TabId, opts: { focus?: boolean; updateHash?: boolean } = {}): void {
+      if (!TAB_IDS.includes(tabId)) return;
+      state.tab = tabId;
+      applyTab();
+      updateProgress();
+      saveState();
+      if (opts.updateHash !== false) {
+        try { history.replaceState(null, '', `#${TAB_TO_HASH[tabId]}`); } catch (err) { console.warn('Restaurant checklist: could not update URL hash.', err); }
+      }
+      if (opts.focus) {
+        const btn = tabs.find((t) => t.dataset.tab === tabId);
+        btn?.focus();
+      }
+      fillPrintMeta();
+    }
+
+    function setFilter(filter: Filter): void {
+      if (!FILTERS.includes(filter)) return;
+      state.filter = filter;
+      applyFilter();
+      updateProgress();
+      saveState();
+      fillPrintMeta();
+    }
+
+    // ---- Events ----
+    tabs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => selectTab(btn.dataset.tab as TabId));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+        e.preventDefault();
+        let next = idx;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        if (e.key === 'Home') next = 0;
+        if (e.key === 'End') next = tabs.length - 1;
+        selectTab(tabs[next].dataset.tab as TabId, { focus: true });
+      });
+    });
+
+    filterBtns.forEach((btn) => btn.addEventListener('click', () => setFilter(btn.dataset.filter as Filter)));
+
+    tool.addEventListener('change', (e) => {
+      const target = e.target as HTMLInputElement;
+      if (!(target instanceof HTMLInputElement) || !target.matches('input[data-check]')) return;
+      const id = target.closest<HTMLElement>('.rc-task')?.dataset.taskId;
+      if (!id) return;
+      if (target.checked) state.checked[id] = true;
+      else delete state.checked[id];
+      saveState();
+      updateProgress();
+    });
+
+    tool.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const del = target.closest<HTMLButtonElement>('[data-delete]');
+      if (!del) return;
+      const id = del.dataset.delete;
+      if (!id) return;
+      const li = del.closest<HTMLElement>('.rc-task');
+      const text = li ? $<HTMLElement>('.rc-task-text', li)?.textContent ?? 'Custom task' : 'Custom task';
+      state.custom[state.tab] = state.custom[state.tab].filter((t) => t.id !== id);
+      delete state.checked[id];
+      li?.remove();
+      saveState();
+      applyFilter();
+      updateProgress();
+      setStatus(`Deleted custom task: “${text}”.`);
+    });
+
+    // Add custom task
+    addToggle.addEventListener('click', () => {
+      const open = addForm.hidden;
+      addForm.hidden = !open;
+      addToggle.setAttribute('aria-expanded', String(open));
+      addErr.hidden = true;
+      if (open) addInput.focus();
+    });
+
+    addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = addInput.value.replace(/\s+/g, ' ').trim();
+      if (!text) {
+        addErr.textContent = 'Type a task first — for example, “Check the patio heaters”.';
+        addErr.hidden = false;
+        addInput.focus();
+        return;
+      }
+      if (text.length > 140) {
+        addErr.textContent = 'Keep custom tasks under 140 characters.';
+        addErr.hidden = false;
+        addInput.focus();
+        return;
+      }
+      const role: Role = addRole.value === 'boh' ? 'boh' : 'foh';
+      const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const task: CustomTask = { id, text, role };
+      state.custom[state.tab].push(task);
+      addErr.hidden = true;
+      const list = $(`[data-panel="${state.tab}"] [data-list]`, tool) as HTMLElement;
+      const li = makeCustomTaskEl(task, true);
+      list.append(li);
+      // If the active role filter would hide the new task, switch to its role so the user sees it.
+      if (state.filter !== 'all' && state.filter !== role) {
+        state.filter = role;
+        applyFilter();
+      }
+      saveState();
+      updateProgress();
+      addInput.value = '';
+      const tabLabel = tabs.find((t) => t.dataset.tab === state.tab)?.textContent?.trim() ?? 'checklist';
+      setStatus(`Added custom task to ${tabLabel} (${ROLE_LABEL[role]}).`);
+      addInput.focus();
+    });
+
+    // Reset Shift: two-step confirmation, clears ticks only, keeps custom tasks
+    let resetArmed = false;
+    let resetTimer: number | undefined;
+    const disarmReset = () => {
+      resetArmed = false;
+      resetBtn.classList.remove('is-confirming');
+      resetBtn.textContent = 'Reset Shift';
+      if (resetTimer) window.clearTimeout(resetTimer);
+    };
+    resetBtn.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetBtn.classList.add('is-confirming');
+        resetBtn.textContent = 'Click again to reset';
+        setStatus('Reset Shift clears every tick on all three tabs. Custom tasks are kept. Click again to confirm.');
+        resetTimer = window.setTimeout(disarmReset, 5000);
+        return;
+      }
+      disarmReset();
+      state.checked = {};
+      applyChecks();
+      updateProgress();
+      saveState();
+      setStatus('Shift reset — all ticks cleared. Your custom tasks were kept.');
+    });
+    resetBtn.addEventListener('blur', () => { if (resetArmed) disarmReset(); });
+
+    // Print / Save PDF
+    printBtn.addEventListener('click', () => {
+      fillPrintMeta();
+      window.print();
+    });
+    window.addEventListener('beforeprint', fillPrintMeta);
+
+    // In-page links that jump to a specific tab (e.g. from the guide or home page)
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-goto-tab]');
+      if (!a) return;
+      const tabId = a.dataset.gotoTab as TabId;
+      if (!TAB_IDS.includes(tabId)) return;
+      e.preventDefault();
+      selectTab(tabId);
+      tool.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const btn = tabs.find((t) => t.dataset.tab === tabId);
+      btn?.focus({ preventScroll: true });
+    });
+
+    window.addEventListener('hashchange', () => {
+      const tabId = HASH_TO_TAB[location.hash.replace(/^#/, '')];
+      if (tabId && tabId !== state.tab) selectTab(tabId, { updateHash: false });
+    });
+
+    // ---- Screenshot lightbox ----
+    const lightbox = $('#rc-lightbox') as HTMLDialogElement;
+    const lightboxImg = $('#rc-lightbox-img') as HTMLImageElement;
+    const lightboxCap = $('#rc-lightbox-cap') as HTMLElement;
+    let lightboxTrigger: HTMLElement | null = null;
+
+    function openLightbox(trigger: HTMLElement): void {
+      const full = trigger.dataset.full ?? '';
+      const caption = trigger.dataset.caption ?? '';
+      const thumb = trigger.querySelector<HTMLImageElement>('img');
+      if (!full) {
+        console.warn('Restaurant checklist: screenshot is missing its full-size source.');
+        return;
+      }
+      lightboxTrigger = trigger;
+      lightboxImg.src = full;
+      lightboxImg.alt = thumb?.alt ?? 'Enlarged screenshot of the restaurant checklist';
+      lightboxCap.textContent = caption;
+      if (typeof lightbox.showModal === 'function') lightbox.showModal();
+      else lightbox.setAttribute('open', '');
+    }
+
+    function closeLightbox(): void {
+      if (typeof lightbox.close === 'function' && lightbox.open) lightbox.close();
+      else lightbox.removeAttribute('open');
+    }
+
+    $$<HTMLButtonElement>('[data-lightbox]').forEach((btn) => {
+      btn.addEventListener('click', () => openLightbox(btn));
+    });
+    $<HTMLButtonElement>('[data-lightbox-close]', lightbox)?.addEventListener('click', closeLightbox);
+    $<HTMLButtonElement>('[data-lightbox-back]', lightbox)?.addEventListener('click', () => {
+      closeLightbox();
+      tool.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const activeTab = tabs.find((t) => t.dataset.tab === state.tab);
+      activeTab?.focus({ preventScroll: true });
+    });
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    lightbox.addEventListener('close', () => {
+      lightboxTrigger?.focus({ preventScroll: true });
+      lightboxTrigger = null;
+    });
+
+    // ---- Boot ----
+    hydrateCustomTasks();
+    const hashTab = HASH_TO_TAB[location.hash.replace(/^#/, '')];
+    if (hashTab) state.tab = hashTab;
+    applyChecks();
+    applyTab();
+    applyFilter();
+    updateProgress();
+    fillPrintMeta();
+    if (!storageOk) {
+      setStatus('This browser is blocking local storage — ticks will work for this session only.');
+    }
+  </script>
+</BaseLayout>

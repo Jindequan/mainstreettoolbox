@@ -1,0 +1,707 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'How Much Does a Food Truck Cost? Startup & Rental Guide';
+const description =
+  'How much a food truck costs to buy new or used, start up, or rent for an event or by the month — with an interactive startup and rental budget calculator.';
+const url = new URL('/how-much-does-a-food-truck-cost/', Astro.site).toString();
+
+const LINES = [
+  { id: 'truck', name: 'Truck or trailer purchase' },
+  { id: 'buildout', name: 'Kitchen buildout & equipment' },
+  { id: 'systems', name: 'Generator, propane & water systems' },
+  { id: 'permits', name: 'Permits, licenses & inspections' },
+  { id: 'commissary', name: 'Commissary deposit & first month' },
+  { id: 'insurance', name: 'Insurance (first year)' },
+  { id: 'branding', name: 'Branding, wrap & menu boards' },
+  { id: 'pos', name: 'POS & online ordering setup' },
+  { id: 'inventory', name: 'Initial inventory' },
+  { id: 'working', name: 'Working capital (3 months)' },
+];
+
+interface PresetItem { cost: number; range: string }
+interface Preset { id: string; label: string; note: string; items: Record<string, PresetItem> }
+
+const PRESETS: Preset[] = [
+  {
+    id: 'used',
+    label: 'Used truck',
+    note: 'A working used truck with equipment already installed. The leanest route into mobile food.',
+    items: {
+      truck: { cost: 35000, range: '$20,000–$80,000' },
+      buildout: { cost: 12000, range: '$5,000–$25,000' },
+      systems: { cost: 3000, range: '$1,500–$6,000' },
+      permits: { cost: 2500, range: '$1,000–$5,000' },
+      commissary: { cost: 1500, range: '$600–$3,000' },
+      insurance: { cost: 2400, range: '$1,200–$4,000' },
+      branding: { cost: 3000, range: '$1,500–$8,000' },
+      pos: { cost: 1000, range: '$500–$2,500' },
+      inventory: { cost: 2000, range: '$1,000–$4,000' },
+      working: { cost: 12000, range: '$10,000–$25,000' },
+    },
+  },
+  {
+    id: 'new',
+    label: 'New custom build',
+    note: 'A made-to-order truck built around your menu. Highest cost, least surprise maintenance.',
+    items: {
+      truck: { cost: 70000, range: '$45,000–$110,000' },
+      buildout: { cost: 40000, range: '$25,000–$75,000' },
+      systems: { cost: 5000, range: '$3,000–$10,000' },
+      permits: { cost: 2500, range: '$1,000–$5,000' },
+      commissary: { cost: 1500, range: '$600–$3,000' },
+      insurance: { cost: 2400, range: '$1,200–$4,000' },
+      branding: { cost: 3500, range: '$1,500–$8,000' },
+      pos: { cost: 1000, range: '$500–$2,500' },
+      inventory: { cost: 2000, range: '$1,000–$4,000' },
+      working: { cost: 12000, range: '$10,000–$25,000' },
+    },
+  },
+  {
+    id: 'trailer',
+    label: 'Food trailer',
+    note: 'A towed trailer with a simpler buildout. Assumes you already own a suitable tow vehicle.',
+    items: {
+      truck: { cost: 15000, range: '$8,000–$35,000' },
+      buildout: { cost: 20000, range: '$10,000–$40,000' },
+      systems: { cost: 4000, range: '$2,000–$8,000' },
+      permits: { cost: 2500, range: '$1,000–$5,000' },
+      commissary: { cost: 1200, range: '$600–$3,000' },
+      insurance: { cost: 2400, range: '$1,200–$4,000' },
+      branding: { cost: 3000, range: '$1,500–$8,000' },
+      pos: { cost: 1000, range: '$500–$2,500' },
+      inventory: { cost: 2000, range: '$1,000–$4,000' },
+      working: { cost: 12000, range: '$10,000–$25,000' },
+    },
+  },
+];
+
+const FAQS = [
+  {
+    q: 'How much does it cost to start a food truck?',
+    a: 'Most US food truck startups land between $50,000 and $175,000 all-in. A lean used-truck setup can open around $50,000–$75,000, a mid-range used truck with upgrades around $80,000–$130,000, and a new custom build $90,000–$180,000. Permits, commissary, insurance, branding, inventory and three months of working capital are part of the total.',
+  },
+  {
+    q: 'Is it cheaper to buy a used food truck or a new one?',
+    a: 'A used food truck is usually far cheaper up front — roughly $20,000–$80,000 depending on age, mileage and installed equipment — against $60,000–$180,000 for a new custom build. Have a mechanic and a health-department consultant inspect a used truck before purchase; repair bills and failed inspections are where the savings can disappear.',
+  },
+  {
+    q: 'How much does it cost to rent a food truck for an event?',
+    a: 'Most US food truck catering bookings fall between $1,500 and $2,800 per event, with a median around $1,900. Smaller or shorter bookings can run $500–$1,000 minimums, and some trucks price per guest at roughly $4–$5 per person. Travel distance, hours of service, menu and guest count all move the quote.',
+  },
+  {
+    q: 'How much is a monthly food truck lease?',
+    a: 'Monthly lease arrangements for a food truck commonly run about $2,000–$3,000 per month on terms of six months or longer. The lease usually covers the truck only — commissary fees, insurance, fuel, staff and food cost are still yours.',
+  },
+  {
+    q: 'How should I price food truck catering per person?',
+    a: 'Start from plate cost and work forward: food cost, staff hours, commissary or rental, fuel, card fees and your target margin. If your cost per guest is $8 and you want a 30% margin, the price is $8 ÷ 0.70 = $11.43 per guest. Many operators publish a per-person package alongside a flat event minimum.',
+  },
+  {
+    q: 'Are food trucks profitable?',
+    a: 'A well-run food truck can be profitable because rent, buildout and staffing are lower than a brick-and-mortar restaurant. Margin depends on location consistency, food cost, volume and how much of the calendar is booked. Track food cost and prime cost weekly — the Food Cost Calculator and Break-Even Calculator on this site show your numbers.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Food Truck Startup & Rental Cost Calculator',
+  url,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript. Runs entirely in your browser.',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@type': 'Organization', name: 'Main Street Toolbox', url: new URL('/', Astro.site).toString() },
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'How Much Does a Food Truck Cost?', item: url },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} path="/how-much-does-a-food-truck-cost/">
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <header class="ft-hero">
+    <div class="container">
+      <p class="crumbs"><a href="/">Home</a> / <b style="color:var(--ink)">Food Truck Costs</b></p>
+      <span class="eyebrow">Startup &amp; Food Truck · 2026 cost guide</span>
+      <h1>How Much Does a Food Truck Cost? Startup &amp; Rental Guide</h1>
+      <p class="ft-lead">A used food truck can start around $50,000–$75,000 all-in; a new custom build runs $90,000–$180,000. Renting one for an event typically costs $1,500–$2,800. Put your own numbers into the startup and rental estimators below.</p>
+      <p class="ft-trust">Free Forever · No Signup · Runs 100% in your browser</p>
+    </div>
+  </header>
+
+  <main class="container ft-main" id="calculator">
+    <div class="ft-tabs" role="tablist" aria-label="Food truck cost calculator type">
+      <button type="button" role="tab" class="ft-tab" id="ft-tab-startup" data-ft-tab="startup" aria-controls="ft-panel-startup" aria-selected="true">Startup budget</button>
+      <button type="button" role="tab" class="ft-tab" id="ft-tab-rental" data-ft-tab="rental" aria-controls="ft-panel-rental" aria-selected="false" tabindex="-1">Rental cost</button>
+    </div>
+
+    <!-- Startup budget -->
+    <div id="ft-panel-startup" class="ft-panel" role="tabpanel" aria-labelledby="ft-tab-startup">
+      <div class="ft-presets" role="group" aria-label="Startup preset">
+        {PRESETS.map((p, i) => (
+          <button type="button" class="ft-preset" data-preset={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>{p.label}</button>
+        ))}
+      </div>
+      <p class="ft-preset-note" id="ft-preset-note">{PRESETS[0].note}</p>
+      <div class="ft-startup-grid">
+        <form class="card card-pad ft-lines" id="ft-lines" novalidate aria-label="Food truck startup budget line items">
+          {LINES.map((line) => {
+            const item = PRESETS[0].items[line.id];
+            return (
+              <div class="ft-line" data-ft-line={line.id}>
+                <div class="ft-line-info">
+                  <label for={`ft-${line.id}`}>{line.name}</label>
+                  <span class="ft-range" data-range={line.id}>{item.range}</span>
+                </div>
+                <div class="money-wrap ft-line-input"><input class="input" id={`ft-${line.id}`} type="text" inputmode="decimal" value={item.cost.toLocaleString('en-US')} data-line={line.id} autocomplete="off" /></div>
+              </div>
+            );
+          })}
+          <div class="ft-contingency">
+            <div class="slider-head">
+              <label for="ft-contingency" style="font-weight:600;margin:0">Contingency</label>
+              <span class="slider-val" id="ft-contingency-val">10%</span>
+            </div>
+            <input type="range" id="ft-contingency" min="0" max="25" step="1" value="10" />
+          </div>
+          <div class="ft-form-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="ft-startup-reset">Reset to preset</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="ft-startup-print">Print budget</button>
+          </div>
+        </form>
+        <aside class="card result-card ft-result" aria-live="polite">
+          <div class="result-lbl">Startup cash needed</div>
+          <div class="result-num" id="ft-startup-total">$81,840</div>
+          <div class="result-sub" id="ft-startup-sub">Subtotal <b>$74,400</b> · Contingency 10% <b>$7,440</b></div>
+          <div class="verdict ok" id="ft-startup-verdict">
+            <span id="ft-startup-verdict-icon">✓</span>
+            <span id="ft-startup-verdict-txt">Used truck setup: inside the typical $50,000–$130,000 range for a working food truck startup.</span>
+          </div>
+          <div class="ft-breakdown">
+            <div><span>Vehicle &amp; buildout</span><b id="ft-b-vehicle">$47,000</b></div>
+            <div><span>Permits, insurance &amp; commissary</span><b id="ft-b-permits">$6,400</b></div>
+            <div><span>Branding, POS &amp; inventory</span><b id="ft-b-opening">$6,000</b></div>
+            <div><span>Working capital</span><b id="ft-b-working">$12,000</b></div>
+          </div>
+          <p class="ft-note">Planning estimates only — get written quotes from builders, your health department and your insurance broker.</p>
+          <div class="print-credit">Made with mainstreettoolbox.com — free restaurant &amp; food truck cost tools</div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Rental cost -->
+    <div id="ft-panel-rental" class="ft-panel" role="tabpanel" aria-labelledby="ft-tab-rental" hidden>
+      <div class="ft-presets" role="group" aria-label="Rental type">
+        <button type="button" class="ft-preset" data-rental-mode="event" aria-pressed="true">Event hire</button>
+        <button type="button" class="ft-preset" data-rental-mode="lease" aria-pressed="false">Monthly lease</button>
+      </div>
+      <div class="ft-startup-grid">
+        <form class="card card-pad ft-lines" id="ft-rental-form" novalidate aria-label="Food truck rental cost inputs">
+          <div id="ft-event-fields">
+            <div class="field">
+              <label for="ft-ev-rate">Booking fee per event <span class="hint">median US catering booking ≈ $1,900</span></label>
+              <div class="money-wrap"><input class="input" id="ft-ev-rate" type="text" inputmode="decimal" value="1900" autocomplete="off" /></div>
+            </div>
+            <div class="field">
+              <label for="ft-ev-guests">Guests per event <span class="hint">used for cost per guest</span></label>
+              <input class="input" id="ft-ev-guests" type="text" inputmode="numeric" value="50" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="ft-ev-extra">Travel or extra fees per event <span class="hint">mileage, overtime, rentals</span></label>
+              <div class="money-wrap"><input class="input" id="ft-ev-extra" type="text" inputmode="decimal" value="0" autocomplete="off" /></div>
+            </div>
+            <div class="field">
+              <label for="ft-ev-count">Events per month</label>
+              <input class="input" id="ft-ev-count" type="text" inputmode="numeric" value="2" autocomplete="off" />
+            </div>
+          </div>
+          <div id="ft-lease-fields" hidden>
+            <div class="field">
+              <label for="ft-ls-rate">Monthly lease rate <span class="hint">common range $2,000–$3,000/mo</span></label>
+              <div class="money-wrap"><input class="input" id="ft-ls-rate" type="text" inputmode="decimal" value="2500" autocomplete="off" /></div>
+            </div>
+            <div class="field">
+              <label for="ft-ls-term">Lease term (months) <span class="hint">leases usually run 6+ months</span></label>
+              <input class="input" id="ft-ls-term" type="text" inputmode="numeric" value="6" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="ft-ls-deposit">Security deposit (months of rent)</label>
+              <input class="input" id="ft-ls-deposit" type="text" inputmode="numeric" value="1" autocomplete="off" />
+            </div>
+          </div>
+          <div class="ft-form-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="ft-rental-reset">Reset example</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="ft-rental-print">Print estimate</button>
+          </div>
+        </form>
+        <aside class="card result-card ft-result" aria-live="polite">
+          <div class="result-lbl" id="ft-rental-label">Cost per event</div>
+          <div class="result-num" id="ft-rental-big">$1,900</div>
+          <div class="result-sub" id="ft-rental-sub">$3,800 per month for 2 events · $38.00 per guest</div>
+          <div class="verdict ok" id="ft-rental-verdict">
+            <span id="ft-rental-icon">✓</span>
+            <span id="ft-rental-txt">Inside the typical $1,500–$2,800 range for a US food truck event booking.</span>
+          </div>
+          <div class="ft-breakdown" id="ft-rental-breakdown">
+            <div><span>Booking fee</span><b id="ft-r-rate">$1,900</b></div>
+            <div><span>Travel / extra fees</span><b id="ft-r-extra">$0</b></div>
+            <div><span>Cost per guest</span><b id="ft-r-guest">$38.00</b></div>
+            <div><span>Monthly event spend</span><b id="ft-r-month">$3,800</b></div>
+          </div>
+          <p class="ft-note" id="ft-rental-note">Event hire usually includes the truck and service staff for a set window. Confirm minimum spend, travel and the guest guarantee in writing.</p>
+          <div class="print-credit">Made with mainstreettoolbox.com — free food truck &amp; restaurant cost tools</div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <article class="container ft-article">
+    <section>
+      <h2>How much does a food truck cost?</h2>
+      <p>The honest answer depends on whether you are buying new, buying used, building a trailer or hiring a truck for one event. Here are the planning ranges compiled from 2026 industry guides and booking marketplaces:</p>
+      <div class="ft-table-wrap">
+        <table>
+          <thead><tr><th>What you are pricing</th><th>Typical 2026 range</th><th>What moves the number</th></tr></thead>
+          <tbody>
+            <tr><td><b>Used food truck</b></td><td>$20,000–$80,000</td><td>Age, mileage, generator, hood and refrigeration already installed</td></tr>
+            <tr><td><b>New custom food truck</b></td><td>$60,000–$180,000</td><td>Vehicle chassis, buildout, equipment package, wrap</td></tr>
+            <tr><td><b>Food trailer + equipment</b></td><td>$15,000–$50,000</td><td>Trailer size, buildout, whether you already own a tow vehicle</td></tr>
+            <tr><td><b>All-in startup, lean used truck</b></td><td>$50,000–$75,000</td><td>Permits, commissary, insurance, branding, inventory, working capital</td></tr>
+            <tr><td><b>All-in startup, mid-range used</b></td><td>$80,000–$130,000</td><td>Upgraded equipment, stronger working capital, wrap</td></tr>
+            <tr><td><b>All-in startup, new custom build</b></td><td>$90,000–$180,000+</td><td>Build lead time, custom fabrication, premium equipment</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ft-sources">Range notes: <a href="https://www.bestfoodtrucks.com/blog/how-much-does-it-cost-to-hire-a-food-truck-2026" target="_blank" rel="noopener">BestFoodTrucks</a>, <a href="https://www.therestaurantstore.com/initial-startup-costs-for-food-truck" target="_blank" rel="noopener">The Restaurant Store</a> and <a href="https://zionfoodtrucks.com/food-truck-cost-2026" target="_blank" rel="noopener">Zion Foodtrucks</a> 2026 startup guides; <a href="https://mobimunch.com/blog/how-much-does-it-cost-to-start-a-food-truck" target="_blank" rel="noopener">Mobimunch</a> and <a href="https://findhomegrown.com/blog/startup-costs-for-food-truck" target="_blank" rel="noopener">Homegrown</a> build-cost breakdowns. Ranges are planning bands, not quotes — get written numbers for your menu and city.</p>
+
+      <h2>What is included in food truck startup costs</h2>
+      <p>The truck is rarely the whole bill. A complete startup budget has ten lines, and the last one is the one that closes most new food trucks:</p>
+      <ul class="ft-list">
+        <li><b>Truck or trailer purchase</b> — the vehicle itself, new, used or towed.</li>
+        <li><b>Kitchen buildout and equipment</b> — range, fryer, refrigeration, hood, fire suppression, shelving and prep surfaces. Health codes usually require a hand sink, a three-compartment sink and a mechanical hood over cooking equipment.</li>
+        <li><b>Generator, propane and water systems</b> — power, gas and fresh/waste water capacity for a full service.</li>
+        <li><b>Permits, licenses and inspections</b> — business license, mobile food permit, fire and health inspections; plan $1,000–$5,000 and extra time.</li>
+        <li><b>Commissary deposit and first month</b> — many jurisdictions require you to prep and park at a permitted commissary kitchen.</li>
+        <li><b>Insurance</b> — commercial auto, general liability and product liability typically run $1,200–$4,000 a year.</li>
+        <li><b>Branding, wrap and menu boards</b> — a wrap or partial wrap plus printed menus and signage.</li>
+        <li><b>POS and online ordering setup</b> — card reader, tablet and ordering page.</li>
+        <li><b>Initial inventory</b> — food, packaging, napkins and small supplies for the first weeks.</li>
+        <li><b>Working capital</b> — at least three months of fixed costs while you learn which locations and events actually convert.</li>
+      </ul>
+
+      <h2>How much does it cost to rent a food truck?</h2>
+      <p>“Renting a food truck” means two very different transactions. Hiring a truck for an event is a catering purchase priced per booking or per guest. Leasing a truck for your own business is a monthly vehicle cost on top of all operating expenses.</p>
+      <div class="ft-table-wrap">
+        <table>
+          <thead><tr><th>Rental type</th><th>Typical range</th><th>Good to know</th></tr></thead>
+          <tbody>
+            <tr><td><b>Event catering booking</b></td><td>$1,500–$2,800 per event</td><td>Median booking about <a href="https://www.bestfoodtrucks.com/blog/how-much-does-it-cost-to-hire-a-food-truck-2026" target="_blank" rel="noopener">$1,900 (BestFoodTrucks 2026 guide)</a></td></tr>
+            <tr><td><b>Small or short event minimum</b></td><td>$500–$1,000</td><td>Many trucks set a minimum spend to block out the day (<a href="https://app.foodtruckclub.com/food-truck-catering-cost" target="_blank" rel="noopener">FoodTruckClub</a>; <a href="https://www.thumbtack.com/kitchen/best/mobile-food-trucks" target="_blank" rel="noopener">Thumbtack</a>)</td></tr>
+            <tr><td><b>Per-person catering pricing</b></td><td>$4–$5+ per guest</td><td>Common for buffet-style packages (<a href="https://roaminghunger.com/food-truck-catering/" target="_blank" rel="noopener">Roaming Hunger</a>); minimums still apply</td></tr>
+            <tr><td><b>Monthly lease (truck for your own business)</b></td><td>$2,000–$3,000 per month</td><td>Typically 6+ month terms (<a href="https://www.7shifts.com/blog/cost-to-rent-food-truck" target="_blank" rel="noopener">7shifts</a>); commissary, insurance, fuel and staff are extra</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ft-sources">Range notes: <a href="https://www.bestfoodtrucks.com/blog/how-much-does-it-cost-to-hire-a-food-truck-2026" target="_blank" rel="noopener">BestFoodTrucks 2026 pricing guide</a>; <a href="https://www.thumbtack.com/kitchen/best/mobile-food-trucks" target="_blank" rel="noopener">Thumbtack</a> food truck averages; <a href="https://app.foodtruckclub.com/food-truck-catering-cost" target="_blank" rel="noopener">FoodTruckClub</a> booking data; <a href="https://www.7shifts.com/blog/cost-to-rent-food-truck" target="_blank" rel="noopener">7shifts</a> food truck rental guide; <a href="https://roaminghunger.com/food-truck-catering/" target="_blank" rel="noopener">Roaming Hunger</a> regional catering guide.</p>
+      <h3>Questions to ask before you book a food truck for an event</h3>
+      <ul class="ft-list">
+        <li>Is the quote a flat booking fee, a per-person package or a minimum spend — and what is the guest guarantee?</li>
+        <li>How many hours of service are included, and what does overtime cost?</li>
+        <li>Is travel outside a radius billed per mile, and are there power, water or site fees?</li>
+        <li>What is the deposit, cancellation policy and final headcount deadline?</li>
+        <li>Does the truck carry its own permits and liability insurance, and can it send a certificate?</li>
+        <li>How many menu options are included, and what happens if a menu item sells out?</li>
+      </ul>
+
+      <h2>How to lower food truck startup costs</h2>
+      <ul class="ft-list">
+        <li><b>Buy used with equipment already installed.</b> A well-maintained used truck can save $40,000 or more against a new custom build — budget $2,000–$5,000 for a mechanic and health consultant inspection before you buy.</li>
+        <li><b>Consider a trailer.</b> A trailer plus buildout often costs less than a truck and is simpler to service, as long as you already have a suitable tow vehicle and parking.</li>
+        <li><b>Keep the menu tight.</b> Ten to twelve items cooked on the same equipment lowers buildout cost, inventory and waste. A smaller menu also makes your commissary prep faster.</li>
+        <li><b>Share commissary time.</b> Ask about off-peak or shift-based commissary rates instead of a full-time bay.</li>
+        <li><b>Fund working capital first.</b> A truck that cannot cover three months of slow sales is a truck for sale. Cut buildout before you cut the cash buffer.</li>
+      </ul>
+      <p>Once the truck is running, the same restaurant numbers decide whether it makes money: check plate margins with the <a href="/food-cost-calculator/">Food Cost Calculator</a>, see how many sales cover fixed costs with the <a href="/restaurant/break-even-calculator/">Restaurant Break-Even Calculator</a>, and price private events with the <a href="/catering-pricing-calculator/">Catering Pricing Calculator</a>.</p>
+
+      <h2>Related restaurant tools</h2>
+      <p>Planning a brick-and-mortar location instead? Start with the <a href="/restaurant-startup-costs-spreadsheet/">Restaurant Startup Costs Spreadsheet</a>. For opening and closing routines on the truck or in the kitchen, use the free <a href="/restaurant-checklist/">restaurant checklist</a>; for drink margins, the <a href="/bar-pour-cost-calculator/">bar pour cost calculator</a>.</p>
+
+      <h2>Frequently asked questions</h2>
+      <div class="ft-faq">
+        {FAQS.map((f) => (
+          <details><summary>{f.q}</summary><p>{f.a}</p></details>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <style is:global>
+    .ft-hero { padding: 30px 0 10px; }
+    .ft-hero .crumbs { margin-bottom: 12px; }
+    .ft-hero h1 { font-size: clamp(1.9rem, 4vw, 2.85rem); margin: 8px 0 10px; max-width: 24ch; }
+    .ft-lead { color: var(--ink-2); font-size: 1.0625rem; max-width: 46rem; margin-bottom: 10px; }
+    .ft-trust { display: inline-block; font-size: var(--fs-400); font-weight: 600; color: var(--olive-2); background: var(--olive-tint); border: 1px solid #D3D9B8; border-radius: 10px; padding: 8px 12px; }
+
+    .ft-main { padding-top: 14px; padding-bottom: 10px; }
+    .ft-tabs { display: inline-flex; gap: 4px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 10px; padding: 4px; margin-bottom: 12px; }
+    .ft-tab, .ft-preset { appearance: none; border: 0; background: none; padding: 8px 13px; border-radius: 7px; font: 600 0.85rem var(--font-ui); color: var(--ink-2); cursor: pointer; }
+    .ft-tab[aria-selected="true"], .ft-preset[aria-pressed="true"] { background: var(--card); color: var(--olive-2); box-shadow: var(--shadow-1); }
+    .ft-tab:focus-visible, .ft-preset:focus-visible { outline: 3px solid var(--olive); outline-offset: 2px; }
+    .ft-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .ft-presets .ft-preset { border: 1px solid var(--line-2); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; }
+    .ft-presets .ft-preset[aria-pressed="true"] { border-color: var(--olive); background: var(--olive-tint); color: var(--olive-2); }
+    .ft-preset-note { font-size: var(--fs-400); color: var(--ink-2); margin-bottom: 12px; }
+    .ft-panel[hidden] { display: none !important; }
+    .ft-startup-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .ft-startup-grid > * { min-width: 0; }
+    .ft-lines { padding: 16px 18px; }
+    .ft-line { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+    .ft-line-info { min-width: 0; }
+    .ft-line-info label { display: block; font-weight: 600; font-size: 0.87rem; color: var(--ink); }
+    .ft-range { display: block; font-size: 11.5px; color: var(--ink-3); }
+    .ft-line-input { flex: 0 0 132px; }
+    .ft-line-input .input { height: 38px; text-align: right; font-variant-numeric: tabular-nums; padding: 0 10px; }
+    .ft-contingency { margin-top: 14px; }
+    .ft-form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .ft-lines .field { margin-bottom: 14px; }
+    .ft-result { border-top-color: var(--olive); }
+    .ft-breakdown { margin-top: 16px; border-top: 1px dashed var(--line-2); padding-top: 12px; display: grid; gap: 6px; }
+    .ft-breakdown > div { display: flex; justify-content: space-between; gap: 12px; font-size: var(--fs-400); color: var(--ink-2); }
+    .ft-breakdown b { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ft-note { margin-top: 10px; font-size: 12px; color: var(--ink-3); line-height: 1.45; }
+
+    .ft-article { max-width: 47rem; padding-top: 20px; padding-bottom: 44px; }
+    .ft-article section { border-top: 1px solid var(--line); padding-top: 22px; }
+    .ft-article h2 { font-size: clamp(1.4rem, 2.5vw, 1.75rem); margin: 26px 0 10px; }
+    .ft-article section > h2:first-child { margin-top: 0; }
+    .ft-article h3 { font-size: 1.05rem; margin: 16px 0 8px; }
+    .ft-article p { color: var(--ink-2); line-height: 1.68; margin-bottom: 12px; }
+    .ft-article b { color: var(--ink); }
+    .ft-list { margin: 6px 0 14px 20px; color: var(--ink-2); display: grid; gap: 7px; line-height: 1.55; }
+    .ft-table-wrap { overflow-x: auto; margin: 10px 0 8px; }
+    .ft-article table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: var(--fs-400); background: var(--card); border: 1px solid var(--line); }
+    .ft-article th, .ft-article td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .ft-article tr:last-child td { border-bottom: 0; }
+    .ft-article th { background: var(--paper-2); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+    .ft-sources { font-size: 12px !important; color: var(--ink-3) !important; }
+    .ft-faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .ft-faq summary { font-weight: 600; cursor: pointer; color: var(--ink); }
+    .ft-faq p { margin: 8px 0 0; }
+    @media (max-width: 860px) {
+      .ft-startup-grid { grid-template-columns: minmax(0, 1fr); }
+      .ft-result { position: static; }
+    }
+    @media (max-width: 480px) {
+      .ft-line { flex-direction: column; align-items: stretch; gap: 5px; }
+      .ft-line-input { flex-basis: auto; }
+    }
+    @media print {
+      body::before, .nav, footer.site, .ft-hero, .ft-tabs, .ft-presets, .ft-preset-note, .ft-form-actions, .ft-article, .ft-faq, #ft-panel-rental { display: none !important; }
+      .ft-startup-grid { display: block; }
+      .ft-lines { border: 0; padding: 0; box-shadow: none; margin-bottom: 16px; }
+      .ft-lines .input { border: 0; background: none; padding: 0; height: auto; }
+      .ft-result { box-shadow: none; border: 1px solid #999; position: static; }
+      .print-credit { display: block; text-align: center; font-size: 10px; color: #777; margin-top: 14px; }
+    }
+  </style>
+
+  <script define:vars={{ PRESETS }}>
+    // ---- Startup budget ----
+    const startupLines = Array.from(document.querySelectorAll('#ft-lines input[data-line]'));
+    const contingencyEl = document.getElementById('ft-contingency');
+    const presetNote = document.getElementById('ft-preset-note');
+    const presetBtns = Array.from(document.querySelectorAll('[data-preset]'));
+
+    const parseNum = (v) => {
+      const n = parseFloat(String(v).replace(/[^0-9.]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    };
+    const fmtInt = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const fmt2 = (n) => '$' + (Number.isFinite(n) ? n : 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    let activePreset = 'used';
+
+    function applyPreset(id, resetValues) {
+      const preset = PRESETS.find((p) => p.id === id);
+      if (!preset) return;
+      activePreset = id;
+      presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === id)));
+      presetNote.textContent = preset.note;
+      for (const input of startupLines) {
+        const item = preset.items[input.dataset.line];
+        if (!item) continue;
+        if (resetValues) input.value = item.cost.toLocaleString('en-US');
+        const rangeEl = document.querySelector(`[data-range="${input.dataset.line}"]`);
+        if (rangeEl) rangeEl.textContent = item.range;
+      }
+    }
+
+    function renderStartup() {
+      const costs = {};
+      let subtotal = 0;
+      for (const input of startupLines) {
+        const v = Math.max(0, parseNum(input.value));
+        costs[input.dataset.line] = v;
+        subtotal += v;
+      }
+      const pct = Math.min(100, Math.max(0, Math.round(parseNum(contingencyEl.value))));
+      const contingency = subtotal * (pct / 100);
+      const total = subtotal + contingency;
+      document.getElementById('ft-contingency-val').textContent = pct + '%';
+      document.getElementById('ft-startup-total').textContent = fmtInt(total);
+      document.getElementById('ft-startup-sub').innerHTML = `Subtotal <b>${fmtInt(subtotal)}</b> · Contingency ${pct}% <b>${fmtInt(contingency)}</b>`;
+
+      document.getElementById('ft-b-vehicle').textContent = fmtInt((costs.truck || 0) + (costs.buildout || 0) + (costs.systems || 0));
+      document.getElementById('ft-b-permits').textContent = fmtInt((costs.permits || 0) + (costs.insurance || 0) + (costs.commissary || 0));
+      document.getElementById('ft-b-opening').textContent = fmtInt((costs.branding || 0) + (costs.pos || 0) + (costs.inventory || 0));
+      document.getElementById('ft-b-working').textContent = fmtInt(costs.working || 0);
+
+      const vEl = document.getElementById('ft-startup-verdict');
+      const iEl = document.getElementById('ft-startup-verdict-icon');
+      const tEl = document.getElementById('ft-startup-verdict-txt');
+      if (total <= 0) {
+        vEl.className = 'verdict';
+        iEl.textContent = 'ℹ';
+        tEl.textContent = 'Enter your line items to see the startup cash needed.';
+      } else if (total < 50000) {
+        vEl.className = 'verdict ok';
+        iEl.textContent = '✓';
+        tEl.textContent = 'Lean setup — below the typical $50,000+ all-in range. Double-check that permits, insurance and working capital are fully included.';
+      } else if (total <= 75000) {
+        vEl.className = 'verdict ok';
+        iEl.textContent = '✓';
+        tEl.textContent = 'Lean used-truck range ($50,000–$75,000 all-in). Confirm the truck passes inspection before you commit.';
+      } else if (total <= 130000) {
+        vEl.className = 'verdict ok';
+        iEl.textContent = '✓';
+        tEl.textContent = 'Mid-range startup ($75,000–$130,000 all-in) — typical for a used truck with upgrades or a modest new build.';
+      } else if (total <= 180000) {
+        vEl.className = 'verdict ok';
+        iEl.textContent = '✓';
+        tEl.textContent = 'New custom build range ($130,000–$180,000+ all-in). Get fixed-price quotes from two builders before signing.';
+      } else {
+        vEl.className = 'verdict warn';
+        iEl.textContent = '!';
+        tEl.textContent = 'Above the typical $180,000 new-build band. Review the buildout and working-capital lines against real quotes.';
+      }
+    }
+
+    function saveStartup() {
+      try {
+        const values = {};
+        for (const input of startupLines) values[input.dataset.line] = input.value;
+        localStorage.setItem('mst-ftruck-startup-v1', JSON.stringify({ preset: activePreset, values, contingency: contingencyEl.value }));
+      } catch (err) {
+        console.warn('Food truck startup calculator: could not save inputs.', err);
+      }
+    }
+
+    presetBtns.forEach((btn) => btn.addEventListener('click', () => {
+      applyPreset(btn.dataset.preset, true);
+      renderStartup();
+      saveStartup();
+    }));
+    for (const input of startupLines) input.addEventListener('input', () => { renderStartup(); saveStartup(); });
+    contingencyEl.addEventListener('input', () => { renderStartup(); saveStartup(); });
+    document.getElementById('ft-startup-reset').addEventListener('click', () => {
+      contingencyEl.value = '10';
+      applyPreset(activePreset, true);
+      renderStartup();
+      saveStartup();
+    });
+    document.getElementById('ft-startup-print').addEventListener('click', () => window.print());
+
+    // Restore startup state
+    try {
+      const raw = localStorage.getItem('mst-ftruck-startup-v1');
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && PRESETS.some((p) => p.id === saved.preset)) applyPreset(saved.preset, false);
+        if (saved && saved.values && typeof saved.values === 'object') {
+          for (const input of startupLines) {
+            const v = saved.values[input.dataset.line];
+            if (typeof v === 'string' && /^[0-9.,]*$/.test(v)) input.value = v;
+          }
+        }
+        const pct = Number(saved && saved.contingency);
+        if (Number.isFinite(pct) && pct >= 0 && pct <= 25) contingencyEl.value = String(Math.round(pct));
+      }
+    } catch (err) {
+      console.warn('Food truck startup calculator: saved inputs were invalid; using preset defaults.', err);
+    }
+    renderStartup();
+
+    // ---- Tabs ----
+    const tabs = Array.from(document.querySelectorAll('[data-ft-tab]'));
+    const panels = Array.from(document.querySelectorAll('.ft-panel'));
+    function selectTab(id) {
+      tabs.forEach((t) => {
+        const on = t.dataset.ftTab === id;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((p) => { p.hidden = p.id !== 'ft-panel-' + id; });
+    }
+    tabs.forEach((t, idx) => {
+      t.addEventListener('click', () => selectTab(t.dataset.ftTab));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        selectTab(next.dataset.ftTab);
+        next.focus();
+      });
+    });
+
+    // ---- Rental cost ----
+    const RENTAL_KEY = 'mst-ftruck-rental-v1';
+    const RENTAL_DEFAULTS = { mode: 'event', evRate: '1900', evGuests: '50', evExtra: '0', evCount: '2', lsRate: '2500', lsTerm: '6', lsDeposit: '1' };
+    const modeBtns = Array.from(document.querySelectorAll('[data-rental-mode]'));
+    const eventFields = document.getElementById('ft-event-fields');
+    const leaseFields = document.getElementById('ft-lease-fields');
+    const evRate = document.getElementById('ft-ev-rate');
+    const evGuests = document.getElementById('ft-ev-guests');
+    const evExtra = document.getElementById('ft-ev-extra');
+    const evCount = document.getElementById('ft-ev-count');
+    const lsRate = document.getElementById('ft-ls-rate');
+    const lsTerm = document.getElementById('ft-ls-term');
+    const lsDeposit = document.getElementById('ft-ls-deposit');
+    let rentalMode = 'event';
+
+    function setRentalMode(mode) {
+      rentalMode = mode === 'lease' ? 'lease' : 'event';
+      modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rentalMode === rentalMode)));
+      eventFields.hidden = rentalMode !== 'event';
+      leaseFields.hidden = rentalMode !== 'lease';
+    }
+
+    function renderRental() {
+      const label = document.getElementById('ft-rental-label');
+      const big = document.getElementById('ft-rental-big');
+      const sub = document.getElementById('ft-rental-sub');
+      const vEl = document.getElementById('ft-rental-verdict');
+      const iEl = document.getElementById('ft-rental-icon');
+      const txt = document.getElementById('ft-rental-txt');
+      const note = document.getElementById('ft-rental-note');
+      const breakdown = document.getElementById('ft-rental-breakdown');
+
+      if (rentalMode === 'event') {
+        const rate = Math.max(0, parseNum(evRate.value));
+        const extra = Math.max(0, parseNum(evExtra.value));
+        const guests = Math.max(0, Math.round(parseNum(evGuests.value)));
+        const count = Math.max(0, Math.round(parseNum(evCount.value)));
+        const perEvent = rate + extra;
+        const monthly = perEvent * count;
+        const perGuest = guests > 0 ? perEvent / guests : 0;
+        label.textContent = 'Cost per event';
+        big.textContent = fmtInt(perEvent);
+        sub.innerHTML = perEvent > 0
+          ? `${fmtInt(monthly)} per month for ${count} event${count === 1 ? '' : 's'} · ${guests > 0 ? fmt2(perGuest) + ' per guest' : 'enter guests for per-guest cost'}`
+          : 'Enter a booking fee to estimate the event cost.';
+        breakdown.innerHTML =
+          `<div><span>Booking fee</span><b>${fmtInt(rate)}</b></div>` +
+          `<div><span>Travel / extra fees</span><b>${fmtInt(extra)}</b></div>` +
+          `<div><span>Cost per guest</span><b>${guests > 0 ? fmt2(perGuest) : '—'}</b></div>` +
+          `<div><span>Monthly event spend</span><b>${fmtInt(monthly)}</b></div>`;
+        note.textContent = 'Event hire usually includes the truck and service staff for a set window. Confirm minimum spend, travel and the guest guarantee in writing.';
+        if (perEvent <= 0) {
+          vEl.className = 'verdict'; iEl.textContent = 'ℹ';
+          txt.textContent = 'Enter a booking fee to check it against typical event pricing.';
+        } else if (perEvent < 1000) {
+          vEl.className = 'verdict ok'; iEl.textContent = '✓';
+          txt.textContent = 'Below the typical $1,500–$2,800 event band — likely a short service, a small local truck or a minimum-spend booking.';
+        } else if (perEvent <= 2800) {
+          vEl.className = 'verdict ok'; iEl.textContent = '✓';
+          txt.textContent = 'Inside the typical $1,500–$2,800 range for a US food truck event booking.';
+        } else {
+          vEl.className = 'verdict warn'; iEl.textContent = '!';
+          txt.textContent = 'Above the typical $1,500–$2,800 event band — normal for large guest counts or premium menus.';
+        }
+      } else {
+        const rate = Math.max(0, parseNum(lsRate.value));
+        const term = Math.max(1, Math.round(parseNum(lsTerm.value)));
+        const depositMonths = Math.max(0, Math.min(6, parseNum(lsDeposit.value)));
+        const contract = rate * term;
+        const dueAtSigning = rate * (1 + depositMonths);
+        label.textContent = 'Monthly lease cost';
+        big.textContent = fmtInt(rate);
+        sub.innerHTML = rate > 0
+          ? `${fmtInt(contract)} total over ${term} month${term === 1 ? '' : 's'} · ${fmtInt(dueAtSigning)} due at signing (first month + ${depositMonths} deposit)`
+          : 'Enter a monthly lease rate to estimate the lease.';
+        breakdown.innerHTML =
+          `<div><span>Monthly rate</span><b>${fmtInt(rate)}</b></div>` +
+          `<div><span>Lease term</span><b>${term} month${term === 1 ? '' : 's'}</b></div>` +
+          `<div><span>Total contract cost</span><b>${fmtInt(contract)}</b></div>` +
+          `<div><span>Due at signing</span><b>${fmtInt(dueAtSigning)}</b></div>`;
+        note.textContent = 'A lease covers the truck only. Commissary rent, insurance, fuel, maintenance, permits and staff are additional monthly costs.';
+        if (rate <= 0) {
+          vEl.className = 'verdict'; iEl.textContent = 'ℹ';
+          txt.textContent = 'Enter a monthly lease rate to check it against typical truck leases.';
+        } else if (rate < 2000) {
+          vEl.className = 'verdict ok'; iEl.textContent = '✓';
+          txt.textContent = 'Below the typical $2,000–$3,000 monthly lease range — often an older truck or a longer term.';
+        } else if (rate <= 3000) {
+          vEl.className = 'verdict ok'; iEl.textContent = '✓';
+          txt.textContent = 'Inside the typical $2,000–$3,000 per month range for a food truck lease on a 6+ month term.';
+        } else {
+          vEl.className = 'verdict warn'; iEl.textContent = '!';
+          txt.textContent = 'Above the typical $2,000–$3,000 monthly lease range — compare buying or a shorter-term rental.';
+        }
+      }
+    }
+
+    function saveRental() {
+      try {
+        localStorage.setItem(RENTAL_KEY, JSON.stringify({
+          mode: rentalMode, evRate: evRate.value, evGuests: evGuests.value, evExtra: evExtra.value, evCount: evCount.value,
+          lsRate: lsRate.value, lsTerm: lsTerm.value, lsDeposit: lsDeposit.value,
+        }));
+      } catch (err) {
+        console.warn('Food truck rental calculator: could not save inputs.', err);
+      }
+    }
+
+    modeBtns.forEach((b) => b.addEventListener('click', () => { setRentalMode(b.dataset.rentalMode); renderRental(); saveRental(); }));
+    [evRate, evGuests, evExtra, evCount, lsRate, lsTerm, lsDeposit].forEach((el) => el.addEventListener('input', () => { renderRental(); saveRental(); }));
+    document.getElementById('ft-rental-reset').addEventListener('click', () => {
+      setRentalMode('event');
+      evRate.value = RENTAL_DEFAULTS.evRate; evGuests.value = RENTAL_DEFAULTS.evGuests; evExtra.value = RENTAL_DEFAULTS.evExtra; evCount.value = RENTAL_DEFAULTS.evCount;
+      lsRate.value = RENTAL_DEFAULTS.lsRate; lsTerm.value = RENTAL_DEFAULTS.lsTerm; lsDeposit.value = RENTAL_DEFAULTS.lsDeposit;
+      renderRental(); saveRental();
+    });
+    document.getElementById('ft-rental-print').addEventListener('click', () => window.print());
+
+    try {
+      const raw = localStorage.getItem(RENTAL_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved === 'object') {
+          if (typeof saved.mode === 'string') setRentalMode(saved.mode);
+          for (const [key, el] of [['evRate', evRate], ['evGuests', evGuests], ['evExtra', evExtra], ['evCount', evCount], ['lsRate', lsRate], ['lsTerm', lsTerm], ['lsDeposit', lsDeposit]]) {
+            if (typeof saved[key] === 'string' && /^[0-9.,]*$/.test(saved[key])) el.value = saved[key];
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('Food truck rental calculator: saved inputs were invalid; using defaults.', err);
+    }
+    setRentalMode(rentalMode);
+    renderRental();
+  </script>
+</BaseLayout>

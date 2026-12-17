@@ -6,22 +6,30 @@
 
 /* ---------- 1. Tokens ---------- */
 :root {
-  /* Color — paper & ink */
-  --paper:      #FAF7F0;   /* 页面底 */
-  --paper-2:    #F3EEE2;   /* 区块交替底 */
-  --card:       #FFFDF8;   /* 卡片底 */
-  --ink:        #26231B;   /* 正文近黑(暖) */
-  --ink-2:      #6E6553;   /* 次级文字 */
-  --ink-3:      #9A9078;   /* 弱文字/占位 */
-  --line:       #E8E1D0;   /* 发丝线 */
-  --line-2:     #D9D0BB;   /* 深一线 */
+  /* Color — paper & ink (restaurant paper feel: warm white, charcoal) */
+  --paper:      #FBF6EC;   /* 页面底 */
+  --paper-2:    #F4ECDD;   /* 区块交替底 */
+  --card:       #FFFCF5;   /* 卡片底 */
+  --ink:        #26231D;   /* 正文近黑(深炭灰) */
+  --ink-2:      #6B6154;   /* 次级文字 */
+  --ink-3:      #9B9080;   /* 弱文字/占位 */
+  --line:       #E9DEC9;   /* 发丝线 */
+  --line-2:     #D8C9AD;   /* 深一线 */
 
-  /* Color — brand */
-  --green:      #1E5B3E;   /* 主绿(按钮/链接/强调) */
-  --green-2:    #164931;   /* hover/按下 */
-  --green-tint: #E5EDE3;   /* 绿淡底 */
-  --amber:      #B45309;   /* 强调橙(数字/eyebrow) */
-  --amber-tint: #FAEEDC;
+  /* Color — restaurant accents: olive green + tomato red */
+  --olive:      #56652C;
+  --olive-2:    #43501F;
+  --olive-tint: #ECEFDB;
+  --tomato:     #C2402D;
+  --tomato-2:   #A33323;
+  --tomato-tint:#FAE8E2;
+
+  /* Brand aliases — 既有页面统一读 --green / --amber，改这里全站同步换色 */
+  --green:      var(--olive);
+  --green-2:    var(--olive-2);
+  --green-tint: var(--olive-tint);
+  --amber:      var(--tomato);
+  --amber-tint: var(--tomato-tint);
 
   /* Color — status */
   --ok:         #1A7F4B;  --ok-tint:   #E4F1E7;
@@ -80,17 +88,18 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- 3. Nav ---------- */
 .nav { border-bottom: 1px solid var(--line); background: var(--card); }
-.nav-in { display: flex; align-items: center; gap: 28px; height: 64px; }
+.nav-in { display: flex; align-items: center; gap: 24px; min-height: 64px; }
 .logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 640; font-size: 1.15rem; color: var(--ink); }
 .logo:hover { text-decoration: none; }
 .logo-mark {
   display: inline-block; width: 26px; height: 26px; border-radius: 7px; flex: none;
-  background: repeating-linear-gradient(90deg, var(--green) 0 4px, #F6EFE0 4px 8px, #B45309 8px 12px, #F6EFE0 12px 16px);
+  background: repeating-linear-gradient(90deg, var(--olive) 0 4px, #F6EFE0 4px 8px, var(--tomato) 8px 12px, #F6EFE0 12px 16px);
   border: 1.5px solid var(--ink);
 }
 .btn { white-space: nowrap; }
-.nav-links { display: flex; gap: 22px; margin-left: auto; align-items: center; }
-.nav-links a { color: var(--ink); font-weight: 500; font-size: var(--fs-500); }
+.nav-links { display: flex; gap: 4px 20px; margin-left: auto; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding-block: 8px; }
+.nav-links a:not(.btn) { color: var(--ink); font-weight: 500; font-size: var(--fs-500); white-space: nowrap; }
+.nav-links a:not(.btn):hover { color: var(--olive); text-decoration: none; }
 
 /* ---------- 4. Buttons ---------- */
 .btn {
@@ -301,11 +310,16 @@ details.adv .field { margin-top: 14px; }
 .trust { border-block: 1px solid var(--line); background: var(--card); }
 .trust-in { display: flex; gap: 40px; justify-content: center; padding: 20px 0; font-weight: 500; color: var(--ink-2); }
 .trust-in b { color: var(--ink); }
-footer.site { padding: 44px 0 56px; color: var(--ink-2); font-size: var(--fs-400); }
-.foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+footer.site { padding: 44px 0 36px; color: var(--ink-2); font-size: var(--fs-400); border-top: 1px solid var(--line); background: var(--card); }
+.foot-grid { display: grid; grid-template-columns: 1.3fr 1.1fr 1.2fr .8fr; gap: 28px; }
 .foot-grid h4 { font: 600 var(--fs-400) var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 12px; }
 .foot-grid a { display: block; color: var(--ink-2); padding: 4px 0; }
-.foot-note { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+.foot-grid a:hover { color: var(--olive); }
+.foot-promise { margin-top: 10px; color: var(--ink-3); font-size: var(--fs-400); }
+.foot-low { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; }
+.foot-more { font-size: var(--fs-400); color: var(--ink-3); }
+.foot-more:hover { color: var(--ink-2); }
+.foot-note { margin: 0; color: var(--ink-3); }
 
 /* ---------- 13. 移动端 ---------- */
 @media (max-width: 860px) {
@@ -314,11 +328,11 @@ footer.site { padding: 44px 0 56px; color: var(--ink-2); font-size: var(--fs-400
   .trades { grid-template-columns: 1fr 1fr; }
   .tool-grid { grid-template-columns: minmax(0, 1fr); }
   .result-card { position: static; }
-  .nav-in { height: auto; min-height: 56px; flex-wrap: wrap; gap: 8px 14px; padding: 8px 24px; }
+  .nav-in { height: auto; min-height: 56px; flex-wrap: wrap; gap: 4px 14px; padding-block: 8px; }
   .logo { white-space: nowrap; min-width: 0; font-size: 1.05rem; }
-  .nav-links a.nav-help { display: none; }
-  .nav-links { gap: 10px; margin-left: auto; flex-wrap: wrap; }
-  .nav-links .btn { padding: 0 12px; }
+  .nav-links { margin-left: 0; width: 100%; justify-content: flex-start; gap: 2px 14px; padding-block: 0; }
+  .nav-links a:not(.btn) { font-size: var(--fs-400); }
+  .nav-links .btn { height: 32px; }
   .trust-in { flex-direction: column; gap: 8px; align-items: center; }
   .foot-grid { grid-template-columns: 1fr 1fr; }
 }
@@ -339,7 +353,7 @@ footer.site { padding: 44px 0 56px; color: var(--ink-2); font-size: var(--fs-400
 .tool-estimate-handoff a { display: inline-block; font-weight: 600; color: var(--green-2); background: var(--green-tint); padding: 7px 14px; border-radius: 999px; text-decoration: none; }
 .tool-estimate-handoff a:hover { background: var(--line); }
 @media print {
-  body::before, .nav, .crumbs, .action-bar, .tool-form, footer.site, .related, .faq, .next-steps, .tool-contact-cta, .m-bar { display: none !important; }
+  body::before, .nav, .crumbs, .action-bar, .tool-form, footer.site, .related, .faq, .next-steps, .tool-contact-cta, .m-bar, .crosslinks { display: none !important; }
   .industry-hero { padding: 0 0 10px !important; min-height: 0 !important; }
   .industry-hero-bg { display: none !important; }
   body { background: #fff; }

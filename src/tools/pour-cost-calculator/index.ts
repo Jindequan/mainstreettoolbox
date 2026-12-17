@@ -12,10 +12,10 @@ const BANDS: Record<string, { lo: number; hi: number; target: number }> = {
 export default {
   slug: 'pour-cost-calculator',
   industry: 'restaurant',
-  name: 'Pour Cost Calculator',
-  tagline: 'Know what every pour really costs you. No signup.',
-  title: 'Pour Cost Calculator — Free Bar & Beverage Cost Tool',
-  description: 'Check any drink against its category band: spirits 15–22%, draft beer 20–28%, wine 28–40% — with the menu price that fixes a high pour cost. Free bar calculator, no signup.',
+  name: 'Pour Cost Band Check',
+  tagline: 'Check one drink against its bar band — in 15 seconds. No signup.',
+  title: 'Pour Cost Band Check — Spirits, Draft Beer & Wine Targets',
+  description: 'A 15-second band check for one drink: spirits 15–22%, draft beer 20–28%, wine 28–40% — with the menu price that brings a high pour cost back on target.',
   result: { label: 'Pour cost' },
   fields: [
     {

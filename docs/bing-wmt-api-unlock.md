@@ -11,6 +11,8 @@
 3. **Generate API Key** → 复制
 4. 把 key 交给 agent（或在终端跑下面命令时以 `BING_WMT_API_KEY=xxx` 传入；**key 不入库、不进 git**）
 
+**agent 自取路径（2026-10-18 已验证，无需用户操作）**：IAB 开 bing.com/webmasters（登录态常在）→ 顶栏齿轮 Settings → API access → View API Key。注意：BWT 是自绘控件，role 定位点击会超时，直接走 CUA 坐标点击（齿轮 ≈(1213,26)，面板行按截图取 y）。key 拿到后仅作当次命令的环境变量。
+
 ## Agent 执行
 
 ```bash
