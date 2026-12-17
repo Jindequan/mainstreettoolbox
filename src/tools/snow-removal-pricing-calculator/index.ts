@@ -8,8 +8,8 @@ export default {
   industry: 'lawn',
   name: 'Snow Removal Pricing Calculator for Pros',
   tagline: 'Price driveway plowing by push, snowfall depth and seasonal contract. No signup.',
-  title: 'Snow Removal Pricing Calculator for Pros',
-  description: 'Price driveway plowing by push, snow depth, sidewalks and seasonal contracts. Build a consistent snow removal quote. Free, no signup.',
+  title: 'How Much to Charge for Shoveling Snow & Driveways (2026 Prices)',
+  description: 'Per push: $30–40 small, $40–60 medium, $55–75 large driveways; seasonal $350–700. See what to charge for shoveling before the first storm. Free, no signup.',
   result: { label: 'Suggested quote' },
   fields: [
     {

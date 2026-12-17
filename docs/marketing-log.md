@@ -449,3 +449,4 @@
 - **落地链**：vitest **79/79**（+8 新增，desc≤160+锚点≤80 meta 纪律测试固化 leaf 教训）+ astro check 存量 47 原值新文件 0 错 + build 93 index.html + llms-audit 52 工具 0 缺口 → vercel 26s → 线上 curl 200+新 title+SSR 默认值+hub 挂链实证 → IndexNow 3×200。**Bing SubmitUrlBatch 缺 key → 周一 11-09 对账补提交**。commit 本地（本线积累制不 push）。
 - **判据**：11-21 该 URL 曝现 >0；12-05 solar 词族展现 ≥10 或族内点击 +1（不达→记录池与族同进退）。
 | 2026-11-07 | solar 立项+上线（第 52 工具，六源闸 3 重验+UCSD 反向真相差异化；vitest 79/79+线上实证+IndexNow；Bing 补提交挂周一；判据 11-21/12-05） |
+| 2026-12-17 | snow-removal CTR 手术#1（title/desc 重写：查询词形 "How Much to Charge for Shoveling Snow" 前缀化+Driveways/Prices 词头，desc 3 锚点入前 80 字符页内溯源；围绕 "how much should i charge for shoveling snow" 7d pos1.0/2 展现/0 点击+铲雪收费族 5 词 13 展现 0 点击；预期族 CTR 0%→p6-10 带 2-5%；判据 12-24 族内点击≥1 或 7d CTR≥2%）+ 补判 11-21/12-05 过期判据：leaf 手术#2 判负（p9.2/24 展现/0 点击，季节混杂）、solar 判负（28d 1 展现 p62） |
