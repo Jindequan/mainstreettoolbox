@@ -78,7 +78,9 @@
 - [Inventory Count Sheet](https://mainstreettoolbox.com/retail/inventory-count-sheet/): Stock counting with prices attached — item × quantity × unit cost totals live; prints for the stockroom.
 
 
-- [Security Deposit Demand Letter Generator](https://mainstreettoolbox.com/landlord/security-deposit-demand-letter/): A formal, printable demand letter with your state\## Guides
+- [Security Deposit Demand Letter Generator](https://mainstreettoolbox.com/landlord/security-deposit-demand-letter/): A formal, printable demand letter with your state's statutory deposit return deadline.
+
+## Guides
 - [Security Deposit Refund Calculator](https://mainstreettoolbox.com/landlord/security-deposit-refund-calculator/): Pick your state, enter your dates — see the exact legal deadline and what happens if it slips. No signup.
 
 - [Food Cost Percentage: Complete Guide](https://mainstreettoolbox.com/guides/food-cost-percentage/): How restaurant food cost percentage works, healthy ranges by service type, and how to fix a high number.
