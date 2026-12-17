@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { INDUSTRY_META, byIndustry } from '../tools';
+import { services as homeownerServices, servicePath as homeownerServicePath } from '../data/homeowner-prices';
+import { routes as p7mRoutes, href as p7mHref } from '../tools/p7m/routes';
 
 // 非餐饮老页面的低权重目录页：只从全站页脚 "Other Small Business Tools" 进入。
 // 老页面保持原 URL、index,follow 与 Sitemap 收录（规格 §1.2 / §3.3），本页只负责集中承接入口。
@@ -18,6 +20,10 @@ const generalTools = [
   { name: 'Mileage Deduction Calculator & Log', href: '/mileage-deduction-calculator/', note: '2026 IRS business mileage rate by trip date, with a printable log' },
   { name: 'Minimum Wage Calculator by State', href: '/minimum-wage-calculator/', note: '2026 state minimum wage, weekly/monthly/yearly pay and tipped rules' },
   { name: 'Amazon FBA Box Content Converter', href: '/tools/amazon-fba-box-content-converter/', note: 'match supplier packing lists to Amazon shipment box-content templates in your browser' },
+  { name: 'Homeowner Service Price Guides', href: '/homeowners/', note: 'published 2026 US homeowner price guides and quote checkers across 8 common services' },
+  ...homeownerServices.map((s) => ({ name: `${s.name} cost guide`, href: homeownerServicePath(s), note: s.description })),
+  ...p7mRoutes.map((r) => ({ name: `P7M (EN): ${r.title.en}`, href: p7mHref('en', r), note: r.desc.en })),
+  ...p7mRoutes.map((r) => ({ name: `P7M (IT): ${r.title.it}`, href: p7mHref('it', r), note: r.desc.it })),
 ];
 
 const guides = [

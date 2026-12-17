@@ -2,7 +2,7 @@
 import '../styles/tokens.css';
 
 interface Props { title: string; description: string; path?: string; bodyClass?: string; noIndex?: boolean; ogImage?: string; }
-const { title, description, path = '/', bodyClass = '', noIndex = false, ogImage = '' } = Astro.props;
+const { title, description, path = '/', bodyClass = '', noIndex = false, ogImage = '/images/restaurant-checklist-progress.png' } = Astro.props;
 const ogImageAbs = ogImage ? new URL(ogImage, Astro.site).toString() : '';
 const fontsUrl = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Inter:wght@400;500;600;700&display=swap';
 const normPath = path === '/' ? '/' : (path.endsWith('/') ? path : `${path}/`);

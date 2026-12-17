@@ -66,7 +66,7 @@ const breadcrumbSchema = {
       <p class="crumbs"><a href="/">Home</a> / <b style="color:var(--ink)">Food Cost Calculator</b></p>
       <span class="eyebrow">Food &amp; Bar Cost · Free tool</span>
       <h1>Food Cost Calculator</h1>
-      <p class="fc-lead">Enter what a dish costs you and what you charge. See the food cost percentage, profit per plate, and the menu price that lands inside the healthy 28–35% band.</p>
+      <p class="fc-lead">Enter what a dish costs you and what you charge. See the food cost percentage, ingredient gross profit per plate (before labor, rent and utilities), and the menu price that hits your target food cost band.</p>
       <p class="fc-trust">Free Forever · No Signup · Runs 100% in your browser</p>
     </div>
   </header>
@@ -98,7 +98,7 @@ const breadcrumbSchema = {
     <aside class="card result-card fc-result" aria-live="polite">
       <div class="result-lbl">Food cost</div>
       <div class="result-num" id="fc-pct">28.9%</div>
-      <div class="result-sub" id="fc-sub">Profit per dish <b>$12.05</b> · Menu price at 30% target <b>$16.33</b></div>
+      <div class="result-sub" id="fc-sub">Ingredient gross profit <b>$12.05</b> · Menu price at 30% target <b>$16.33</b></div>
       <div class="gauge">
         <div class="gauge-scale" aria-hidden="true">
           <span class="zone-ok" style="left:56%;width:14%"></span>
@@ -113,7 +113,7 @@ const breadcrumbSchema = {
       <div class="fc-breakdown" id="fc-breakdown">
         <div><span>Cost per plate</span><b id="fc-b-cost">$4.90</b></div>
         <div><span>Menu price</span><b id="fc-b-price">$16.95</b></div>
-        <div><span>Gross profit per dish</span><b id="fc-b-profit">$12.05</b></div>
+        <div><span>Ingredient gross profit per plate</span><b id="fc-b-profit">$12.05</b></div>
         <div><span>Price for <span id="fc-b-target">30%</span> food cost</span><b id="fc-b-need">$16.33</b></div>
       </div>
       <div class="print-credit">Made with mainstreettoolbox.com — free restaurant cost calculators</div>
