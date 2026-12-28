@@ -450,3 +450,4 @@
 - **判据**：11-21 该 URL 曝现 >0；12-05 solar 词族展现 ≥10 或族内点击 +1（不达→记录池与族同进退）。
 | 2026-11-07 | solar 立项+上线（第 52 工具，六源闸 3 重验+UCSD 反向真相差异化；vitest 79/79+线上实证+IndexNow；Bing 补提交挂周一；判据 11-21/12-05） |
 | 2026-12-17 | snow-removal CTR 手术#1（title/desc 重写：查询词形 "How Much to Charge for Shoveling Snow" 前缀化+Driveways/Prices 词头，desc 3 锚点入前 80 字符页内溯源；围绕 "how much should i charge for shoveling snow" 7d pos1.0/2 展现/0 点击+铲雪收费族 5 词 13 展现 0 点击；预期族 CTR 0%→p6-10 带 2-5%；判据 12-24 族内点击≥1 或 7d CTR≥2%）+ 补判 11-21/12-05 过期判据：leaf 手术#2 判负（p9.2/24 展现/0 点击，季节混杂）、solar 判负（28d 1 展现 p62） |
+| 2026-12-28 | 判据轮：snow CTR 手术#1 判负（族 63 展现/0 点击，pos1-10 11 展现 0 点击；但手术页守住 charge 族且曝现 13→74/7d，snippet 判定被 AI-overview 零点击结构性压制）→ plow position push（explain 新增 "How much should I charge to plow a driveway?" 段+FAQ 同名条，数字全页内溯源；靶=30+ plow 变体沉 p60-98）；procurelink 12-31 判据预读=判负在途（12-18→27 仅 0-3 展现/日，无恢复），分支=深度内容改造；GA4 30d：MST 90 sessions（GSC 自然仅 ~6 击，大头非 Google 渠道） |

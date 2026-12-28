@@ -75,6 +75,12 @@ export default {
     <p>By driveway size. A standard <b>1–2 car driveway runs $30–40 per push</b>; a 2–3 car driveway
     <b>$40–60</b>; and long or 3+ car driveways <b>$55–75 or more</b>. Thumbtack's 2026 estimates land a
     1–2 car driveway near $35 and a 150-footer near $60, which matches what operators report charging.</p>
+    <h3>How much should I charge to plow a driveway?</h3>
+    <p>Plowing is quoted per push: <b>$30–75 per driveway push by size</b> ($30–40 for 1–2 cars,
+    $40–60 for 2–3 cars, $55–75+ for 150 ft or larger), billed each visit once accumulation passes the
+    trigger depth in your contract. For clients who want the whole winter handled, put a
+    <b>$350–700 seasonal contract</b> next to the per-push quote — shovel-only sidewalk work prices out
+    hourly at $40–75.</p>
     <h3>What is the snow removal pricing formula — per push, seasonal or hourly?</h3>
     <p>Per-push is the default for residential work: simple, and the client only pays when it snows.
     A <b>seasonal contract ($350–700 for a typical driveway)</b> trades a lower effective rate for guaranteed
@@ -97,6 +103,7 @@ export default {
     </table>`,
   faq: [
     { q: 'How much does snow removal cost per push?', a: 'Across 2026 US data, $30–75 per push depending on driveway size: about $35 for a 1–2 car driveway (Thumbtack), $40–60 for 2–3 cars, and $60–75+ for 150-foot or larger drives.' },
+    { q: 'How much should I charge to plow a driveway?', a: 'Per push, by driveway size: $30–40 for 1–2 car driveways, $40–60 for 2–3 cars, and $55–75+ for long or 3+ car drives. Bill each visit once accumulation passes the trigger depth in the contract, and show heavy-use clients the seasonal alternative ($350–700) before the first storm.' },
     { q: 'How much is a full-season snow removal contract?', a: 'Typical residential seasonal contracts run $350–700 according to Angi and InvoiceFly 2026 data. Large or steep driveways can run far higher — LawnLove documents slopes exceeding $5,700 per season.' },
     { q: 'Should I charge extra per inch of snow?', a: 'Some operators add a per-inch fee for heavy storms — Angi reports add-ons of $10–30 per inch above the base. If you use one, keep it in the contract; many operators instead bill a heavy-storm push at 1.5× the normal rate. Either way, write it down.' },
     { q: 'What should I charge for hourly snow shoveling?', a: 'US hourly shoveling and sidewalk work runs $40–75; TaskRabbit puts the national average near $41/hour. Hourly fits one-offs — for repeat driveway work, per-push pricing is the norm.' },
