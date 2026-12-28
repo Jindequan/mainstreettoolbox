@@ -1,0 +1,25 @@
+---
+import { deployment, annual } from '../data/website-service';
+---
+<details id="website-terms">
+  <summary>Service terms &amp; annual rental</summary>
+  <dl>
+    <dt>Design &amp; delivery</dt>
+    <dd>We’ll agree on the scope, price, delivery date and payment details by email before work begins. Your source files are yours to keep, edit and move. Third-party licenses still apply. We’ll ask before adding any work or cost.</dd>
+    <dt>Launch on your own domain and server</dt>
+    <dd>For ${deployment}, we connect your domain to your server, publish your page and check the live link. You buy and renew both directly with your providers.</dd>
+    <dt>Rent both from us for one year</dt>
+    <dd>For ${annual} a year, we provide both the domain and server in our name. Your first year includes one launch. We confirm the address and dates before registering the domain. If you request extras, we agree on a separate estimate first, then refund any overpayment or settle the difference with you.</dd>
+    <dt>At the end of the year</dt>
+    <dd>We’ll email you the expiry date. Renew for ${annual} per year without paying for design or launch again. There’s no automatic renewal. If you don’t renew by expiry, we may take the site offline and release the domain. Your links and QR codes may stop working. You keep the code and can publish it elsewhere.</dd>
+    <dt>Changes &amp; refunds</dt>
+    <dd>Cancel before work starts for a full design refund. After that, we’ll review completed work and unused fees with you. We refund any work we can’t deliver. Your statutory rights remain unchanged.</dd>
+  </dl>
+</details>
+<style>
+  details{padding:16px 0;font-size:.9rem}
+  summary{cursor:pointer;font-weight:600;color:var(--olive-2)}
+  dl{max-width:72ch}
+  dt{font-weight:600;margin:16px 0 4px}
+  dd{margin:0;color:var(--ink-2)}
+</style>

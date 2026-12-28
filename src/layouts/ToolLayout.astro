@@ -208,7 +208,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
         <p class="estimate-handoff-note">Loads this line item into Free Estimate Generator (editable, no signup).</p>
       </div>
       {homeownerServices.filter(s=>s.proSlug===tool.slug).map(s=><p class="tool-contact-cta">Hiring rather than providing the service? <a href={servicePath(s)}>Compare {s.name.toLowerCase()} prices for your home →</a></p>)}
-      <p class="tool-contact-cta">Need a version using your own rates, branding or business rules? <a href={`/services/#${tool.industry === 'lawn' || tool.industry === 'cleaning' || tool.industry === 'construction' ? 'property' : tool.industry === 'restaurant' ? 'restaurant' : 'other'}`}>Request a custom quote</a>.</p>
+      <p class="tool-contact-cta">Need a version using your own rates, branding or business rules? <a href={`/services/setup/#${tool.industry === 'lawn' || tool.industry === 'cleaning' || tool.industry === 'construction' ? 'property' : tool.industry === 'restaurant' ? 'restaurant' : 'other'}`}>Request a custom quote</a>.</p>
       <div class="print-credit">Made with mainstreettoolbox.com — free calculators for small shops</div>
     </aside>
   </main>
@@ -232,7 +232,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
         ))}.</p>
     )}
     <p>When your prices look right, print the menu with the <a href="/menu-maker/">Menu Maker</a> — free templates,
-    PDF & PNG. Want us to set the whole system up for you? <a href="/services/">Ask about concierge setup</a>.</p>
+    PDF & PNG. Want us to set the whole system up for you? <a href="/services/setup/">Ask about concierge setup</a>.</p>
     {tool.slug === 'service-price-list-builder' && (
       <p>Prefer a ready-made file? The <a data-kofi="Price List Templates 10-Pack" href="https://ko-fi.com/s/d889e8caf6" target="_blank" rel="noopener">Price List Templates 10-Pack</a> gives
       you print-ready PDF plus editable spreadsheet versions for ten service trades — $5, instant download. Want just

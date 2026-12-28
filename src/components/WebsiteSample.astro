@@ -1,0 +1,35 @@
+<figure aria-label="Sample one-page website for a fictional restaurant">
+  <div class="browser">
+    <div class="bar"><i></i><i></i><i></i><span>Sample site</span></div>
+    <div class="scene">
+      <img src="/images/restaurant.jpg" alt="Warmly lit bistro tables" />
+      <div class="sign">Juniper<br/><em>Room</em></div>
+      <div class="location">Seasonal dining in Portland</div>
+    </div>
+    <div class="hours"><b>Dinner</b><span>Tue – Sun &nbsp; 5–10 pm</span></div>
+  </div>
+  <div class="menu">
+    <div class="star">✳</div>
+    <b>Tonight</b>
+    <div>Garden greens <span>12</span></div>
+    <div>Lemon sole <span>26</span></div>
+    <div>Olive oil cake <span>9</span></div>
+  </div>
+</figure>
+<style>
+  figure{position:relative;margin:0;padding:5% 8% 6% 1%;container-type:inline-size}
+  .browser,.menu{box-shadow:0 14px 34px -10px #35250845;overflow:hidden}
+  .browser{background:#fffdf5;border-radius:14px;border:1px solid var(--line-2);transform:rotate(-2deg)}
+  .bar,.hours{display:flex;align-items:center;padding:2.3% 5%;gap:5px;font-size:clamp(11px,2.65cqw,15px)}
+  .bar i{width:7px;height:7px;border-radius:50%;background:var(--line-2)}
+  .bar span{margin-left:auto;color:var(--ink-2)}
+  .scene{padding:9% 6% 12%;position:relative;isolation:isolate;color:#ffedc6;background:#281709}
+  img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 57%;opacity:.61;z-index:-1}
+  .sign{font:600 14cqw/.87 Georgia,serif;letter-spacing:-.06em}
+  .location{margin-top:6%;font:italic 3.45cqw Georgia}
+  .hours{padding-block:4%;gap:5%}
+  .menu{position:absolute;bottom:1%;right:1%;width:39%;padding:3.5% 3% 5%;background:#f7dda9;color:#632a1b;transform:rotate(6deg);font:3cqw/1.9 Georgia,serif;text-align:center;outline:1px solid #a25632;outline-offset:-5px}
+  .menu b{font-size:5.3cqw;font-style:italic}
+  .menu div:not(.star){display:flex;justify-content:space-between;border-top:1px solid #a2563266}
+  .star{font-size:6cqw;line-height:1}
+</style>

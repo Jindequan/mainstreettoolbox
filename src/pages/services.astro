@@ -1,83 +1,122 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import WebsiteSample from '../components/WebsiteSample.astro';
+import WebsiteTerms from '../components/WebsiteTerms.astro';
+import { annual, design, email, inquiry, options } from '../data/website-service';
 
-const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
+const custom = inquiry('Custom website quote', 'I’d like a quote for a larger project. Here’s what I have in mind …');
+const renew = inquiry('Annual domain and server renewal', `I’d like to renew my domain and server for one year ($${annual}). My website is …`);
 ---
-<BaseLayout
-  title="Concierge Setup — We build your cost system for you"
-  description="Send us your purchase records and menu — we set up your complete cost chain and hand back a working system plus a printable monthly report."
-  path="/services/"
->
-  <section class="section" style="padding-bottom:12px">
-    <div class="container" style="max-width:52rem">
-      <span class="eyebrow">Concierge setup</span>
-      <h1 style="font-size:var(--fs-800);margin:12px 0 8px">Don't want to do the numbers?<br/>We'll do them <em style="color:var(--green)">for</em> you.</h1>
-      <p style="color:var(--ink-2);max-width:38rem;font-size:1.0625rem">
-        Snap your purchase records, your menu and last month's sales. We build your complete cost chain —
-        plate costs, menu pricing, prime cost and a monthly profit picture — and hand it back as a working
-        system you can keep using for free, plus a clean printable report.
-      </p>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top:16px">
-    <div class="container" style="max-width:52rem">
-      <div class="card card-pad form-card">
-        <h2 style="font-size:var(--fs-600);margin-bottom:16px">Tell us about your business</h2>
-        {endpoint ? (
-          <form action={endpoint} method="POST">
-            <div class="field"><label for="s-name">Your name</label><input class="input" id="s-name" name="name" required /></div>
-            <div class="field"><label for="s-email">Email</label><input class="input" id="s-email" name="email" type="email" required /></div>
-            <div class="field">
-              <label for="s-type">Business type</label>
-              <select class="input" id="s-type" name="type">
-                <option>Restaurant / café / bar</option>
-                <option>Cleaning business</option>
-                <option>Lawn care</option>
-                <option>Construction / handyman</option>
-                <option>Salon / barber</option>
-                <option>Retail shop</option>
-                <option>Other small business</option>
-              </select>
+<BaseLayout title={`Small business website design from $${design} | Main Street Toolbox`}
+  description={`Get a mobile-friendly one-page site with source code from $${design}. Publish it yourself, use your own domain and server, or rent both from us for one year.`}
+  bodyClass="website-service" path="/services/" ogImage="/images/restaurant.jpg">
+  <main class="container studio">
+    <div class="product">
+      <div class="sample"><WebsiteSample /></div>
+      <div class="configure">
+        <div class="base">
+          <h1>One-page website</h1>
+          <strong>${design}</strong>
+        </div>
+        <p>We’ll design a mobile-friendly page around your business. You keep the full source code.</p>
+        <p class="included">Up to 5 sections · Preview · One round of edits</p>
+        <fieldset>
+          <legend>Choose your launch option</legend>
+          {options.map((option, index) => (
+            <label>
+              <input type="radio" name="launch" value={option.id} checked={index === 0} />
+              <span>
+                <span class="choice">
+                  <b>{option.name}</b>
+                  <strong>{option.extra ? `+$${option.extra}` : 'Included'}</strong>
+                </span>
+                <small>{option.description}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      </div>
+      <div class="checkout" aria-live="polite" aria-atomic="true">
+        {options.map(option => {
+          const total = design + option.extra;
+          return (
+            <div class={option.id}>
+              <div class="receipt">
+                <span>Website ${design} <i>+</i> {option.summary} <span class="money">${option.extra}</span></span>
+                <b>Total <strong>${total}</strong></b>
+              </div>
+              <a class="btn btn-primary" href={inquiry('Website · ' + option.name + ' · $' + total, option.message + '\n\nMy business is …\nI’d like visitors to …')}>
+                Email us about this website
+              </a>
+              <small>We’ll reply with a price and delivery date. No upfront commitment.</small>
             </div>
-            <div class="field"><label for="s-data">What records do you have?</label><textarea id="s-data" name="data" placeholder="e.g. supplier invoices, a menu, last month's sales…"></textarea></div>
-            <div class="field"><label for="s-goal">What do you want to know?</label><textarea id="s-goal" name="goal" placeholder="e.g. what each dish really costs me, and what I should charge…"></textarea></div>
-            <button class="btn btn-primary" type="submit" style="width:100%">Request a setup — $99 founding price</button>
-            <p class="form-note">5 setups per month, first come first served. We reply by email — no calls, no sales pitch.</p>
-          </form>
-        ) : (
-          <div>
-            <p style="color:var(--ink-2)">Intake is opening soon. Email
-              <a href="mailto:feedback@mainstreettoolbox.com?subject=Concierge%20setup">feedback@mainstreettoolbox.com</a>
-              with your business type and what you'd like to know, and we'll take it from there.</p>
-            <p class="form-note">5 setups per month · founding price $99 · reply by email, no calls, no sales pitch.</p>
-          </div>
-        )}
+          );
+        })}
       </div>
     </div>
-  <section class="section" style="padding-top:16px" id="custom-setup">
-    <div class="container" style="max-width:52rem">
-      <div class="card card-pad" style="border-left:4px solid var(--tomato)">
-        <span class="eyebrow" style="color:var(--tomato-2)">Custom Setup · from $300</span>
-        <h2 style="font-size:var(--fs-700);margin:10px 0 8px">Custom SOP checklists &amp; tracking sheets for your restaurant</h2>
-        <p style="color:var(--ink-2);max-width:40rem">
-          We build the paperwork around how your kitchen actually runs: opening and closing SOP checklists for
-          your stations, inventory count sheets for your storage layout, food-safety temperature tracking logs,
-          prep par sheets and tip-pool worksheets. Delivered as editable Excel / Google Sheets plus print-ready
-          PDFs your managers can sign off on paper.
-        </p>
-        <ul style="margin:10px 0 12px 20px;color:var(--ink-2);display:grid;gap:5px">
-          <li><b style="color:var(--ink)">Custom SOP checklists</b> — opening, closing and cleaning, matched to your stations and equipment</li>
-          <li><b style="color:var(--ink)">Inventory &amp; food-safety tracking</b> — count sheets, temperature logs, date-labeling routines</li>
-          <li><b style="color:var(--ink)">Editable + printable</b> — Excel / Google Sheets masters plus print-ready PDF versions</li>
-        </ul>
-        <p style="color:var(--ink-2);margin-bottom:12px">
-          Typical engagements start at <b style="color:var(--ink)">$300</b> depending on the number of stations
-          and sheets. Tell us your setup and we will quote before any work starts.
-        </p>
-        <a class="btn btn-primary" href="mailto:feedback@mainstreettoolbox.com?subject=Custom%20Setup%20%E2%80%94%20SOP%20checklists%20%26%20tracking%20sheets&body=Hi%20Main%20Street%20Toolbox%2C%0A%0ABusiness%3A%20%0AStations%20%2F%20areas%3A%20%0AWhat%20I%20need%20built%3A%20%0A%0AThanks.">Request a Custom Setup quote →</a>
-        <p class="form-note">We reply by email with a fixed quote — no calls, no sales pitch.</p>
-      </div>
+    <div class="contact">
+      <span>{email}</span>
+      <span>Need more pages or a web app? <a href={custom}>Get a custom quote</a></span>
     </div>
-  </section>
+    <div class="foot">
+      <WebsiteTerms />
+      <a class="renew" href={renew}>Renew your domain &amp; server · ${annual}/year</a>
+    </div>
+  </main>
+  <script>
+    if (['#custom-setup', '#property', '#restaurant', '#other'].includes(location.hash)) {
+      location.replace('/services/setup/' + location.hash);
+    }
+    const terms = document.querySelector<HTMLDetailsElement>('#website-terms');
+    if (terms && location.hash === '#website-terms') terms.open = true;
+  </script>
 </BaseLayout>
+<style>
+  .studio{padding-block:clamp(30px,4vw,56px) 28px}
+  .product{display:grid;grid-template-columns:1fr 1.05fr;grid-template-areas:"sample config" "sample checkout";column-gap:7%;align-items:center}
+  .sample{grid-area:sample}
+  .configure{grid-area:config}
+  .base,.choice,.receipt{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  h1,.base strong{font:640 clamp(1.9rem,3vw,2.55rem)/1.06 var(--font-display);letter-spacing:-.04em}
+  .base strong{color:var(--olive-2)}
+  .configure p{margin-top:12px;font-size:1rem}
+  .configure .included,small,.receipt span,.contact,.renew{font-size:.875rem;line-height:1.45;color:var(--ink-2)}
+  .configure .included{margin-top:6px}
+  fieldset{min-width:0;padding:0;border:0;margin:24px 0 0}
+  legend{border-top:1px solid var(--line-2);padding:20px 0 4px;width:100%;font:640 1.4rem/1.15 var(--font-display);letter-spacing:-.02em}
+  label{cursor:pointer;display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line-2);border-radius:12px;padding:14px 16px;margin-top:10px;background:var(--card)}
+  label:has(:checked){border-color:var(--olive);box-shadow:inset 0 0 0 1px var(--olive);background:var(--olive-tint)}
+  input{accent-color:var(--olive);width:17px;height:17px;margin:3px 0 0;flex-shrink:0}
+  label>span{flex:1}
+  .choice strong{white-space:nowrap;color:var(--olive-2)}
+  small{display:block;margin-top:3px}
+  .checkout{grid-area:checkout;background:var(--paper);padding:16px 0 10px}
+  .checkout>div{display:none}
+  .product:has([value=files]:checked) .files,.product:has([value=deploy]:checked) .deploy,.product:has([value=annual]:checked) .annual{display:block}
+  .receipt{align-items:center;margin-bottom:12px;font-variant-numeric:tabular-nums}
+  .receipt i{font-style:normal;margin:0 3px}
+  .money{white-space:nowrap}
+  .receipt b{white-space:nowrap}
+  .receipt strong{font:640 1.85rem/1 var(--font-display);margin-left:4px}
+  .btn{height:46px;width:100%}
+  .checkout small{text-align:center;font-size:.81rem;margin-top:7px}
+  .contact{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:18px}
+  .contact a,.renew{font-weight:600;color:var(--olive-2);text-decoration:underline;text-underline-offset:3px}
+  .foot{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-top:1px solid var(--line-2);margin-top:26px}
+  .renew{flex-shrink:0;padding:16px 0}
+  .studio :focus-visible{outline:3px solid var(--tomato-2);outline-offset:4px}
+  @media(max-width:359px){:global(.website-service .foot-grid){grid-template-columns:1fr}}
+  @media(max-width:820px){
+    .studio{max-width:560px;padding-inline:16px}
+    .product{grid-template-columns:minmax(0,1fr);grid-template-areas:"config" "checkout"}
+    .sample{display:none}
+    label{gap:9px;padding:12px}
+    .choice{gap:6px;font-size:.9rem}
+    .base strong,h1{font-size:clamp(1.46rem,6.8vw,2rem)}
+    .receipt span{font-size:.81rem}
+    .receipt strong{font-size:1.55rem}
+    .foot{display:block;margin-top:18px}
+    .renew{display:inline-block;padding:0}
+    .checkout{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  }
+</style>
