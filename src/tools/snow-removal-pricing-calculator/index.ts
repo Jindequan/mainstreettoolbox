@@ -7,7 +7,7 @@ export default {
   slug: 'snow-removal-pricing-calculator',
   industry: 'lawn',
   name: 'Snow Removal Pricing Calculator for Pros',
-  tagline: 'Price driveway plowing by push, snowfall depth and seasonal contract. No signup.',
+  tagline: 'Estimate what to charge for driveway shoveling or plowing by visit, season or hour. No signup.',
   title: 'How Much to Charge for Shoveling Snow & Driveways (2026 Prices)',
   description: 'Per push: $30–40 small, $40–60 medium, $55–75 large driveways; seasonal $350–700. See what to charge for shoveling before the first storm. Free, no signup.',
   result: { label: 'Suggested quote' },
@@ -75,6 +75,12 @@ export default {
     <p>By driveway size. A standard <b>1–2 car driveway runs $30–40 per push</b>; a 2–3 car driveway
     <b>$40–60</b>; and long or 3+ car driveways <b>$55–75 or more</b>. Thumbtack's 2026 estimates land a
     1–2 car driveway near $35 and a 150-footer near $60, which matches what operators report charging.</p>
+    <h3>How much should I charge for shoveling driveways?</h3>
+    <p>For manual shoveling, select Hourly and enter your expected time on site. Two hours at the
+    calculator’s $40–75 hourly range gives an illustrative <b>$80–150 quote</b>. If your own labor,
+    travel and supplies total $60 and you choose a $90 quote, you have $30 remaining before other
+    overhead and tax. That example uses hypothetical costs, not a local market price. Add any separately
+    billed de-icing or extra visits to your written estimate. For routine plowing, use the per-push model instead.</p>
     <h3>How much should I charge to plow a driveway?</h3>
     <p>Plowing is quoted per push: <b>$30–75 per driveway push by size</b> ($30–40 for 1–2 cars,
     $40–60 for 2–3 cars, $55–75+ for 150 ft or larger), billed each visit once accumulation passes the
@@ -83,8 +89,8 @@ export default {
     hourly at $40–75.</p>
     <h3>What is the snow removal pricing formula — per push, seasonal or hourly?</h3>
     <p>Per-push is the default for residential work: simple, and the client only pays when it snows.
-    A <b>seasonal contract ($350–700 for a typical driveway)</b> trades a lower effective rate for guaranteed
-    revenue — it pays for itself in a heavy winter and costs you in a light one. Hourly ($40–75) fits
+    A <b>seasonal contract ($350–700 for a typical driveway)</b> fixes the customer’s bill but shifts
+    the risk of a heavy winter to the contractor. Compare expected visits and costs before quoting. Hourly ($40–75) fits
     one-offs, shoveling and sidewalk work where you can't predict the job.</p>
     <h3>What separates a good snow contract from a bad one?</h3>
     <p>The trigger depth. "$X per push" means nothing until it says <b>per push, once accumulation passes
@@ -107,8 +113,8 @@ export default {
     { q: 'How much is a full-season snow removal contract?', a: 'Typical residential seasonal contracts run $350–700 according to Angi and InvoiceFly 2026 data. Large or steep driveways can run far higher — LawnLove documents slopes exceeding $5,700 per season.' },
     { q: 'Should I charge extra per inch of snow?', a: 'Some operators add a per-inch fee for heavy storms — Angi reports add-ons of $10–30 per inch above the base. If you use one, keep it in the contract; many operators instead bill a heavy-storm push at 1.5× the normal rate. Either way, write it down.' },
     { q: 'What should I charge for hourly snow shoveling?', a: 'US hourly shoveling and sidewalk work runs $40–75; TaskRabbit puts the national average near $41/hour. Hourly fits one-offs — for repeat driveway work, per-push pricing is the norm.' },
-    { q: 'Per push or seasonal contract — which should I quote?', a: 'Quote per push ($30–75 depending on driveway size) when pushes are unpredictable; quote seasonal ($350–700 for typical residential drives) when you want revenue locked before the first storm. The break-even check: a $500 seasonal contract covers about 14 pushes at $35 each — more pushes than that and seasonal wins, fewer and per-push does.' },
-    { q: 'What is an example snow removal quote for a 2–3 car driveway?', a: 'A 2–3 car driveway sits in the $40–60 per push band. Example: quoting $45 per push, a month with 8 plowable storms bills about $360. That is exactly why many operators convert the estimate into a seasonal contract in the $350–700 range — the customer\u2019s cost is capped, and your revenue is locked either way.' },
+    { q: 'Per push or seasonal contract — which should I quote?', a: 'Quote per push ($30–75 depending on driveway size) when pushes are unpredictable; quote seasonal ($350–700 for typical residential drives) when you want revenue locked before the first storm. For a simple revenue comparison, a $500 seasonal quote at $35 per push equals about 14.3 pushes. At 15 pushes, per-push revenue is $525; at 14, it is $490. The customer saves in a heavy winter under a fixed seasonal price, while the contractor bears more visit costs.' },
+    { q: 'What is an example snow removal quote for a 2–3 car driveway?', a: 'A 2–3 car driveway sits in the $40–60 per push band. Example: eight separately billable visits at $45 per push would total $360. This is a calculation example, not a forecast of storms or a seasonal quote; use your expected visit count and costs for the full season.' },
     { q: 'What does snow removal actually cost the contractor to provide?', a: 'The biggest fixed line is insurance: general liability for a solo residential operator typically runs $500–1,500 per year (JW Surety Bonds and Kase Insurance both land near $700–850; a dedicated commercial plow truck pushes it toward $3,000+). Per push, the costs that eat margin are fuel and labor — and route density decides whether they stay sane: ten driveways on one street cost far less to serve than ten across town. That is why the same $30–75 per push that is profitable on a dense route can lose money scattered.' },
   ],
   related: ['christmas-light-pricing-calculator', 'sprinkler-blowout-cost-calculator', 'lawn-care-estimate-generator', 'tree-removal-cost-calculator'],

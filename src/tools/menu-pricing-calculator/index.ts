@@ -21,8 +21,8 @@ export default {
   slug: 'menu-pricing-calculator',
   industry: 'restaurant',
   name: 'Menu Pricing Calculator',
-  tagline: 'Price your dish in 30 seconds. No signup.',
-  title: 'Recipe Cost & Menu Price Calculator — Free Tool for Restaurants',
+  tagline: 'Calculate a menu price from your ingredient costs and target food cost percentage. No signup.',
+  title: 'Menu Pricing Calculator for Restaurants (Free)',
   description: 'Enter ingredient costs and target food-cost percentage to price a dish. See plate cost and margin in a free restaurant menu pricing calculator.',
   result: { label: 'Suggested menu price', sub: 'Plate cost {cost} · You keep {keep} a plate' },
   fields: [
@@ -66,12 +66,18 @@ export default {
     menus impossible to compare. Price the plate on ingredients alone, then check the whole menu's health with
     the food-cost bands below.</p>
     <h3>Worked example: pricing a $4.90 plate</h3>
-    <p>Take the same dish through the calculator's two inputs. Plate cost: <b>$4.90</b>. Target food cost:
+    <p>Use the default ingredients ($4.40) plus $0.50 for sides and garnish. Plate cost: <b>$4.90</b>. Target food cost:
     <b>30%</b> — the middle of the healthy band. The math is plate cost ÷ target percentage: $4.90 ÷ 0.30 =
     $16.33, which rounds up to a <b>$16.95</b> charm price. Now tighten the target to <b>28%</b> for a
-    higher-margin section: $4.90 ÷ 0.28 = $17.50, charm-priced at <b>$17.95</b>. Sixty-two cents of menu price
-    buys four points of food-cost headroom on one dish — across a 12-dish menu that is the difference between
-    the healthy band and the tight one.</p>
+    higher-margin section: $4.90 ÷ 0.28 = $17.50, charm-priced at <b>$17.95</b>. The $1 difference leaves $1 more per dish before other costs.
+    Actual food cost after rounding moves from about 28.9% ($4.90 ÷ $16.95) to 27.3% ($4.90 ÷ $17.95).
+    This is a pricing example, not a guarantee of sales or profit.</p>
+    <h3>How do I price a whole restaurant menu?</h3>
+    <p>If you buy ingredients in packs, first calculate the actual cost per serving with the
+    <a href="/restaurant/recipe-cost-calculator/">Recipe Cost Calculator</a>. Then work out each dish’s selling
+    price here using the same target food cost. Use the <a href="/restaurant/menu-profit-sheet/">Menu Profit Sheet</a>
+    to compare items across the menu with their sales quantities before changing prices. What remains after
+    food cost is not net profit: labor, packaging, rent and other expenses still need to be covered.</p>
     <h3>Should menu prices end in .95?</h3>
     <p>The calculator rounds up to a "charm price" ($X.95) because guests read $14.95 as meaningfully cheaper
     than $15 — while your food cost percentage barely moves.</p>

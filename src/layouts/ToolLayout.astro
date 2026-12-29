@@ -96,7 +96,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
   </div>
 
   <main class="container tool-grid">
-    <form class="card card-pad tool-form" onsubmit="return false" aria-label="Calculator inputs">
+    <form class="card card-pad tool-form" data-menu-pricing={tool.slug === 'menu-pricing-calculator' ? 'true' : undefined} onsubmit="return false" aria-label="Calculator inputs">
       {tool.rows && (
         <div class="field">
           <label>{tool.rows.label}{tool.rows.hint && <span class="hint">{tool.rows.hint}</span>}</label>
@@ -235,8 +235,14 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
           <>{i > 0 && (i === relatedTools.length - 1 ? ' and ' : ', ')}<a href={`/${rt.industry}/${rt.slug}/`}>{rt.name}</a></>
         ))}.</p>
     )}
-    <p>When your prices look right, print the menu with the <a href="/menu-maker/">Menu Maker</a> — free templates,
-    PDF & PNG. Want us to set the whole system up for you? <a href="/services/setup/">Ask about concierge setup</a>.</p>
+    {tool.slug === 'snow-removal-pricing-calculator' ? (
+      <p>When the quote is ready, use the PDF estimate button above. Review the quantity, price and service terms before printing or saving it for your customer.</p>
+    ) : tool.slug === 'menu-pricing-calculator' ? (
+      <p>When your menu prices look right, lay out and print the updated menu with the <a href="/menu-maker/">Menu Maker</a> — free templates, PDF & PNG.</p>
+    ) : (
+      <p>When your prices look right, print the menu with the <a href="/menu-maker/">Menu Maker</a> — free templates,
+      PDF & PNG. Want us to set the whole system up for you? <a href="/services/setup/">Ask about concierge setup</a>.</p>
+    )}
     {tool.slug === 'service-price-list-builder' && (
       <p>Prefer a ready-made file? The <a data-kofi="Price List Templates 10-Pack" href="https://ko-fi.com/s/d889e8caf6" target="_blank" rel="noopener">Price List Templates 10-Pack</a> gives
       you print-ready PDF plus editable spreadsheet versions for ten service trades — $5, instant download. Want just
@@ -300,3 +306,9 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
     ],
   })} />
 </BaseLayout>
+
+<style is:global>
+  @media (max-width: 620px) {
+    [data-menu-pricing="true"] .ing-row .money-wrap > input.input { width: 100%; min-width: 0; }
+  }
+</style>

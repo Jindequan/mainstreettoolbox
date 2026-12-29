@@ -36,9 +36,15 @@ const DRAFT_KEY = 'mst_estimate_draft_v1';
 const COUNTER_KEY = 'mst_estimate_counter';
 const today = () => new Date().toISOString().slice(0, 10);
 const plusDays = (iso: string, n: number) => {
-  const d = new Date(iso + 'T00:00:00');
-  d.setDate(d.getDate() + n);
+  // Date-only values must not be shortened or shifted by the browser time zone.
+  const d = new Date(iso + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
+};
+const validDateOnly = (value: string | undefined): value is string => {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value;
 };
 let idSeq = 0;
 const newId = () => `l${Date.now().toString(36)}${(idSeq++).toString(36)}`;
@@ -57,15 +63,16 @@ function suggestedNumber(): string {
   return `EST-${today().replaceAll('-', '')}-${String(n).padStart(2, '0')}`;
 }
 
-function freshState(trade = ''): EstimateState {
+function freshState(trade = '', estNo?: string): EstimateState {
   const preset = trade ? DATA[trade] : null;
+  const date = today();
   return {
     trade,
     biz: { name: '', phone: '', email: '', address: '', logo: '' },
     client: { name: '', contact: '', address: '' },
-    estNo: suggestedNumber(),
-    date: today(),
-    expires: plusDays(today(), 30),
+    estNo: estNo ?? suggestedNumber(),
+    date,
+    expires: plusDays(date, 30),
     lines: preset
       ? preset.items.map((i) => ({ id: newId(), desc: i.d, note: i.n, qty: 1, price: i.p }))
       : [{ id: newId(), desc: '', note: '', qty: 1, price: 0 }],
@@ -77,13 +84,46 @@ function freshState(trade = ''): EstimateState {
   };
 }
 
+// Calculator handoff may start with only line items. Fill missing fields without
+// replacing existing identifiers, user-entered values, zeros or false flags.
+export function hydrateEstimateDraft(value: unknown): EstimateState | null {
+  if (!value || typeof value !== 'object') return null;
+  const s = value as Omit<Partial<EstimateState>, 'biz' | 'client'> & {
+    biz?: Partial<Business> | null;
+    client?: Partial<Client> | null;
+  };
+  if (!Array.isArray(s.lines) || !s.lines.length) return null;
+  const defaults = freshState(s.trade ?? '', s.estNo ?? undefined);
+  return {
+    trade: s.trade ?? defaults.trade,
+    biz: {
+      name: s.biz?.name ?? defaults.biz.name,
+      phone: s.biz?.phone ?? defaults.biz.phone,
+      email: s.biz?.email ?? defaults.biz.email,
+      address: s.biz?.address ?? defaults.biz.address,
+      logo: s.biz?.logo ?? defaults.biz.logo,
+    },
+    client: {
+      name: s.client?.name ?? defaults.client.name,
+      contact: s.client?.contact ?? defaults.client.contact,
+      address: s.client?.address ?? defaults.client.address,
+    },
+    estNo: s.estNo ?? defaults.estNo,
+    date: s.date ?? defaults.date,
+    expires: s.expires ?? (validDateOnly(s.date) ? plusDays(s.date, 30) : defaults.expires),
+    lines: s.lines,
+    discountPct: s.discountPct ?? defaults.discountPct,
+    taxPct: s.taxPct ?? defaults.taxPct,
+    deposit: s.deposit ?? defaults.deposit,
+    notes: s.notes ?? defaults.notes,
+    showSignature: s.showSignature ?? defaults.showSignature,
+  };
+}
+
 function loadDraft(): EstimateState | null {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw) as EstimateState;
-    if (!s.lines?.length) return null;
-    return s;
+    return raw ? hydrateEstimateDraft(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
@@ -129,7 +169,7 @@ export function initEstimateApp(root: HTMLElement): void {
       const path = el.dataset.bind!;
       const [group, key] = path.split('.');
       if (group === 'lines') return; // line inputs handled separately
-      el.value = String((state as any)[group]?.[key] ?? (state as any)[key] ?? '');
+      el.value = String((key ? (state as any)[group]?.[key] : (state as any)[group]) ?? '');
     });
   };
 
