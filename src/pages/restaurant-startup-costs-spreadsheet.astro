@@ -1,4 +1,5 @@
 ---
+import ServicePrompt from '../components/ServicePrompt.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const title = 'Restaurant Startup Costs Spreadsheet — Free Estimator';
@@ -206,6 +207,7 @@ const breadcrumbSchema = {
       <p class="ss-add-err" id="ss-add-err" role="alert" hidden></p>
     </form>
   </main>
+  <div class="container"><ServicePrompt kind="data" /></div>
 
   <article class="container ss-article">
     <section>

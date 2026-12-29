@@ -1,4 +1,5 @@
 ---
+import ServicePrompt from '../components/ServicePrompt.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RestaurantCrossLinks from '../components/RestaurantCrossLinks.astro';
 
@@ -177,6 +178,7 @@ const faqSchema = {
       </div>
     </section>
   </main>
+  <div class="container"><ServicePrompt kind="data" /></div>
 
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />

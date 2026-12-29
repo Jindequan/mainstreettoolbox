@@ -1,4 +1,5 @@
 ---
+import ServicePrompt from '../../components/ServicePrompt.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 <BaseLayout
@@ -51,6 +52,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </div>
     <p class="fineprint">Counts as percentages of collected tips. Managers can't take a share of a mandatory pool (FLSA) — check your state's rules.</p>
   </main>
+  <div class="container"><ServicePrompt kind="data" /></div>
 
   <section class="container prose">
     <h2>Why these numbers</h2>

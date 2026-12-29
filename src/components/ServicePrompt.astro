@@ -1,0 +1,24 @@
+---
+interface Props { kind?: 'home'|'cost'|'sop'|'data'|'custom'; }
+const { kind='custom' } = Astro.props;
+const items = {
+  home: {title:'Need a hand beyond the free tools?', text:'A one-page website, a cost tracker or a tailored workflow. We can build it for your business.', href:'/services/', action:'Explore services'},
+  cost: {title:'Have a whole menu to cost?', text:'Turn your purchase records, menu and sales into a working cost system and monthly report. Setup is $99.', href:'/services/setup/#cost-setup',action:'See cost setup'},
+  sop: {title:'Need checklists that fit your own kitchen?',text:'We tailor SOPs, stock counts and tracking sheets to your stations. From $300.',href:'/services/setup/#custom-setup',action:'See custom setup'},
+  data: {title:'Need this in your own spreadsheet or reporting workflow?',text:'We can organize your existing records and build a reusable Excel or Google Sheets workflow. Fixed quote before work.',href:'/services/#data',action:'Explore data services'},
+  custom: {title:'Want a version that fits your business?',text:'We can build around your own rates, branding and business rules. Tell us what needs to change.',href:'/services/#data',action:'Request a scoped quote'}
+} as const;
+const item=items[kind];
+---
+<aside class="service-prompt" aria-label="Optional paid help">
+ <div><span class="eyebrow">Optional hands-on help</span><h2>{item.title}</h2><p>{item.text}</p></div>
+ <a class="btn btn-secondary" href={item.href}>{item.action} →</a>
+</aside>
+<style>
+ .service-prompt{max-width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-block:22px}
+ h2{font-size:var(--fs-600);font-family:var(--font-display);margin:5px 0 6px}
+ p{color:var(--ink-2);font-size:.92rem;margin:0;max-width:42rem}
+ a{flex-shrink:0;white-space:normal;text-align:center}
+ @media(max-width:620px){.service-prompt{align-items:flex-start;flex-direction:column;padding:18px}.service-prompt a{width:100%}}
+ @media print{.service-prompt{display:none}}
+</style>

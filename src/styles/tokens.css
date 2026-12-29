@@ -334,8 +334,11 @@ footer.site { padding: 44px 0 36px; color: var(--ink-2); font-size: var(--fs-400
   .nav-links a:not(.btn) { font-size: var(--fs-400); }
   .nav-links .btn { height: 32px; }
   .trust-in { flex-direction: column; gap: 8px; align-items: center; }
-  .foot-grid { grid-template-columns: 1fr 1fr; }
+  .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot-grid > div { min-width: 0; overflow-wrap: anywhere; }
+  .foot-grid .logo { white-space: normal; }
 }
+@media (max-width: 359px) { .foot-grid { grid-template-columns: 1fr; } }
 @media (max-width: 540px) {
   .trades { grid-template-columns: 1fr; }
   .action-bar { grid-template-columns: repeat(2, 1fr); }

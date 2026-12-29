@@ -1,0 +1,46 @@
+---
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { email, inquiry } from '../data/website-service';
+interface Props { heading?: string; subject?: string; }
+const { heading = 'Tell us what you need', subject = 'Small business service inquiry' } = Astro.props;
+const qr = '/images/whatsapp-contact.jpg';
+const qrPath = process.cwd() + '/public' + qr;
+const hasQr = existsSync(qrPath) && createHash('sha256').update(readFileSync(qrPath)).digest('hex') === '8b0487e7dedbf02d3e755e53b233ee8c8275032f758af8f84718afbba05699a4';
+const whatsappUrl = 'https://wa.me/qr/IARTL3A7BSUIG1?s=p';
+const mail = inquiry(subject, 'My business: \nWhat I’d like help with: \nPreferred timing: ');
+---
+<section class="service-contact" id="service-contact" aria-label="Contact us">
+  <div>
+    <span class="eyebrow">Talk to a person</span>
+    <h2>{heading}</h2>
+    <p>Tell us what you want fixed, built or organized. We'll confirm the scope, price and delivery date before work begins.</p>
+    <div class="contact-actions"><a class="btn btn-primary" href={mail}>Email us</a>{hasQr && <a class="btn btn-secondary" href={whatsappUrl} target="_blank" rel="noopener">Chat on WhatsApp ↗</a>}</div>
+    <a class="address" href={mail}>{email}</a>
+    <p class="note">No signup or payment to request a quote. Please send a brief description first, not passwords or sensitive customer records.</p>
+  </div>
+  {hasQr && <div class="whatsapp">
+    <h3>WhatsApp</h3>
+    <p>Using another device? Scan the code to chat.</p>
+    <a class="qr" href={qr} aria-label="Open the full WhatsApp QR code image" target="_blank" rel="noopener">
+      <img src={qr} alt="Main Street Toolbox WhatsApp contact QR code" width="496" height="500" decoding="async" loading="lazy" />
+    </a>
+    <a href={qr} target="_blank" rel="noopener" class="address">Open full QR code ↗</a>
+  </div>}
+</section>
+<style>
+  .service-contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,260px);gap:clamp(20px,4vw,48px);align-items:start;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:clamp(20px,4vw,36px);margin-block:24px 36px}
+  .service-contact:not(:has(.whatsapp)){grid-template-columns:1fr}
+  h2{font-family:var(--font-display);font-size:var(--fs-700);margin:8px 0 10px}
+  p{color:var(--ink-2);margin:0 0 14px}
+  .contact-actions{display:flex;flex-wrap:wrap;gap:10px}.contact-actions .btn{min-height:44px;height:auto;text-align:center;white-space:normal}
+  .address{display:block;margin-top:10px;overflow-wrap:anywhere;font-size:.9rem;font-weight:600;color:var(--olive-2)}
+  .note{font-size:.84rem;margin-top:14px;margin-bottom:0}
+  .whatsapp{text-align:center;border-left:1px solid var(--line);padding-left:20px}
+  .whatsapp h3{font-family:var(--font-display);font-size:var(--fs-600);margin-bottom:5px}
+  .whatsapp p{font-size:.86rem}
+  .qr{display:block;padding:12px;background:#fff;max-width:260px;margin:auto}
+  img{display:block;width:100%;height:auto;object-fit:contain;margin:auto}
+  @media(max-width:620px){.service-contact{grid-template-columns:1fr}.whatsapp{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}}
+  @media print{.service-contact{display:none}}
+</style>

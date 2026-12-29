@@ -1,4 +1,5 @@
 ---
+import ServicePrompt from '../components/ServicePrompt.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const title = 'Bar Pour Cost Calculator — Liquor & Drink Cost Percentage';
@@ -138,6 +139,7 @@ const breadcrumbSchema = {
       <div class="print-credit">Made with mainstreettoolbox.com — free bar &amp; restaurant cost calculators</div>
     </aside>
   </main>
+  <div class="container"><ServicePrompt kind="cost" /></div>
 
   <article class="container pc-article">
     <section>

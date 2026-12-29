@@ -1,4 +1,5 @@
 ---
+import ServicePrompt from '../components/ServicePrompt.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const title = 'Food Cost Calculator — Free Restaurant Plate Cost Tool';
@@ -119,6 +120,7 @@ const breadcrumbSchema = {
       <div class="print-credit">Made with mainstreettoolbox.com — free restaurant cost calculators</div>
     </aside>
   </main>
+  <div class="container"><ServicePrompt kind="cost" /></div>
 
   <article class="container fc-article">
     <section>

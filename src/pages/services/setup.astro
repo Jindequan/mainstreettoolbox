@@ -1,7 +1,8 @@
 ---
+import ServiceContact from '../../components/ServiceContact.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
+
 ---
 <BaseLayout
   title="Concierge Setup — We build your cost system for you"
@@ -20,41 +21,16 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
     </div>
   </section>
 
-  <section class="section" style="padding-top:16px">
+  <section class="section" style="padding-top:16px" id="cost-setup">
     <div class="container" style="max-width:52rem">
       <div class="card card-pad form-card">
         <h2 style="font-size:var(--fs-600);margin-bottom:16px">Tell us about your business</h2>
-        {endpoint ? (
-          <form action={endpoint} method="POST">
-            <div class="field"><label for="s-name">Your name</label><input class="input" id="s-name" name="name" required /></div>
-            <div class="field"><label for="s-email">Email</label><input class="input" id="s-email" name="email" type="email" required /></div>
-            <div class="field">
-              <label for="s-type">Business type</label>
-              <select class="input" id="s-type" name="type">
-                <option>Restaurant / café / bar</option>
-                <option>Cleaning business</option>
-                <option>Lawn care</option>
-                <option>Construction / handyman</option>
-                <option>Salon / barber</option>
-                <option>Retail shop</option>
-                <option>Other small business</option>
-              </select>
-            </div>
-            <div class="field"><label for="s-data">What records do you have?</label><textarea id="s-data" name="data" placeholder="e.g. supplier invoices, a menu, last month's sales…"></textarea></div>
-            <div class="field"><label for="s-goal">What do you want to know?</label><textarea id="s-goal" name="goal" placeholder="e.g. what each dish really costs me, and what I should charge…"></textarea></div>
-            <button class="btn btn-primary" type="submit" style="width:100%">Request a setup — $99 founding price</button>
-            <p class="form-note">5 setups per month, first come first served. We reply by email — no calls, no sales pitch.</p>
-          </form>
-        ) : (
-          <div>
-            <p style="color:var(--ink-2)">Intake is opening soon. Email
-              <a href="mailto:feedback@mainstreettoolbox.com?subject=Concierge%20setup">feedback@mainstreettoolbox.com</a>
-              with your business type and what you'd like to know, and we'll take it from there.</p>
-            <p class="form-note">5 setups per month · founding price $99 · reply by email, no calls, no sales pitch.</p>
-          </div>
-        )}
+        <p style="color:var(--ink-2)">Tell us your business type, what records you have and what you'd like to know. We will confirm the scope before asking for files.</p>
+        <p class="form-note">5 setups per month · founding price $99 · no payment to request a quote.</p>
+        <a class="btn btn-primary" href="mailto:feedback@mainstreettoolbox.com?subject=Concierge%20setup">Request a cost setup</a>
       </div>
     </div>
+  </section>
   <section class="section" style="padding-top:16px" id="custom-setup">
     <div class="container" style="max-width:52rem">
       <div class="card card-pad" style="border-left:4px solid var(--tomato)">
@@ -76,8 +52,10 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
           and sheets. Tell us your setup and we will quote before any work starts.
         </p>
         <a class="btn btn-primary" href="mailto:feedback@mainstreettoolbox.com?subject=Custom%20Setup%20%E2%80%94%20SOP%20checklists%20%26%20tracking%20sheets&body=Hi%20Main%20Street%20Toolbox%2C%0A%0ABusiness%3A%20%0AStations%20%2F%20areas%3A%20%0AWhat%20I%20need%20built%3A%20%0A%0AThanks.">Request a Custom Setup quote →</a>
-        <p class="form-note">We reply by email with a fixed quote — no calls, no sales pitch.</p>
+        <p class="form-note">We reply with a fixed quote before work starts.</p>
       </div>
     </div>
   </section>
+  <div class="container" style="max-width:52rem"><ServiceContact heading="Tell us about your setup" subject="Cost or workflow setup" /></div>
 </BaseLayout>
+<style>.card .btn {white-space:normal; height:auto; min-height:44px; text-align:center; padding:10px 16px}</style>

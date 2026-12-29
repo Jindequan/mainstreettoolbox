@@ -1,4 +1,5 @@
 ---
+import ServicePrompt from '../../components/ServicePrompt.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
 ---
@@ -177,6 +178,7 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
       <button class="act primary" id="do-print" type="button">Print estimate (PDF)</button>
     </section>
   </main>
+  <div class="container"><ServicePrompt kind="data" /></div>
 
   <p class="tool-contact-cta" style="padding:0 24px;max-width:74rem;margin-left:auto;margin-right:auto;text-align:left">Want it done for you? I build pages, cards &amp; custom tools for your trade — <a href="/contact/">email me</a>.</p>
 

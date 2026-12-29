@@ -1,4 +1,5 @@
 ---
+import ServicePrompt from '../../components/ServicePrompt.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
 ---
@@ -96,6 +97,7 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
       <button class="act primary" id="do-print" type="button">Print cheat sheet (PDF)</button>
     </section>
   </main>
+  <div class="container"><ServicePrompt kind="data" /></div>
 
   <!-- 打印专用:一页 cheat sheet -->
   <div class="cheatsheet" id="cheatsheet" aria-hidden="true">
