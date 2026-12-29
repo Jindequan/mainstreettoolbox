@@ -1,4 +1,5 @@
 ---
+import FeedbackLink from '../components/FeedbackLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 type Role = 'foh' | 'boh';
@@ -235,6 +236,7 @@ const breadcrumbSchema = {
         </div>
       </div>
 
+      <div style="margin:0 18px"><FeedbackLink tool="restaurant-checklist" /></div>
       <form class="rc-add-form rc-noprint" id="rc-add-form" hidden novalidate>
         <label class="rc-sr-only" for="rc-new-text">Custom task description</label>
         <input class="input rc-add-input" id="rc-new-text" type="text" maxlength="140" placeholder="e.g. Brew the iced tea and check the patio heaters" autocomplete="off" />

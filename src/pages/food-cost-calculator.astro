@@ -1,10 +1,11 @@
 ---
+import FeedbackLink from '../components/FeedbackLink.astro';
 import ServicePrompt from '../components/ServicePrompt.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const title = 'Food Cost Calculator — Free Restaurant Plate Cost Tool';
 const description =
-  'Enter plate cost and menu price to get food cost percentage, profit per dish and the menu price that hits your target. Free, no signup, runs in your browser.';
+  'Enter plate cost and menu price to get food cost percentage, ingredient gross profit per dish before overhead and the menu price that hits your target. Free, no signup, runs in your browser.';
 const url = new URL('/food-cost-calculator/', Astro.site).toString();
 
 const FAQS = [
@@ -93,6 +94,7 @@ const breadcrumbSchema = {
         <button type="button" class="btn btn-secondary btn-sm" id="fc-reset">Reset to example</button>
         <button type="button" class="btn btn-secondary btn-sm" id="fc-print">Print result</button>
       </div>
+      <FeedbackLink tool="food-cost-calculator" />
       <p class="fc-form-note">Saved in this browser only — nothing is uploaded.</p>
     </form>
 
@@ -114,7 +116,7 @@ const breadcrumbSchema = {
       <div class="fc-breakdown" id="fc-breakdown">
         <div><span>Cost per plate</span><b id="fc-b-cost">$4.90</b></div>
         <div><span>Menu price</span><b id="fc-b-price">$16.95</b></div>
-        <div><span>Ingredient gross profit per plate</span><b id="fc-b-profit">$12.05</b></div>
+        <div><span>Ingredient gross profit per plate (before labor and overhead)</span><b id="fc-b-profit">$12.05</b></div>
         <div><span>Price for <span id="fc-b-target">30%</span> food cost</span><b id="fc-b-need">$16.33</b></div>
       </div>
       <div class="print-credit">Made with mainstreettoolbox.com — free restaurant cost calculators</div>
@@ -226,8 +228,11 @@ const breadcrumbSchema = {
     const breakdownEl = document.getElementById('fc-breakdown') as HTMLElement;
 
     const parseNum = (v: string): number => {
-      const n = parseFloat(v.replace(/[^0-9.]/g, ''));
-      return Number.isFinite(n) ? n : 0;
+      const raw = v.trim().replace(/^\$\s*/, '');
+      // Reject invalid/negative/malformed amounts instead of stripping signs or letters.
+      if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?$|^\.\d+$/.test(raw)) return NaN;
+      const n = Number(raw.replace(/,/g, ''));
+      return Number.isFinite(n) ? n : NaN;
     };
 
     function save(): void {
@@ -264,13 +269,18 @@ const breadcrumbSchema = {
         verdictEl.className = 'verdict';
         verdictIcon.textContent = 'ℹ';
         verdictTxt.textContent = 'Enter the plate cost and menu price to check this dish.';
-        pinEl.style.left = '0%';
-        breakdownEl.hidden = true;
+        pinEl.style.visibility = 'hidden';
+        breakdownEl.hidden = false;
+        for (const id of ['fc-b-cost', 'fc-b-price', 'fc-b-profit', 'fc-b-need']) {
+          (document.getElementById(id) as HTMLElement).textContent = '—';
+        }
+        (document.getElementById('fc-b-target') as HTMLElement).textContent = `${target}%`;
         return;
       }
       breakdownEl.hidden = false;
+      pinEl.style.visibility = 'visible';
       pctEl.textContent = `${r.foodCostPct.toFixed(1)}%`;
-      subEl.innerHTML = `Profit per dish <b>${fmtMoney(r.grossProfit)}</b> · Menu price at ${target}% target <b>${fmtMoney(r.targetPrice)}</b>`;
+      subEl.innerHTML = `Ingredient gross profit <b>${fmtMoney(r.grossProfit)}</b> · Menu price at ${target}% target <b>${fmtMoney(r.targetPrice)}</b>`;
       const pos = Math.min(100, Math.max(0, (r.foodCostPct / 50) * 100));
       pinEl.style.left = `calc(${pos}% - 2px)`;
       verdictEl.dataset.level = r.level;
@@ -281,7 +291,7 @@ const breadcrumbSchema = {
       if (r.position === 'in-band') {
         verdictTxt.textContent = `${r.foodCostPct.toFixed(1)}% is inside the 28–35% healthy band for a full-service restaurant.`;
       } else if (r.position === 'low') {
-        verdictTxt.textContent = `${r.foodCostPct.toFixed(1)}% is below the 28–35% band. Check portions and make sure the dish is not underpriced.`;
+        verdictTxt.textContent = `${r.foodCostPct.toFixed(1)}% is below the 28–35% band. A lower ingredient-cost share is not necessarily a problem; check portion quality, market pricing and your other costs before changing the price.`;
       } else if (r.position === 'above') {
         verdictTxt.textContent = `${r.foodCostPct.toFixed(1)}% is above the 35% ceiling. Price it at ${fmtMoney(r.targetPrice)} to hit a ${target}% target.`;
       } else {

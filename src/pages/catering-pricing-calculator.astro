@@ -1,4 +1,5 @@
 ---
+import FeedbackLink from '../components/FeedbackLink.astro';
 import ServicePrompt from '../components/ServicePrompt.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -139,6 +140,7 @@ const breadcrumbSchema = {
         <div><span>Suggested deposit (50%)</span><b id="cat-b-deposit">$565.00</b></div>
       </div>
       <p class="cat-quote-note">Margin is profit as a share of the selling price: price = total cost ÷ (1 − margin).</p>
+      <FeedbackLink tool="catering-pricing-calculator" />
       <div class="print-credit">Made with mainstreettoolbox.com — free catering &amp; restaurant pricing tools</div>
     </aside>
   </main>

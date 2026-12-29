@@ -1,0 +1,12 @@
+---
+interface Props { tool: string }
+const { tool } = Astro.props;
+const href = '/feedback/?tool=' + encodeURIComponent(tool);
+---
+<p class="feedback-line">Something missing or not quite right? <a href={href}>Give feedback on this tool</a>.</p>
+<style>
+ .feedback-line{font-size:.86rem;line-height:1.55;color:var(--ink-2);margin:12px 0 4px}
+ a{color:var(--olive-2);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+ a:focus-visible{outline:2px solid var(--olive-2);outline-offset:3px}
+ @media print{.feedback-line{display:none!important}}
+</style>

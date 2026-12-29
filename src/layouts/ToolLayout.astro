@@ -1,5 +1,6 @@
 ---
 import ServicePrompt from '../components/ServicePrompt.astro';
+import FeedbackLink from '../components/FeedbackLink.astro';
 import {services as homeownerServices,servicePath} from '../data/homeowner-prices';
 // 工具页通用模板 — 产品设计-v1.1 §3.1 的 15 条交互规格在此落地
 import BaseLayout from './BaseLayout.astro';
@@ -202,6 +203,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
           Copy link
         </button>
       </div>
+      <FeedbackLink tool={tool.slug} />
       <div class="estimate-handoff" data-estimate-handoff data-tool-slug={tool.slug} data-tool-name={tool.name} hidden>
         <a class="btn btn-primary btn-sm estimate-handoff-btn" href="/estimate-generator/" data-estimate-cta>
           Create PDF estimate from this quote →
@@ -209,7 +211,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
         <p class="estimate-handoff-note">Loads this line item into Free Estimate Generator (editable, no signup).</p>
       </div>
       {homeownerServices.filter(s=>s.proSlug===tool.slug).map(s=><p class="tool-contact-cta">Hiring rather than providing the service? <a href={servicePath(s)}>Compare {s.name.toLowerCase()} prices for your home →</a></p>)}
-      <ServicePrompt kind={tool.industry === "restaurant" ? "cost" : "custom"} />
+      <ServicePrompt kind={tool.slug === "snow-removal-pricing-calculator" ? "snow" : tool.industry === "restaurant" ? "cost" : "custom"} />
 
       <div class="print-credit">Made with mainstreettoolbox.com — free calculators for small shops</div>
     </aside>

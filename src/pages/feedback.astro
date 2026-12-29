@@ -1,5 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceContact from '../components/ServiceContact.astro';
+import { email } from '../data/website-service';
+import { TOOLS } from '../tools';
+const toolNames: Record<string, string> = Object.fromEntries(TOOLS.map(tool => [tool.slug, tool.name]));
+Object.assign(toolNames, {
+  'food-cost-calculator': 'Food Cost Calculator',
+  'bar-pour-cost-calculator': 'Bar Pour Cost Calculator',
+  'catering-pricing-calculator': 'Catering Pricing Calculator',
+  'restaurant-startup-costs-spreadsheet': 'Restaurant Startup Costs Spreadsheet',
+  'restaurant-checklist': 'Restaurant Checklist',
+  'menu-maker': 'Menu Maker',
+  'estimate-generator': 'Free Estimate Generator'
+});
 
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 ---
@@ -21,9 +34,9 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 
   <section class="section" style="padding-top:16px">
     <div class="container">
-      <div class="card card-pad form-card">
-        <h2 style="font-size:var(--fs-600);margin-bottom:16px">Your message</h2>
-        {endpoint ? (
+      <ServiceContact heading="Choose how to send feedback" subject="Feedback / tool request" feedback />
+      {endpoint && <div class="card card-pad form-card">
+        <h2 style="font-size:var(--fs-600);margin-bottom:16px">Or send a message</h2>
           <form action={endpoint} method="POST">
             <div class="field"><label for="f-email">Email (optional — only if you want a reply)</label><input class="input" id="f-email" name="email" type="email" /></div>
             <div class="field">
@@ -36,19 +49,43 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
                 <option>Other</option>
               </select>
             </div>
+            <input type="hidden" id="feedback-tool-id" name="tool" disabled />
             <div class="field"><label for="f-msg">Your message</label><textarea id="f-msg" name="message" placeholder="What do you run, and what do you need?" required></textarea></div>
             <button class="btn btn-primary" type="submit" style="width:100%">Send feedback</button>
             <p class="form-note">Read by a human, replied to if you leave an email. No newsletter, no spam.</p>
           </form>
-        ) : (
-          <div>
-            <p style="color:var(--ink-2)">Email us at
-              <a href="mailto:feedback@mainstreettoolbox.com?subject=Feedback%20%2F%20tool%20request">feedback@mainstreettoolbox.com</a>
-              — requests go straight into the build list.</p>
-            <p class="form-note">Read by a human. No newsletter, no spam.</p>
-          </div>
-        )}
-      </div>
+      </div>}
+      <p style="color:var(--ink-2);font-size:.9rem">Read by a human. No newsletter, no spam.</p>
     </div>
   </section>
+  <script define:vars={{toolNames,email}}>
+    const tool = new URLSearchParams(window.location.search).get('tool');
+    if (tool && Object.prototype.hasOwnProperty.call(toolNames, tool)) {
+      const label = toolNames[tool];
+      const context = document.getElementById('feedback-tool-context');
+      if (context) { context.textContent = 'About: ' + label; context.hidden = false; }
+      const message = new URLSearchParams({subject: 'Feedback / ' + label, body: 'Tool: ' + label + '\nWhat worked or what should improve: '});
+      document.querySelectorAll('[data-feedback-mail]').forEach(link => link.setAttribute('href', 'mailto:' + email + '?' + message.toString().replaceAll('+', '%20')));
+      const field = document.getElementById('feedback-tool-id');
+      if (field) { field.value = tool; field.disabled = false; }
+    }
+    const copyButton = document.getElementById('feedback-copy-email');
+    const copyStatus = document.getElementById('feedback-copy-status');
+    copyButton?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+        copyStatus.textContent = 'Email address copied.';
+      } catch {
+        const address = document.getElementById('feedback-email-address');
+        if (address && window.getSelection) {
+          const selection = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(address);
+          selection?.removeAllRanges();
+          selection?.addRange(range);
+        }
+        copyStatus.textContent = 'Copy the selected email address manually.';
+      }
+    });
+  </script>
 </BaseLayout>

@@ -1,11 +1,12 @@
 ---
-interface Props { kind?: 'home'|'cost'|'sop'|'data'|'custom'; }
+interface Props { kind?: 'home'|'cost'|'sop'|'data'|'custom'|'snow'; }
 const { kind='custom' } = Astro.props;
 const items = {
   home: {title:'Need a hand beyond the free tools?', text:'A one-page website, a cost tracker or a tailored workflow. We can build it for your business.', href:'/services/', action:'Explore services'},
   cost: {title:'Have a whole menu to cost?', text:'Turn your purchase records, menu and sales into a working cost system and monthly report. Setup is $99.', href:'/services/setup/#cost-setup',action:'See cost setup'},
   sop: {title:'Need checklists that fit your own kitchen?',text:'We tailor SOPs, stock counts and tracking sheets to your stations. From $300.',href:'/services/setup/#custom-setup',action:'See custom setup'},
   data: {title:'Need this in your own spreadsheet or reporting workflow?',text:'We can organize your existing records and build a reusable Excel or Google Sheets workflow. Fixed quote before work.',href:'/services/#data',action:'Explore data services'},
+  snow: {title:'Want this estimate with your own rates and branding?',text:'We can organize your snow-removal prices into a reusable quote or spreadsheet workflow. Scope and price agreed before work.',href:'/services/#data',action:'Explore data services'},
   custom: {title:'Want a version that fits your business?',text:'We can build around your own rates, branding and business rules. Tell us what needs to change.',href:'/services/#data',action:'Request a scoped quote'}
 } as const;
 const item=items[kind];

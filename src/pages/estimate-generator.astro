@@ -1,4 +1,5 @@
 ---
+import FeedbackLink from '../components/FeedbackLink.astro';
 import ServicePrompt from '../components/ServicePrompt.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RestaurantCrossLinks from '../components/RestaurantCrossLinks.astro';
@@ -77,6 +78,7 @@ const faqSchema = {
           <button id="newEstimate" type="button" class="btn btn-secondary">New estimate</button>
         </div>
 
+        <FeedbackLink tool="estimate-generator" />
         <fieldset class="card-block">
           <legend>1 · Choose a trade for sample prices</legend>
           <div id="tradeChips" class="chips"></div>

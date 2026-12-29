@@ -1,4 +1,5 @@
 ---
+import FeedbackLink from '../components/FeedbackLink.astro';
 import ServicePrompt from '../components/ServicePrompt.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
@@ -93,6 +94,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <input type="file" id="json-in" accept="application/json" hidden />
         <span class="hint" id="fit-note">auto-fit: 100%</span>
       </div>
+      <FeedbackLink tool="menu-maker" />
       <div class="paper-wrap">
         <div class="paper t-classic" id="paper" style="--accent:#1E5B3E">
           <div class="m-name" id="p-name"></div>

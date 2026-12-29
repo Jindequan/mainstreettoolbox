@@ -1,4 +1,5 @@
 ---
+import FeedbackLink from '../components/FeedbackLink.astro';
 import ServicePrompt from '../components/ServicePrompt.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -154,6 +155,7 @@ const breadcrumbSchema = {
         <button type="button" class="btn btn-secondary btn-sm" id="ss-reset">Reset to typical</button>
       </div>
     </section>
+    <FeedbackLink tool="restaurant-startup-costs-spreadsheet" />
     <p class="ss-note">Every number is an editable planning estimate — replace it with your own quotes. Your edits stay in this browser only.</p>
 
     <div class="ss-table-wrap card">

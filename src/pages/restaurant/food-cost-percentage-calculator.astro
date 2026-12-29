@@ -1,5 +1,6 @@
 ---
 import ServicePrompt from '../../components/ServicePrompt.astro';
+import FeedbackLink from '../../components/FeedbackLink.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 <BaseLayout
@@ -43,6 +44,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </div>
 
     <div class="fix" id="fix"></div>
+    <FeedbackLink tool="food-cost-percentage-calculator" />
   </main>
   <div class="container"><ServicePrompt kind="cost" /></div>
 

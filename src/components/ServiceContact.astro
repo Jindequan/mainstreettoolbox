@@ -2,22 +2,28 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { email, inquiry } from '../data/website-service';
-interface Props { heading?: string; subject?: string; }
-const { heading = 'Tell us what you need', subject = 'Small business service inquiry' } = Astro.props;
+interface Props { heading?: string; subject?: string; feedback?: boolean; }
+const { heading = 'Tell us what you need', subject = 'Small business service inquiry', feedback = false } = Astro.props;
 const qr = '/images/whatsapp-contact.jpg';
 const qrPath = process.cwd() + '/public' + qr;
 const hasQr = existsSync(qrPath) && createHash('sha256').update(readFileSync(qrPath)).digest('hex') === '8b0487e7dedbf02d3e755e53b233ee8c8275032f758af8f84718afbba05699a4';
 const whatsappUrl = 'https://wa.me/qr/IARTL3A7BSUIG1?s=p';
-const mail = inquiry(subject, 'My business: \nWhat I’d like help with: \nPreferred timing: ');
+const mail = feedback ? inquiry(subject, 'What worked or what should improve: ') : inquiry(subject, 'My business: \nWhat I’d like help with: \nPreferred timing: ');
 ---
-<section class="service-contact" id="service-contact" aria-label="Contact us">
+<section class="service-contact" id="service-contact" aria-label={feedback ? "Feedback channels" : "Contact us"} data-feedback-contact={feedback ? "true" : undefined}>
   <div>
     <span class="eyebrow">Talk to a person</span>
     <h2>{heading}</h2>
-    <p>Tell us what you want fixed, built or organized. We'll confirm the scope, price and delivery date before work begins.</p>
-    <div class="contact-actions"><a class="btn btn-primary" href={mail}>Email us</a>{hasQr && <a class="btn btn-secondary" href={whatsappUrl} target="_blank" rel="noopener">Chat on WhatsApp ↗</a>}</div>
-    <a class="address" href={mail}>{email}</a>
-    <p class="note">No signup or payment to request a quote. Please send a brief description first, not passwords or sensitive customer records.</p>
+    <p>{feedback ? 'Tell us what worked, what was difficult, or what your business needs next.' : "Tell us what you want fixed, built or organized. We'll confirm the scope, price and delivery date before work begins."}</p>
+    {feedback && <p class="tool-context" id="feedback-tool-context" hidden></p>}
+    <div class="contact-actions">
+      <a class="btn btn-primary" href={mail} data-feedback-mail={feedback ? "true" : undefined}>{feedback ? 'Email feedback' : 'Email us'}</a>
+      {feedback && <button class="btn btn-secondary" type="button" id="feedback-copy-email" data-email={email}>Copy email address</button>}
+      {hasQr && <a class="btn btn-secondary" href={whatsappUrl} target="_blank" rel="noopener">Chat on WhatsApp ↗</a>}
+    </div>
+    <a class="address" href={mail} data-feedback-mail={feedback ? "true" : undefined} id={feedback ? "feedback-email-address" : undefined}>{email}</a>
+    {feedback && <p class="copy-status" id="feedback-copy-status" role="status" aria-live="polite"></p>}
+    <p class="note">{feedback ? 'No signup. Please describe the issue without passwords, payment details or customer records. Your tool inputs are not included.' : 'No signup or payment to request a quote. Please send a brief description first, not passwords or sensitive customer records.'}</p>
   </div>
   {hasQr && <div class="whatsapp">
     <h3>WhatsApp</h3>
@@ -36,6 +42,10 @@ const mail = inquiry(subject, 'My business: \nWhat I’d like help with: \nPrefe
   .contact-actions{display:flex;flex-wrap:wrap;gap:10px}.contact-actions .btn{min-height:44px;height:auto;text-align:center;white-space:normal}
   .address{display:block;margin-top:10px;overflow-wrap:anywhere;font-size:.9rem;font-weight:600;color:var(--olive-2)}
   .note{font-size:.84rem;margin-top:14px;margin-bottom:0}
+  .tool-context{font-weight:600;color:var(--ink)}
+  .copy-status{font-size:.86rem;color:var(--ink-2);margin:6px 0 0}
+  .copy-status:empty{display:none}
+  .contact-actions .btn:focus-visible,.address:focus-visible{outline:2px solid var(--olive-2);outline-offset:3px}
   .whatsapp{text-align:center;border-left:1px solid var(--line);padding-left:20px}
   .whatsapp h3{font-family:var(--font-display);font-size:var(--fs-600);margin-bottom:5px}
   .whatsapp p{font-size:.86rem}

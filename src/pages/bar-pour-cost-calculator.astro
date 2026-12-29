@@ -1,4 +1,5 @@
 ---
+import FeedbackLink from '../components/FeedbackLink.astro';
 import ServicePrompt from '../components/ServicePrompt.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -136,6 +137,7 @@ const breadcrumbSchema = {
         <div><span>Band &amp; target</span><b id="pc-b-band">15–22% · 18%</b></div>
         <div><span>Menu price for target</span><b id="pc-b-need">$9.21</b></div>
       </div>
+      <FeedbackLink tool="bar-pour-cost-calculator" />
       <div class="print-credit">Made with mainstreettoolbox.com — free bar &amp; restaurant cost calculators</div>
     </aside>
   </main>
