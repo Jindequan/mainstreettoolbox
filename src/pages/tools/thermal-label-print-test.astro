@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/thermal-label-print-test.css';
+const title = '4×6 Thermal Label Print Test & 100×150 mm Calibration PDF';
+const description = 'Free exact-size thermal printer test label PDF for 4×6 inch and 100×150 mm stock. Print at Actual size, measure the 80×120 mm ruler gauge, and diagnose label scaling.';
+---
+<BaseLayout title={title} description={description} path="/tools/thermal-label-print-test/" bodyClass="thermal-label-page" ogImage="">
+<main class="container thermal-page" id="main">
+<section class="hero">
+<p class="crumbs"><a href="/">Home</a> / <a href="/more-tools/">Other Small Business Tools</a> / <b>Thermal Label Print Test</b></p>
+<div class="kicker"><span class="dot"></span> Free thermal printer tool</div>
+<h1>4×6 Thermal Label Print Test</h1>
+<p>4×6 inch or 100×150 mm? Print a calibration label, measure it with a ruler and check whether your printer is scaling the page.</p>
+<div class="hero-rail"><span class="chip"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 10 4 4 8-8"/></svg> No upload</span><span class="chip"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="12" height="14" rx="2"/><path d="M7 7h6M7 10h6"/></svg> Original vector test</span><span class="chip"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2v16M2 10h16"/><circle cx="10" cy="10" r="6"/></svg> Exact-size PDF</span></div>
+</section>
+<div class="layout">
+<section class="card" aria-labelledby="selectHeading">
+<div class="step"><span class="step-num">1</span><div><h2 id="selectHeading">Select your paper size</h2><p>Choose the size printed on your actual label roll.</p></div></div>
+<fieldset style="border:0;padding:0;margin:0"><legend class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Label size</legend>
+<div class="options">
+<label class="option"><input type="radio" name="size" value="inch" checked><strong>4 × 6 inches</strong><small>101.6 × 152.4 mm<br>True imperial size</small></label>
+<label class="option"><input type="radio" name="size" value="metric"><strong>100 × 150 mm</strong><small>3.937 × 5.906 in<br>Metric label stock</small></label>
+</div></fieldset>
+<div class="size-help">These sizes look almost identical, but they differ by <strong>1.6 mm in width</strong> and <strong>2.4 mm in height.</strong></div>
+<div class="sort-line"></div>
+<div class="step"><span class="step-num">2</span><div><h2>Print the test label</h2><p>Use 100% / Actual size. Only the black-and-white gauge prints.</p></div></div>
+
+<div class="button-row"><button class="btn btn-primary" id="printBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="6" rx="1"/><path d="M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg> Print test label</button><button class="btn btn-secondary" type="button" id="downloadBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg> Save exact PDF</button></div>
+<button class="text-btn" id="svgBtn" type="button" style="font-size:.78rem;margin:3px 0 0;padding:5px 0">Download SVG vector instead</button>
+<div class="settings"><div class="setting"><span>Paper size</span><strong id="paperSetting">4 × 6 inches</strong></div><div class="setting"><span>Scale</span><strong>100% / Actual size</strong></div><div class="setting"><span>Margins</span><strong>None, if available</strong></div><div class="setting"><span>Orientation</span><strong>Portrait</strong></div></div>
+<p class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 10v5m0-8v1"/></svg> Turn off browser headers and footers. Do not select “Fit” for this calibration test. If your browser cannot select the precise stock, use the exact-size PDF and print it at Actual size.</p>
+</section>
+<aside class="card preview" aria-label="Test label preview">
+<div class="preview-head"><h2>Test label preview</h2><span class="badge" id="previewBadge">101.6 × 152.4 mm</span></div>
+<div class="preview-body"><div class="preview-paper" id="previewPaper"></div></div>
+<div class="preview-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6v12M20 6v12M4 12h16m-3-3 3 3-3 3M7 9l-3 3 3 3"/></svg><span>Measure center-to-center between the marked end ticks after printing. The preview is scaled to fit your screen; do not measure it on-screen.</span></div>
+</aside>
+</div>
+<section class="card measure" aria-labelledby="measureHeading">
+<div class="step"><span class="step-num">3</span><div><h2 id="measureHeading">Measure your printed label</h2><p>Measure center-to-center between the end ticks, not the edge of the adhesive paper. Both readings are optional.</p></div></div>
+<form id="measureForm" novalidate>
+<div class="measure-grid">
+<div class="field"><label for="widthM">Horizontal gauge length</label><div class="input-wrap"><input id="widthM" name="width" type="number" step="0.1" min="1" max="200" inputmode="decimal" placeholder="80.0" aria-describedby="widthExpected"><span>mm</span></div><div class="expect" id="widthExpected">Expected: 80 mm</div></div>
+<div class="field"><label for="heightM">Vertical gauge length</label><div class="input-wrap"><input id="heightM" name="height" type="number" step="0.1" min="1" max="200" inputmode="decimal" placeholder="120.0" aria-describedby="heightExpected"><span>mm</span></div><div class="expect" id="heightExpected">Expected: 120 mm</div></div>
+</div>
+<div class="calc-actions"><button class="btn" type="submit">Check my print</button><button class="text-btn" id="resetBtn" type="reset">Clear measurements</button></div>
+<div id="result" class="result" role="status" aria-live="polite"><strong>Ready to check</strong>Enter one or both physical measurements after you print.</div>
+</form>
+</section>
+<div class="details" id="troubleshoot">
+<section class="card"><h2>If your label still prints incorrectly</h2>
+<ul class="checklist">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><div><strong>Test page size</strong>Check both the browser print dialog and the printer's paper-size preference. Select the exact stock you loaded.</div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><div><strong>Scale and orientation</strong>Set 100% and portrait for this gauge. A driver that forces printable margins may still clip or scale.</div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><div><strong>Feed and media calibration</strong>If it skips labels, splits across sheets or starts in the wrong position, follow your printer model's media calibration instructions.</div></li>
+</ul></section>
+<section class="card"><h2>Why 4×6 and 100×150 are not identical</h2>
+<div class="compare"><div class="dimension"><strong>101.6 × 152.4</strong><span>mm • 4×6 inch</span></div><span class="vs">vs</span><div class="dimension"><strong>100 × 150</strong><span>mm • metric</span></div></div>
+<p class="note">If a true 4×6 page is fitted to 100×150 mm stock, it may shrink to roughly <strong>98.4%</strong> even before driver margins. Use the matching paper format rather than compensating blindly.</p><p class="note" style="margin-top:12px">The gauge confirms physical scaling, not carrier barcode quality or postage validity. Follow your carrier's print instructions for real shipments.</p></section>
+</div>
+<section class="sources" aria-labelledby="sourcesHeading"><h2 id="sourcesHeading">Official printer and carrier guidance</h2><ul><li><a href="https://support.rollo.com/support/solutions/articles/29000051115-label-prints-too-small-scaled-or-cut-off-fix-scale-and-page-size-settings" target="_blank" rel="noopener noreferrer">Rollo: fix label scale and page-size settings</a></li><li><a href="https://support.rollo.com/support/solutions/articles/29000051114-4x6-label-prints-on-part-of-the-label-or-splits-across-two-labels" target="_blank" rel="noopener noreferrer">Rollo: labels split or print on only part of the stock</a></li><li><a href="https://www.ups.com/worldshiphelp/WSA/ENU/AppHelp/mergedProjects/CORE/PRINT/Set_Up_for_Thermal_4_x_6_1_4_Labels.htm" target="_blank" rel="noopener noreferrer">UPS: thermal 4×6 stock setup</a></li></ul><p>Printer software may use different names for the two formats and recommend fitting for specific real-label files. This test deliberately uses actual size to diagnose scaling. It is an independent utility, not affiliated with these brands.</p></section>
+<p class="source-note note">Digital dimensions and vector ruler geometry verified; physical printers have not been tested. This tool checks measurements, not hardware settings. Your readings stay in the browser. <a href="/feedback/">Suggest an improvement</a>.</p>
+</main>
+<noscript><p class="container">Enable JavaScript to generate the exact-size vector test label in your browser.</p></noscript>
+<div class="thermal-print-sheet" id="printSheet" aria-hidden="true"></div>
+<script src="../../scripts/thermalLabelPrintTest.js"></script>
+</BaseLayout>
