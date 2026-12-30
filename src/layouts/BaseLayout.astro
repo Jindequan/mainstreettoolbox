@@ -1,5 +1,6 @@
 ---
 import '../styles/tokens.css';
+import { industries } from '../data/tool-catalog';
 
 interface Props { title: string; description: string; path?: string; bodyClass?: string; noIndex?: boolean; ogImage?: string; }
 const { title, description, path = '/', bodyClass = '', noIndex = false, ogImage = '/images/restaurant-checklist-progress.png' } = Astro.props;
@@ -66,10 +67,16 @@ const ga = import.meta.env.PUBLIC_GA_ID;
     <div class="container nav-in">
       <a class="logo" href="/"><span class="logo-mark"></span>Main Street Toolbox</a>
       <div class="nav-links">
-        <a href="/restaurant-checklist/">Checklists &amp; Templates</a>
-        <a href="/food-cost-calculator/">Food &amp; Bar Cost</a>
-        <a href="/catering-pricing-calculator/">Menu &amp; Catering Pricing</a>
-        <a href="/restaurant-startup-costs-spreadsheet/">Startup &amp; Food Truck</a>
+        <a href="/tools/">Tools</a>
+        <details class="industry-menu">
+          <summary>Industries <span aria-hidden="true">▾</span></summary>
+          <div class="industry-menu-panel">
+            {industries.map(i => <a href={i.href}>{i.name}</a>)}
+            <a href="/#industries">Browse all industries →</a>
+          </div>
+        </details>
+        <a href="/tools/#search" class="global-search-link" aria-label="Search all tools"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> Search</a>
+        <a href="/feedback/">Feedback</a>
         <a href="/services/" class="btn btn-primary btn-sm">Services</a>
       </div>
     </div>
@@ -79,17 +86,13 @@ const ga = import.meta.env.PUBLIC_GA_ID;
     <div class="container foot-grid">
       <div>
         <a class="logo" href="/"><span class="logo-mark"></span>Main Street Toolbox</a>
-        <p style="margin-top:10px;max-width:20rem">Free restaurant operations, cost &amp; pricing tools. Independent, ad-free, and built for small shops.</p>
+        <p style="margin-top:10px;max-width:20rem">Free tools for small businesses: pricing, estimates, everyday documents and practical industry calculators. Independent and ad-free.</p>
         <p class="foot-promise">Free Forever · No Signup · Runs 100% in your browser</p>
       </div>
       <div>
-        <h4>Restaurant toolbox</h4>
-        <a href="/restaurant-checklist/">Restaurant Checklist</a>
-        <a href="/food-cost-calculator/">Food Cost Calculator</a>
-        <a href="/bar-pour-cost-calculator/">Bar Pour Cost Calculator</a>
-        <a href="/catering-pricing-calculator/">Catering Pricing Calculator</a>
-        <a href="/restaurant-startup-costs-spreadsheet/">Startup Costs Spreadsheet</a>
-        <a href="/how-much-does-a-food-truck-cost/">Food Truck Costs</a>
+        <h4>Industries</h4>
+        {industries.map(i => <a href={i.href}>{i.name}</a>)}
+        <a href="/tools/">All free tools →</a>
       </div>
       <div>
         <h4>Work with us</h4>
@@ -108,7 +111,7 @@ const ga = import.meta.env.PUBLIC_GA_ID;
       </div>
     </div>
     <div class="container foot-low">
-      <a class="foot-more" href="/more-tools/">Other Small Business Tools →</a>
+      <a class="foot-more" href="/more-tools/">More small business tools →</a>
       <p class="foot-note">© {new Date().getFullYear()} Main Street Toolbox. Numbers are estimates for guidance only — not financial, legal or tax advice.</p>
     </div>
   </footer>
@@ -138,6 +141,26 @@ const ga = import.meta.env.PUBLIC_GA_ID;
       gtag('event', 'kofi_cta_click', { link_location: loc, trade: trade, product: a.getAttribute('data-kofi') || 'generic' });
     }, { passive: true });
   </script>}
+  <script>
+    const menu = document.querySelector<HTMLDetailsElement>('.industry-menu');
+    if(menu){
+      document.addEventListener('click',e=>{if(menu.open && e.target instanceof Node && !menu.contains(e.target))menu.open=false;});
+      menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary')?.focus();}});
+    }
+  </script>
   <script src="../scripts/stats.ts"></script>
 </body>
 </html>
+<style is:global>
+  .industry-menu{position:relative}
+  .industry-menu summary{list-style:none;cursor:pointer;padding:8px 0;font-weight:500;font-size:var(--fs-500);color:var(--ink)}
+  .industry-menu summary::-webkit-details-marker{display:none}
+  .industry-menu summary span{font-size:.68rem;color:var(--olive)}
+  .industry-menu[open] summary{color:var(--olive)}
+  .industry-menu-panel{display:grid;gap:2px;position:absolute;z-index:30;top:100%;left:-12px;min-width:210px;padding:8px;border:1px solid var(--line-2);border-radius:var(--r-m);background:var(--card);box-shadow:var(--shadow-2)}
+  .industry-menu-panel a{padding:8px 10px;border-radius:var(--r-s)}
+  .industry-menu-panel a:hover,.industry-menu-panel a:focus-visible{background:var(--olive-tint)}
+  .global-search-link{display:flex;align-items:center;gap:5px}
+  @media(max-width:760px){.industry-menu summary{font-size:var(--fs-400)}.nav-links{gap:2px 15px}.industry-menu-panel{left:0;min-width:190px}}
+  @media(max-width:375px){.nav-links{gap:2px 10px}}
+</style>

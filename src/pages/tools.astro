@@ -1,17 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { INDUSTRY_META, byIndustry } from '../tools';
+import ToolSearch from '../components/ToolSearch.astro';
+import { industries } from '../data/tool-catalog';
 ---
 <BaseLayout
   title="All Tools — Main Street Toolbox"
-  description="Every free Main Street Toolbox calculator, grouped by trade — restaurant, cleaning, lawn care, construction, salon, retail and auto glass."
+  description="Find free small business calculators, templates and document tools. Search across restaurants, cleaning, lawn care, construction, retail, salon, auto glass and rental property."
   path="/tools/"
+  ogImage=""
 >
   <section class="section" style="padding-bottom:24px">
     <div class="container">
       <span class="eyebrow">The full toolbox</span>
       <h1 style="font-size:var(--fs-800);margin:12px 0 6px">All tools</h1>
-      <p style="color:var(--ink-2);max-width:36rem">Every calculator is free, instant, and works without an account. New tools are added as they're built.</p>
+      <p style="color:var(--ink-2);max-width:36rem">Search every tool, or browse by industry. Free, instant and no account required.</p>
+      <div style="max-width:44rem;margin-top:18px"><ToolSearch /></div>
+      <div class="tools-industries" aria-label="Browse industries">{industries.map(i=><a href={i.href}>{i.name} →</a>)}</div>
     </div>
   </section>
 
@@ -99,6 +104,15 @@ import { INDUSTRY_META, byIndustry } from '../tools';
   })}
   <section class="section" style="padding-top:20px">
     <div class="container">
+      <div class="section-head"><h2 style="font-size:1.2rem">Documents &amp; more resources</h2><a href="/more-tools/">More tools →</a></div>
+      <div class="most-list">
+        <a class="most-row" href="/tools/p7m/"><b>P7M File &amp; Invoice Reader</b><span class="tag" style="border:none;background:none;padding:0">open signed documents and invoices in your browser</span></a>
+        <a class="most-row" href="/homeowners/"><b>Homeowner Service Price Guides</b><span class="tag" style="border:none;background:none;padding:0">compare prices and check quotes across home services</span></a>
+      </div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:20px">
+    <div class="container">
       <div class="section-head"><h2 style="font-size:1.2rem">Pricing guides</h2></div>
       <div class="most-list">
         <a class="most-row" href="/benchmarks/service-pricing-2026/"><b>2026 Service Business Pricing Benchmarks</b><span class="tag" style="border:none;background:none;padding:0">every band, with sources — built to cite</span></a>
@@ -124,3 +138,4 @@ import { INDUSTRY_META, byIndustry } from '../tools';
 .flag-card .go { color: var(--green); font-weight: 700; white-space: nowrap; }
 </style>
 </BaseLayout>
+<style>.tools-industries{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.tools-industries a{font-size:.8rem;font-weight:600;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--card)}</style>

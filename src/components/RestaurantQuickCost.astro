@@ -1,0 +1,75 @@
+<section class="container restaurant-quick-cost" style="padding-block:12px 24px">
+<div class="card mini-tool" aria-label="Live example: food cost check">
+        <div class="mini-title"><span>Quick food cost check</span><span class="mini-live">● live</span></div>
+        <div class="mini-row">
+          <label class="mini-field">
+            <span>Plate costs you</span>
+            <span class="mini-money"><i>$</i><input id="m-cost" inputmode="decimal" value="4.90" aria-label="Plate cost in dollars" /></span>
+          </label>
+          <label class="mini-field">
+            <span>Menu price</span>
+            <span class="mini-money"><i>$</i><input id="m-price" inputmode="decimal" value="16.95" aria-label="Menu price in dollars" /></span>
+          </label>
+        </div>
+        <div class="mini-answer" id="m-answer" data-level="ok">
+          <div class="num" id="m-out">28.9%</div>
+          <div class="lbl" id="m-verdict">food cost — inside the healthy 28–35% band</div>
+        </div>
+        <a class="mini-link" href="/food-cost-calculator/">Open the full Food Cost Calculator →</a>
+      </div>
+</section>
+  <script>
+    // 首页迷你食物成本计算器
+    const costEl = document.getElementById('m-cost') as HTMLInputElement;
+    const priceEl = document.getElementById('m-price') as HTMLInputElement;
+    const num = (v: string) => {
+      const n = parseFloat(v.replace(/[^0-9.]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    };
+    const update = () => {
+      const cost = num(costEl.value);
+      const price = num(priceEl.value);
+      const out = document.getElementById('m-out')!;
+      const verdict = document.getElementById('m-verdict')!;
+      const box = document.getElementById('m-answer')!;
+      if (cost <= 0 || price <= 0) {
+        out.textContent = '—';
+        verdict.textContent = 'enter plate cost and menu price to check a dish';
+        box.dataset.level = 'info';
+        return;
+      }
+      const pct = (cost / price) * 100;
+      out.textContent = pct.toFixed(1) + '%';
+      if (pct < 28) {
+        verdict.textContent = 'food cost — below the 28–35% band (check portions or pricing)';
+        box.dataset.level = 'ok';
+      } else if (pct <= 35) {
+        verdict.textContent = 'food cost — inside the healthy 28–35% band';
+        box.dataset.level = 'ok';
+      } else if (pct <= 40) {
+        verdict.textContent = `food cost — tight. Aim for $${(cost / 0.3).toFixed(2)} at a 30% target`;
+        box.dataset.level = 'warn';
+      } else {
+        verdict.textContent = `food cost — danger. Aim for $${(cost / 0.3).toFixed(2)} at a 30% target`;
+        box.dataset.level = 'bad';
+      }
+    };
+    costEl.addEventListener('input', update);
+    priceEl.addEventListener('input', update);
+    update();
+  </script>
+<style is:global>
+.restaurant-quick-cost .mini-tool{max-width:530px}
+  .mini-live { color: var(--olive); }
+  .mini-field { display: block; flex: 1 1 0; min-width: 0; }
+  .mini-field > span:first-child { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+  .mini-money { display: flex; align-items: center; gap: 2px; border: 1.5px solid var(--line-2); border-radius: var(--r-s); background: var(--paper); padding: 0 10px; height: 42px; }
+  .mini-money:focus-within { border-color: var(--olive); background: var(--card); }
+  .mini-money i { font: 640 1.05rem var(--font-display); color: var(--ink-3); font-style: normal; }
+  .mini-money input { border: 0; outline: 0; background: none; width: 100%; min-width: 0; height: 100%; font: 640 1.15rem var(--font-display); color: var(--ink); }
+  .mini-answer[data-level="warn"] { background: var(--warn-tint); border-color: #E8C9A8; }
+  .mini-answer[data-level="bad"] { background: var(--bad-tint); border-color: #E7B8AE; }
+  .mini-answer[data-level="info"] { background: var(--paper-2); border-color: var(--line-2); }
+  .mini-answer .lbl { line-height: 1.4; }
+  .mini-link { display: inline-block; margin-top: 12px; font-size: var(--fs-400); font-weight: 600; color: var(--olive); }
+</style>

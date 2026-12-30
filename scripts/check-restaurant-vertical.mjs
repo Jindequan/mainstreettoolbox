@@ -100,45 +100,31 @@ for (const file of scanned) {
 }
 check(`footer /more-tools/ link present on all ${scanned.length} public pages`, footerOk === scanned.length, `${footerOk}/${scanned.length}`);
 
-// ---------- 3. non-restaurant tool pages keep index,follow + carry crosslinks ----------
-const CORE_LINKS = ['/restaurant-checklist/', '/food-cost-calculator/', '/bar-pour-cost-calculator/', '/catering-pricing-calculator/'];
+// ---------- 3. existing routes keep indexability and contextual browse navigation ----------
 const crosslinkTargets = allHtml.filter((f) => {
   const rel = f.slice(DIST.length + 1);
-  return (
-    /^(cleaning|lawn|construction|salon|retail|auto|landlord)\//.test(rel) ||
-    ['estimate-generator', 'mileage-deduction-calculator', 'minimum-wage-calculator', 'tools/amazon-fba-box-content-converter'].some((p) => rel === `${p}/index.html`)
-  );
+  return /^(cleaning|lawn|construction|salon|retail|auto|landlord)\//.test(rel) ||
+    ['estimate-generator', 'mileage-deduction-calculator', 'minimum-wage-calculator', 'tools/amazon-fba-box-content-converter', 'tools/thermal-label-print-test'].some(p=>rel===`${p}/index.html`);
 });
-let crossOk = 0;
-const crossMissing = [];
 for (const file of crosslinkTargets) {
-  const html = readFileSync(file, 'utf8');
-  const hasModule = html.includes('Also on Main Street Toolbox') && CORE_LINKS.every((l) => html.includes(`href="${l}"`));
-  const noNoindex = !/name=["']robots["'][^>]*noindex/i.test(html) && !/noindex[^>]*name=["']robots["']/i.test(html);
-  if (hasModule && noNoindex) crossOk += 1;
-  else crossMissing.push(file.replace(/^dist\//, '') + (hasModule ? '' : ' [no crosslink]') + (noNoindex ? '' : ' [noindex?!]'));
-}
-check(`crosslink module + index,follow on ${crosslinkTargets.length} non-restaurant tool pages`, crossOk === crosslinkTargets.length, crossMissing.slice(0, 6).join('; '));
-for (const file of crosslinkTargets.slice(0, 200)) {
-  const rel = file.slice(DIST.length + 1).replace(/\/index\.html$/, '/');
+  const html = readFileSync(file,'utf8');
+  const rel = file.slice(DIST.length+1).replace(/\/index\.html$/, '/');
+  check(`no noindex: /${rel}`, !/name=["']robots["'][^>]*noindex/i.test(html));
   check(`in sitemap: /${rel}`, sitemapUrls.has(`https://mainstreettoolbox.com/${rel}`));
+  check(`global tool & industry navigation: /${rel}`, html.includes('href="/tools/#search"') && html.includes('href="/#industries"'));
 }
 
-// ---------- 4. homepage main content 100% restaurant（导航/页脚站点骨架除外） ----------
-const home = read('index.html');
-const homeBody = home
-  .replace(/<nav[\s\S]*?<\/nav>/g, ' ')
-  .replace(/<footer[\s\S]*?<\/footer>/g, ' ')
-  .replace(/<header[^>]*class="[^"]*hero[\s\S]*?<\/header>/, ' ');
-const homeHrefs = [...homeBody.matchAll(/<a[^>]+href="(\/[^"#?]*)"/g)].map((m) => m[1]);
-const allowed = /^\/(restaurant-checklist\/|food-cost-calculator\/|bar-pour-cost-calculator\/|catering-pricing-calculator\/|restaurant-startup-costs-spreadsheet\/|how-much-does-a-food-truck-cost\/|restaurant\/|menu-maker\/|guides\/food-cost-percentage\/)?$|^\/restaurant\/[a-z0-9-]+\/$/;
-const badHrefs = [...new Set(homeHrefs.filter((h) => !allowed.test(h)))];
-check('homepage content links only to restaurant vertical pages', badHrefs.length === 0, badHrefs.join(', '));
-check('homepage title is restaurant positioning', home.includes('Free Restaurant Operations, Cost &amp; Pricing Tools') || home.includes('Free Restaurant Operations, Cost & Pricing Tools'));
-for (const p of ['/restaurant-checklist/', '/food-cost-calculator/', '/bar-pour-cost-calculator/', '/catering-pricing-calculator/', '/restaurant-startup-costs-spreadsheet/', '/how-much-does-a-food-truck-cost/']) {
-  check(`homepage links to ${p}`, home.includes(`href="${p}"`));
+// ---------- 4. broad homepage / first-class restaurant vertical ----------
+const home=read('index.html');
+check('homepage title is broad small business positioning', home.includes('Free Tools for Small Business Owners'));
+check('homepage global search', home.includes('data-tool-search') && home.includes('tool-search-input'));
+const restaurant=read('restaurant/index.html');
+for(const p of ['/restaurant/','/cleaning/','/lawn/','/construction/','/retail/','/salon/','/auto/','/landlord/','/tools/','/feedback/','/services/']) {
+  check(`homepage links to ${p}`,home.includes(`href="${p}"`));
 }
-
+for(const p of ['/restaurant-checklist/','/food-cost-calculator/','/bar-pour-cost-calculator/','/catering-pricing-calculator/','/restaurant-startup-costs-spreadsheet/','/how-much-does-a-food-truck-cost/']) {
+  check(`restaurant hub retains ${p}`,restaurant.includes(`href="${p}"`));
+}
 // ---------- 5. /restaurant-checklist/ detailed spec ----------
 const cl = read('restaurant-checklist/index.html');
 check('checklist title exact', /<title>Free Restaurant Checklist: Opening, Closing &amp;? Cleaning PDF<\/title>/.test(cl));

@@ -1,38 +1,22 @@
 ---
-// 跨类目“输血”内链模块：所有非餐饮老工具页底部统一指向 4 个核心餐饮工具页。
-// 见规格 §3.3（PageRank Sculpting）：老页面保持原 URL 与 index,follow，仅做权重导流。
-interface Props {
-  heading?: string;
-}
-const {
-  heading = 'Also on Main Street Toolbox: Free Restaurant Checklists & Cost Calculators',
-} = Astro.props;
-
-const links = [
-  {
-    href: '/restaurant-checklist/',
-    title: 'Free Restaurant Checklist',
-    desc: 'Opening, closing & kitchen cleaning checklists — interactive, printable PDF, no signup.',
-  },
-  {
-    href: '/food-cost-calculator/',
-    title: 'Food Cost Calculator',
-    desc: 'Plate cost and menu price in — food cost %, profit per dish and the price at your target.',
-  },
-  {
-    href: '/bar-pour-cost-calculator/',
-    title: 'Bar Pour Cost Calculator',
-    desc: 'Liquor, draft beer and wine pour cost per glass, with the menu price that hits your band.',
-  },
-  {
-    href: '/catering-pricing-calculator/',
-    title: 'Catering Pricing Calculator',
-    desc: 'Per-person catering quotes built from food, labor, overhead and target margin.',
-  },
-];
+// Keep contextual links on tool and industry pages; use the real current catalog.
+import { industries, everydayLinks, toolCatalog } from '../data/tool-catalog';
+interface Props { heading?: string; }
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const industry = industries.find(i => path.startsWith(i.href));
+const catalogEntry = toolCatalog.find(t => t.href === path);
+const context = industry ?? industries.find(i => i.name === catalogEntry?.category);
+const isHub = context?.href === path;
+const heading = Astro.props.heading ?? (isHub ? 'Explore other industries' : context ? `More ${context.name.toLowerCase()} tools` : 'More tools for your business');
+const featured = isHub
+  ? industries.filter(i=>i.id!==context?.id).map(i=>({href:i.href,title:i.name,desc:i.description}))
+  : context
+    ? [{href:context.href,title:`All ${context.name.toLowerCase()} tools`,desc:context.description},...context.links.filter(i=>i.href!==path).map(i=>({href:i.href,title:i.label,desc:toolCatalog.find(t=>t.href===i.href)?.description ?? 'Open free tool'})),{href:'/tools/',title:'All business tools',desc:'Search and browse the complete toolbox.'}]
+    : everydayLinks.filter(i=>i.href!==path).map(i=>({href:i.href,title:i.label,desc:toolCatalog.find(t=>t.href===i.href)?.description ?? 'Open free tool'})).concat([{href:'/tools/',title:'All business tools',desc:'Search and browse by industry.'}]);
+const links = featured;
 ---
 
-<section class="crosslinks" aria-labelledby="xlinks-title">
+<section class="crosslinks" aria-labelledby="xlinks-title" data-contextual-links>
   <div class="container">
     <h2 id="xlinks-title">{heading}</h2>
     <div class="xlinks-grid">

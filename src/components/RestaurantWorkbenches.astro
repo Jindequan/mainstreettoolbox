@@ -1,0 +1,93 @@
+---
+const columns = [
+  {
+    key: 'checklists',
+    eyebrow: 'Shift routines',
+    title: 'Checklists & Templates',
+    blurb: 'Shift-ready opening, closing and kitchen cleaning checklists. Tick them off on a phone, or print a clean sheet for the clipboard.',
+    accent: 'tomato',
+    links: [
+      { label: 'Restaurant Checklist (interactive + PDF)', href: '/restaurant-checklist/', primary: true },
+      { label: 'Opening Checklist', href: '/restaurant-checklist/#opening-checklist' },
+      { label: 'Closing Checklist', href: '/restaurant-checklist/#closing-checklist' },
+      { label: 'Kitchen Cleaning Checklist', href: '/restaurant-checklist/#kitchen-cleaning-checklist' },
+    ],
+  },
+  {
+    key: 'cost',
+    eyebrow: 'Plate & pour cost',
+    title: 'Food & Bar Cost',
+    blurb: 'Know what every plate and every pour really costs — and the price that brings it back into a healthy band.',
+    accent: 'olive',
+    links: [
+      { label: 'Food Cost Calculator', href: '/food-cost-calculator/', primary: true },
+      { label: 'How to Calculate Food Cost (tutorial)', href: '/guides/food-cost-percentage/' },
+      { label: 'Bar Liquor & Pour Cost Calculator', href: '/bar-pour-cost-calculator/' },
+      { label: 'Recipe Cost Calculator', href: '/restaurant/recipe-cost-calculator/' },
+    ],
+  },
+  {
+    key: 'menu',
+    eyebrow: 'Pricing & margin',
+    title: 'Menu & Catering Pricing',
+    blurb: 'Find the dishes that carry the menu, price the next catering job with margin built in, and put it all on paper.',
+    accent: 'tomato',
+    links: [
+      { label: 'Menu Engineering Matrix', href: '/restaurant/menu-engineering-matrix/', primary: true },
+      { label: 'Catering Pricing Calculator', href: '/catering-pricing-calculator/' },
+      { label: 'Menu Pricing Calculator', href: '/restaurant/menu-pricing-calculator/' },
+      { label: 'Menu Maker — printable menus', href: '/menu-maker/' },
+    ],
+  },
+  {
+    key: 'startup',
+    eyebrow: 'Before day one',
+    title: 'Startup & Food Truck',
+    blurb: 'Budget the build-out before you sign a lease or buy a truck — editable line items, live totals and CSV export.',
+    accent: 'olive',
+    links: [
+      { label: 'Restaurant Startup Costs Spreadsheet', href: '/restaurant-startup-costs-spreadsheet/', primary: true },
+      { label: 'How Much Does a Food Truck Cost?', href: '/how-much-does-a-food-truck-cost/' },
+      { label: 'Restaurant Break-Even Calculator', href: '/restaurant/break-even-calculator/' },
+    ],
+  },
+];
+---
+  <section class="section rc-pillars">
+    <div class="container">
+      <div class="section-head">
+        <h2>Restaurant workbenches</h2>
+
+      </div>
+      <div class="pillars">
+        {columns.map((c) => (
+          <article class={`pillar pillar-${c.accent}`}>
+            <span class="pillar-eyebrow">{c.eyebrow}</span>
+            <h3>{c.title}</h3>
+            <p>{c.blurb}</p>
+            <ul>
+              {c.links.map((l) => (
+                <li class={l.primary ? 'is-primary' : ''}>
+                  <a href={l.href}>{l.label}{l.primary && <span aria-hidden="true"> →</span>}</a>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+
+<style>
+  .rc-pillars{padding-block:20px}
+  .pillars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .pillar{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--olive);padding:20px;border-radius:var(--r-m)}
+  .pillar-tomato{border-top-color:var(--tomato)}
+  .pillar-eyebrow{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .pillar h3{font-size:1.35rem;margin:6px 0}
+  .pillar p{font-size:.88rem;color:var(--ink-2)}
+  .pillar ul{list-style:none;padding:0;display:grid;gap:8px}
+  .pillar a{font-size:.9rem;font-weight:600}
+  @media(max-width:640px){.pillars{grid-template-columns:1fr}}
+</style>

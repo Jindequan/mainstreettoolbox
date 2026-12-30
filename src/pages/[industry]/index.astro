@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
+import RestaurantWorkbenches from '../../components/RestaurantWorkbenches.astro';
+import RestaurantQuickCost from '../../components/RestaurantQuickCost.astro';
 import { byIndustry, INDUSTRY_META } from '../../tools';
 
 export function getStaticPaths() {
@@ -180,6 +182,7 @@ const breadcrumbSchema = {
     <div class="industry-hero-bg" style={`background-image:linear-gradient(rgba(250,247,240,.82), rgba(250,247,240,.06)), url('${heroImg}')`}></div>
     <section class="section" style="padding-bottom:20px">
       <div class="container">
+        <p class="crumbs"><a href="/">Home</a> / <a href="/#industries">Industries</a> / {meta.name}</p>
         <span class="eyebrow">{meta.name}</span>
         <h1 style="font-size:var(--fs-800);margin:12px 0 6px">{hubSeo.heading}</h1>
         <p style="color:var(--ink-2);max-width:38rem">{tools.length} tools that answer the questions you actually face — pricing, costs, quotes and margins. Type your numbers, get the answer.</p>
@@ -187,6 +190,7 @@ const breadcrumbSchema = {
     </section>
   </div>
 
+  {industry === 'restaurant' && <><RestaurantWorkbenches /><RestaurantQuickCost /></>}
   <section class="section" style="padding-top:12px">
     <div class="container">
       <div class="most-list">
@@ -230,6 +234,7 @@ const breadcrumbSchema = {
             <span class="use">free · no signup</span>
           </a>
         )}
+        {industry === 'retail' && <a class="most-row" href="/tools/thermal-label-print-test/"><b>4×6 Thermal Label Print Test</b><span class="tag" style="border:none;background:none;padding:0">exact-size shipping label PDF and physical scaling diagnosis</span><span class="use">free · no signup</span></a>}
         {industry === 'retail' && (
           <a class="most-row" href="/tools/amazon-fba-box-content-converter/">
             <b>Amazon FBA Box Content Converter</b><span class="tag" style="border:none;background:none;padding:0">supplier packing list to Amazon shipment spreadsheet</span>
@@ -296,5 +301,5 @@ const breadcrumbSchema = {
     <p>Every tool here runs in your browser — no account, nothing stored on our servers. If you run a {meta.name.toLowerCase()} business and want a tool we haven't built yet, <a href="/feedback/">tell us what you'd need</a> — early input goes straight into the build list.</p>
   </section>
 
-  {industry !== 'restaurant' && <RestaurantCrossLinks />}
+  <RestaurantCrossLinks />
 </BaseLayout>
