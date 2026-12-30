@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServicePrompt from '../../components/ServicePrompt.astro';
+---
+<BaseLayout title="Free Contractor Job Cost & Quote vs. Actual Worksheet | Main Street Toolbox" description="Compare estimated labor and material costs with actual job costs in an editable Excel worksheet. Use your own rates, then improve your next quote." path="/construction/quote-vs-actual/">
+  <main class="container section">
+    <p class="crumbs"><a href="/construction/">Construction tools</a> / Quote vs. actual</p>
+    <span class="eyebrow">Free spreadsheet · No signup</span>
+    <h1>Did the job actually make money?</h1>
+    <p class="intro">Plan a job with your own labor and material costs. After it is complete, compare estimated and actual costs to see what needs to change in your next quote, without buying another accounting system.</p>
+    <section class="download-card" aria-labelledby="download-title">
+      <div>
+        <h2 id="download-title">Contractor quote vs. actual worksheet</h2>
+        <p>Editable Excel workbook with a blank job sheet, a fictional worked example and instructions. Includes task-level labor hours, materials, travel, cost variance and margin.</p>
+        <a class="btn btn-primary" href="/templates/contractor-quote-vs-actual.xlsx" download>Download free Excel worksheet ↓</a>
+        <p class="small">Works in Excel or LibreOffice. Your file and numbers stay with you.</p>
+      </div>
+      <div class="example">
+        <span class="eyebrow">Illustration only</span>
+        <dl>
+          <dt>Estimated direct cost</dt><dd>$470.00</dd>
+          <dt>Planned quote</dt><dd>$587.50</dd>
+          <dt>Actual direct cost</dt><dd>$535.00</dd>
+          <dt>Remaining contribution</dt><dd>$52.50 (8.94%)</dd>
+        </dl>
+        <p class="small">Fictional figures, before any unentered overhead or taxes.</p>
+      </div>
+    </section>
+    <section class="how">
+      <h2>Use it on one completed job first</h2>
+      <ol>
+        <li><b>Break down the quote.</b> Enter confirmed tasks, hours, your labor cost per hour, materials, mileage and relevant overhead.</li>
+        <li><b>Choose a target margin.</b> Review the calculated price; don't confuse margin with markup. Add applicable tax, buffer and scope notes separately.</li>
+        <li><b>Record what actually happened.</b> After the job, record real hours and receipts using the same task names.</li>
+        <li><b>Review overruns.</b> Compare the rows to see where the next estimate needs adjustment. Transfer the reviewed price to your usual quote or accounting tool.</li>
+      </ol>
+      <p>AI can help organize site notes into tasks, but don't let it invent rates, quantities, tax treatment or construction requirements. Use your own confirmed records.</p>
+      <p><a href="/estimate-generator/">Create a client-ready estimate →</a></p>
+    </section>
+    <ServicePrompt kind="data" />
+    <p><a href="/feedback/?tool=contractor-quote-vs-actual">Tell us what this worksheet is missing →</a></p>
+  </main>
+</BaseLayout>
+<style>
+  .crumbs{margin-bottom:14px}.intro{max-width:47rem;color:var(--ink-2);font-size:1.08rem;margin:14px 0 26px}
+  h1{font-size:var(--fs-800);margin-top:10px}
+  .download-card{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:24px}
+  .download-card h2,.how h2{font-size:var(--fs-700)}.download-card p{margin:12px 0 16px;max-width:38rem}.small{font-size:var(--fs-400);color:var(--ink-2)}
+  .example{background:var(--paper-2);border-radius:var(--r-m);padding:18px}.example dl{display:grid;grid-template-columns:1fr auto;gap:12px;margin-block:12px}.example dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}.example dt{color:var(--ink-2)}
+  .how{max-width:48rem;margin-top:30px}.how li{margin-bottom:10px}.how p{margin-block:14px}.btn{white-space:normal;height:auto;min-height:44px;padding:12px 16px}
+  @media(max-width:720px){.download-card{grid-template-columns:1fr;padding:18px}.btn{width:100%}.example dl{gap:8px}}
+</style>

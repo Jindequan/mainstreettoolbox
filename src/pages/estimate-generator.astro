@@ -180,6 +180,14 @@ const faqSchema = {
       </div>
     </section>
   </main>
+  <section class="container worksheet-companion" style="margin-top:22px">
+    <div class="card" style="padding:18px">
+      <span class="eyebrow">After the job</span>
+      <h2 style="font-size:var(--fs-700);margin:8px 0">Compare your estimate against actual costs</h2>
+      <p style="color:var(--ink-2);margin-bottom:10px">Use the free companion workbook to record task-level labor, actual materials and margin. No signup or accounting connection.</p>
+      <a href="/construction/quote-vs-actual/">Get the editable worksheet →</a>
+    </div>
+  </section>
   <div class="container"><ServicePrompt kind="data" /></div>
 
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
@@ -280,7 +288,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--green); box-sha
 
 /* ── Print: only the document, on white US Letter ── */
 @media print {
-  :global(nav), :global(footer), .tool-hero, .app-editor, .preview-tag, .guide { display: none !important; }
+  :global(nav), :global(footer), .tool-hero, .app-editor, .preview-tag, .guide, .worksheet-companion { display: none !important; }
   body { background: #fff !important; }
   .app-grid { display: block; }
   .app-preview { position: static; }

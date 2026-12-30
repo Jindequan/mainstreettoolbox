@@ -10,7 +10,11 @@ const nonRestaurant = Object.entries(INDUSTRY_META).filter(([id, meta]) => id !=
 
 // 未注册进 TOOLS 的手作页（painting-estimate-calculator 无 src/tools 条目）
 const EXTRA_BY_INDUSTRY: Record<string, { name: string; href: string; note: string }[]> = {
+  cleaning: [
+    { name: 'Commercial Cleaning Contract Quote Calculator', href: '/cleaning/commercial-cleaning-contract-quote/', note: 'fixed monthly contract pricing from actual scheduled visits, crew costs and overhead; print or download offline' },
+  ],
   construction: [
+    { name: 'Contractor Quote vs. Actual Worksheet', href: '/construction/quote-vs-actual/', note: 'free editable spreadsheet to track estimated and actual job costs, variance and margin' },
     { name: 'Painting Cost Calculator', href: '/construction/painting-estimate-calculator/', note: 'three-tier interior & exterior painting estimate with labor, materials and a printable quote' },
   ],
 };

@@ -246,6 +246,26 @@ const breadcrumbSchema = {
     </div>
   </section>
 
+  {industry === 'cleaning' && (
+    <section class="container" style="padding-bottom:24px">
+      <div class="card" style="padding:20px">
+        <span class="eyebrow">Recurring commercial contracts</span>
+        <h2 style="font-size:var(--fs-700);margin-top:8px">Quote the full calendar year, not four weeks per month</h2>
+        <p style="color:var(--ink-2);margin-block:10px">Use actual scheduled visits, your crew costs and overhead to price a recurring contract. Print a client quote or save an offline copy.</p>
+        <a href="/cleaning/commercial-cleaning-contract-quote/" class="btn btn-secondary" style="white-space:normal;height:auto;min-height:44px">Open commercial cleaning quote calculator →</a>
+      </div>
+    </section>
+  )}
+  {industry === 'construction' && (
+    <section class="container" style="padding-bottom:24px">
+      <div class="card" style="padding:20px">
+        <span class="eyebrow">Free editable spreadsheet</span>
+        <h2 style="font-size:var(--fs-700);margin-top:8px">Compare your estimate with actual job costs</h2>
+        <p style="color:var(--ink-2);margin-block:10px">Record task-level hours, materials and travel, then review the margin and cost overruns when the job is done.</p>
+        <a href="/construction/quote-vs-actual/" class="btn btn-secondary" style="white-space:normal;height:auto;min-height:44px">Download quote vs. actual worksheet →</a>
+      </div>
+    </section>
+  )}
   {hub && (
     <section class="container explain" style="padding-top:8px">
       <h2>{hub.question}</h2>
