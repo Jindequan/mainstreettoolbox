@@ -1,6 +1,6 @@
 ---
 import FeedbackLink from '../components/FeedbackLink.astro';
-import ServicePrompt from '../components/ServicePrompt.astro';
+import { inquiry } from '../data/website-service';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RestaurantCrossLinks from '../components/RestaurantCrossLinks.astro';
 
@@ -180,6 +180,25 @@ const faqSchema = {
       </div>
     </section>
   </main>
+  <section class="container worksheet-companion" id="quote-calculator" aria-labelledby="quote-calculator-heading">
+    <div class="card quote-download">
+      <div class="quote-download-copy">
+        <span class="eyebrow">Free Excel template</span>
+        <h2 id="quote-calculator-heading">Price a job before you send the estimate</h2>
+        <p>Enter labor, materials, travel, overhead and target margin in the editable workbook. It calculates a price and fills a printable estimate with fictional example values to get you started.</p>
+        <div class="quote-download-actions">
+          <a class="btn btn-primary" href="/templates/custom-quote-calculator-demo.xlsx" download>Download Excel (free)</a>
+          <a class="btn btn-secondary" href="/templates/custom-quote-calculator-example.pdf" download>Download PDF example</a>
+        </div>
+        <p class="quote-note">No signup or upload. Adjust the example rates and confirm any applicable tax.</p>
+      </div>
+      <div class="quote-download-help">
+        <h3>Want it tailored to your business?</h3>
+        <p>We can adapt the workbook to your own pricing rules and branding. Scope and price agreed before work.</p>
+        <a href={inquiry('Custom quote calculator', 'I would like to discuss a custom quote calculator.\nMy business: \nPricing rules I need: \nPreferred output: ')}>Ask about a custom calculator →</a>
+      </div>
+    </div>
+  </section>
   <section class="container worksheet-companion" style="margin-top:22px">
     <div class="card" style="padding:18px">
       <span class="eyebrow">After the job</span>
@@ -188,7 +207,6 @@ const faqSchema = {
       <a href="/construction/quote-vs-actual/">Get the editable worksheet →</a>
     </div>
   </section>
-  <div class="container"><ServicePrompt kind="data" /></div>
 
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -285,6 +303,21 @@ input:focus, textarea:focus { outline: none; border-color: var(--green); box-sha
 .faq details { border-bottom: 1px solid var(--line-2); padding: .6rem 0; }
 .faq summary { font-weight: 600; cursor: pointer; }
 .faq p { color: var(--ink-2); margin: .5rem 0 0; }
+
+.quote-download { padding: 20px; margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; }
+.quote-download h2 { margin: 5px 0 8px; font-family: var(--font-display); font-size: var(--fs-700); line-height: 1.2; }
+.quote-download h3 { margin: 0 0 8px; font-size: 1rem; }
+.quote-download p { margin: 0 0 10px; color: var(--ink-2); }
+.quote-download-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
+.quote-download-actions .btn { min-height: 44px; height: auto; white-space: normal; text-align: center; }
+.quote-download .quote-note { font-size: .85rem; margin: 0; }
+.quote-download-help { border-left: 1px solid var(--line); padding-left: 24px; align-self: center; }
+.quote-download-help a { font-weight: 600; color: var(--olive-2); text-decoration: underline; text-underline-offset: 3px; }
+@media(max-width: 620px) {
+  .quote-download { padding: 16px; grid-template-columns: 1fr; gap: 16px; }
+  .quote-download-help { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; }
+  .quote-download-actions .btn { width: 100%; }
+}
 
 /* ── Print: only the document, on white US Letter ── */
 @media print {
