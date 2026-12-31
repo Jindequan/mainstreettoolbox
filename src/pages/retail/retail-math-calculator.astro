@@ -281,14 +281,14 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
     import { beaconUse } from '../../scripts/stats';
 
     const money = (v: number) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const $id = (s: string) => document.getElementById(s) as HTMLInputElement;
-    const num = (el: HTMLInputElement) => { const n = parseFloat(el.value.replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
+    const $id = (s: string) => document.getElementById(s) as HTMLInputElement | HTMLSelectElement;
+    const num = (el: HTMLInputElement | HTMLSelectElement) => { const n = parseFloat(el.value.replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
     let counted = false;
     const countUse = () => { if (!counted) { counted = true; beaconUse('retail-math-calculator'); } };
 
     function calcPrice() {
       const cost = num($id('p-cost'));
-      const mode = ($id('p-mode') as unknown as HTMLSelectElement).value;
+      const mode = $id('p-mode').value;
       const v = num($id('p-val'));
       let price = 0;
       if (mode === 'markup') price = cost * (1 + v / 100);
@@ -364,7 +364,7 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
         `sell-through ${s.pct.toFixed(0)}% · break-even ${($id('b-units') as HTMLElement).textContent} units/mo`;
       try {
         localStorage.setItem('mst-retail-math', JSON.stringify({
-          pc: $id('p-cost').value, pm: ($id('p-mode') as HTMLSelectElement).value, pv: $id('p-val').value,
+          pc: $id('p-cost').value, pm: $id('p-mode').value, pv: $id('p-val').value,
           mc: $id('m-cost').value, mo: $id('m-orig').value, mf: $id('m-off').value,
           sr: $id('s-recv').value, ss: $id('s-sold').value, sw: $id('s-weeks').value,
           bf: $id('b-fixed').value, bp: $id('b-price').value, bc: $id('b-cost').value,
@@ -378,8 +378,8 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
       document.getElementById(id)!.addEventListener('change', () => { countUse(); renderAll(); });
     }
     $id('p-mode').addEventListener('change', () => {
-      ($id('p-val-lbl') as HTMLElement).textContent = ($id('p-mode') as HTMLSelectElement).value === 'markup' ? 'Markup %'
-        : ($id('p-mode') as HTMLSelectElement).value === 'margin' ? 'Margin %' : 'Price $';
+      ($id('p-val-lbl') as HTMLElement).textContent = $id('p-mode').value === 'markup' ? 'Markup %'
+        : $id('p-mode').value === 'margin' ? 'Margin %' : 'Price $';
     });
     document.getElementById('do-print')!.addEventListener('click', () => window.print());
 
@@ -389,8 +389,8 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
       if (d) {
         const map: Record<string, string> = { 'p-cost': d.pc, 'p-mode': d.pm, 'p-val': d.pv, 'm-cost': d.mc, 'm-orig': d.mo, 'm-off': d.mf, 's-recv': d.sr, 's-sold': d.ss, 's-weeks': d.sw, 'b-fixed': d.bf, 'b-price': d.bp, 'b-cost': d.bc };
         for (const [id, v] of Object.entries(map)) if (v !== undefined && v !== null) $id(id).value = v;
-        ($id('p-val-lbl') as HTMLElement).textContent = ($id('p-mode') as HTMLSelectElement).value === 'markup' ? 'Markup %'
-          : ($id('p-mode') as HTMLSelectElement).value === 'margin' ? 'Margin %' : 'Price $';
+        ($id('p-val-lbl') as HTMLElement).textContent = $id('p-mode').value === 'markup' ? 'Markup %'
+          : $id('p-mode').value === 'margin' ? 'Margin %' : 'Price $';
       }
     } catch {}
     renderAll();

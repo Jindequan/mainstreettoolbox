@@ -136,4 +136,4 @@ export default {
     { q: 'Does insurance cover windshield replacement?', a: 'Comprehensive coverage usually does, and Florida, Kentucky and South Carolina are zero-deductible glass states — replacement costs $0 there. Elsewhere your deductible applies, so under ~$500 it is usually cheaper to pay cash. Aggregator quote sites sell your details to three shops; the published band is free.' },
   ],
   related: [],
-} as RegisteredTool;
+} satisfies RegisteredTool;

@@ -2,18 +2,20 @@
 import ServicePrompt from '../../components/ServicePrompt.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
+
+const SQFT_PER_ACRE = 43560;
 ---
 <BaseLayout
-  title="Lawn Mowing Pricing Calculator for Lawn Pros"
-  description="Set lawn mowing rates by lot size, terrain and frequency. Calculate per-visit, monthly and seasonal prices for your lawn care business. Free, no signup."
+  title="Lawn Mowing Cost Calculator for Lawn Pros"
+  description="Calculate lawn mowing quotes by lot size, terrain and frequency, with per-visit and per-acre equivalent rates. Free, no signup."
   path="/lawn/lawn-mowing-price-calculator/"
 >
   <div class="industry-hero">
     <div class="industry-hero-bg" style="background-image:linear-gradient(rgba(250,247,240,.85), rgba(250,247,240,.06)), url('/images/lawn.jpg')"></div>
     <div class="container head">
       <p class="crumbs"><a href="/">Home</a> / <a href="/lawn/">Lawn Care</a> / <b style="color:var(--ink)">Lawn Mowing Cost Calculator</b></p>
-      <h1>Lawn Mowing Pricing Calculator for Lawn Pros</h1>
-      <p class="sub">Size, terrain, frequency — get the price per mow, per month and per season against what crews actually book in 2026. Free, no signup.</p>
+      <h1>Lawn Mowing Cost Calculator for Lawn Pros</h1>
+      <p class="sub">Enter the lawn size, terrain and mowing frequency for a per-mow quote, monthly and seasonal totals, and a per-acre equivalent. Free, no signup.</p>
     </div>
   </div>
 
@@ -28,12 +30,12 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
         </div>
         <div class="acres" id="acres-out">≈ 0.14 acres</div>
       </div>
-      <div class="size-chips">
+      <div class="size-chips" data-sqft-per-acre={SQFT_PER_ACRE}>
         <button class="schip" data-sqft="4000" type="button">Small · 4k</button>
         <button class="schip" data-sqft="6000" type="button">Medium · 6k</button>
         <button class="schip" data-sqft="12000" type="button">Large · 12k</button>
-        <button class="schip" data-sqft="21780" type="button">½ acre</button>
-        <button class="schip" data-sqft="43560" type="button">1 acre</button>
+        <button class="schip" data-sqft={SQFT_PER_ACRE / 2} type="button">½ acre</button>
+        <button class="schip" data-sqft={SQFT_PER_ACRE} type="button">1 acre</button>
       </div>
 
       <h2 class="step-lbl"><span>2</span> Terrain</h2>
@@ -68,6 +70,7 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
           <span>Per month <b>$173.20 (weekly)</b></span>
           <span>Per season (8 months) <b>$1,385.60</b></span>
           <span>Rate <b>$0.007 / sq ft</b></span>
+          <span>Per-acre equivalent <b>$290.40 / acre</b></span>
         </div>
         <div class="gauge">
           <div class="gauge-scale" aria-hidden="true">
@@ -79,8 +82,9 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
         <div class="verdict info" data-level="info"><span>ℹ</span> <span id="r-verdict">$40 per mow sits inside the typical $30–85 residential band.</span></div>
         <div class="actions">
           <button class="act primary" id="do-copy" type="button">Copy quote</button>
-          <a class="act" href="/lawn/lawn-care-estimate-generator/">Make it an estimate →</a>
+          <a class="act" href="/lawn/lawn-care-estimate-generator/">Open estimate generator →</a>
         </div>
+        <p class="fineprint">The generator opens a sample or saved estimate. Enter this quote manually, or copy it first.</p>
         <p class="fineprint">2026 residential band: $30–85 per mow, about $50 average. Wide-open acreage prices per acre ($60–100 weekly); obstacles and gates push any lot up a tier.</p>
       </div>
     </aside>
@@ -102,6 +106,11 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
     </table>
 
     <h2>How to price a mowing job</h2>
+    <p>For an acreage quote, choose ½ acre or 1 acre, or enter the grass area in square feet
+    ({SQFT_PER_ACRE.toLocaleString('en-US')} sq ft per acre). The per-acre equivalent divides the per-mow quote by the acreage,
+    so it includes the base charge and selected terrain and frequency. Small lots can show a high
+    equivalent because the base charge is spread over less land. The $60–100 weekly market reference
+    above is for open acreage and is not the calculator's per-acre equivalent.</p>
     <p>Start with a <b>base that pays the truck</b> — loading, drive time, unloading, roughly $20–30 no matter
     the lawn. Add the area at <b>about ¼¢ per square foot</b> for flat ground, then let terrain push it:
     slopes and fence lines cost 15–30% more time. Weekly clients pay the base rate; every-2-weeks cuts come
@@ -117,8 +126,9 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
     recurring price.</p>
 
     <h2>Turn the number into paperwork</h2>
-    <p>The <a href="/lawn/lawn-care-estimate-generator/">Lawn Care Estimate Generator</a> turns this price into a
-    one-page estimate with service lines, the monthly total and signature lines — free and printable. Pricing
+    <p>Open the <a href="/lawn/lawn-care-estimate-generator/">Lawn Care Estimate Generator</a> to enter this price
+    in a one-page estimate with service lines, the monthly total and signature lines. It opens a sample or saved
+    estimate and does not import this quote automatically. Pricing
     your own hour first? The <a href="/construction/contractor-hourly-rate-calculator/">Contractor Hourly Rate
     Calculator</a> works backward from the income you need. Quoting mulch beds while you're on site? The
     <a href="/lawn/mulch-calculator/">Mulch Calculator</a> gives bags and yards on the spot.</p>
@@ -234,7 +244,8 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
     .quote .verdict.info { background: var(--paper-2); color: var(--ink-2); }
     .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
     .act {
-      flex: 1; min-width: 130px; height: 46px; border-radius: var(--r-s); cursor: pointer;
+      flex: 1 1 130px; min-width: 0; min-height: 46px; height: auto; padding: 8px;
+      text-align: center; border-radius: var(--r-s); cursor: pointer;
       border: 1.5px solid var(--line-2); background: var(--card); color: var(--ink); font: 600 14px "Inter";
       display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
     }
@@ -253,6 +264,7 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
     import { beaconUse } from '../../scripts/stats';
 
     const money = (v: number) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const SQFT_PER_ACRE = Number(document.querySelector<HTMLElement>('.size-chips')!.dataset.sqftPerAcre);
     const BASE = 25, RATE = 0.0025;
     const TERRAIN_MULT: Record<string, number> = { flat: 1, slope: 1.15, steep: 1.3 };
     const TERRAIN_NAME: Record<string, string> = { flat: 'flat', slope: 'some slopes', steep: 'steep & obstacles' };
@@ -273,12 +285,13 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
       const monthly = perVisit * (FREQ_VISITS[state.freq] ?? 1);
 
       document.getElementById('job-line')!.textContent =
-        `${(sqft / 43560).toFixed(2)} acres · ${TERRAIN_NAME[state.terrain]} · ${FREQ_NAME[state.freq]}`;
+        `${(sqft / SQFT_PER_ACRE).toFixed(2)} acres · ${TERRAIN_NAME[state.terrain]} · ${FREQ_NAME[state.freq]}`;
       document.getElementById('r-visit')!.textContent = '$' + fmtInt(perVisit);
       (document.getElementById('r-subs') as HTMLElement).innerHTML =
         `<span>Per month <b>${money(monthly)}${state.freq !== 'onetime' ? ` (${state.freq})` : ''}</b></span>` +
         `<span>Per season (8 months) <b>${money(monthly * 8)}</b></span>` +
-        `<span>Rate <b>$${(perVisit / sqft).toFixed(3)} / sq ft</b></span>`;
+        `<span>Rate <b>$${(perVisit / sqft).toFixed(3)} / sq ft</b></span>` +
+        `<span>Per-acre equivalent <b>${money(perVisit / (sqft / SQFT_PER_ACRE))} / acre</b></span>`;
 
       const pct = Math.min(100, Math.max(0, ((perVisit - 20) / (150 - 20)) * 100));
       (document.getElementById('g-marker') as HTMLElement).style.left = `calc(${pct}% - 2px)`;
@@ -288,7 +301,7 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
       else if (perVisit > 120) { v.textContent = `${'$' + fmtInt(perVisit)} is above the common band — fine for estates, a hard sell for standard lots.`; }
       else { v.textContent = `${'$' + fmtInt(perVisit)} per mow sits inside the typical $30–85 residential band.`; }
 
-      document.getElementById('acres-out')!.textContent = `≈ ${(sqft / 43560).toFixed(2)} acres`;
+      document.getElementById('acres-out')!.textContent = `≈ ${(sqft / SQFT_PER_ACRE).toFixed(2)} acres`;
       document.querySelectorAll<HTMLElement>('.terrain-chips .chip').forEach((c) =>
         c.setAttribute('aria-pressed', String(c.dataset.terrain === state.terrain)));
       document.querySelectorAll<HTMLElement>('.freq-seg .seg').forEach((s) =>

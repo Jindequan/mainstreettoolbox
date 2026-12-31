@@ -39,9 +39,9 @@ export default {
     },
   },
   compute: (values, rows, p) => {
-    const target = clamp(num((values as Record<string, unknown>).target), 5, 90) / 100;
+    const target = clamp(num(values.target), 5, 90) / 100;
     const dishes = (rows ?? []).map((r) => {
-      const price = num(r.price as number), cost = num(r.cost as number);
+      const price = num(r.price), cost = num(r.cost);
       return { name: String(r.dish ?? ''), price, cost, pct: price > 0 && cost > 0 ? (cost / price) * 100 : null, margin: price > 0 ? price - cost : null };
     });
     const withPct = dishes.filter((d) => d.pct !== null);

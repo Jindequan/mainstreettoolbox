@@ -3,6 +3,7 @@
 import { bySlug } from '../tools';
 import type { EngineResult } from '../lib/types';
 import { beaconUse } from './stats';
+import { isPrivateSnowField, isSnowCostMode, SNOW_COST_FIELDS } from '../tools/snow-removal-pricing-calculator/cost';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string): T | null => document.querySelector<T>(sel);
 
@@ -24,7 +25,7 @@ function parseMidAmount(text: string): number {
   return Math.round(((nums[0] + nums[1]) / 2) * 100) / 100;
 }
 
-function bindEstimateHandoff(slug: string, toolName: string, getLatestResult: () => EngineResult): void {
+function bindEstimateHandoff(slug: string, toolName: string, getLatestResult: () => EngineResult, isPrivateQuote: () => boolean): void {
   const box = document.querySelector<HTMLElement>('[data-estimate-handoff]');
   const btn = document.querySelector<HTMLAnchorElement>('[data-estimate-cta]');
   if (!box || !btn || !ESTIMATE_HANDOFF_SLUGS.has(slug)) return;
@@ -32,15 +33,21 @@ function bindEstimateHandoff(slug: string, toolName: string, getLatestResult: ()
 
   btn.addEventListener('click', (e) => {
     const res = getLatestResult();
+    if (isPrivateQuote() && !res.primary.value.startsWith('$')) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     const unitPrice = parseMidAmount(res.primary.value);
-    const detail = [res.primary.value, ...(res.secondary ?? []).slice(0, 2).map((s) => `${s.label}: ${s.value}`)].join(' · ');
+    const detail = isPrivateQuote() ? 'Snow removal service · per visit'
+      : [res.primary.value, ...(res.secondary ?? []).slice(0, 2).map((s) => `${s.label}: ${s.value}`)].join(' · ');
     try {
       const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : {};
       const lines = Array.isArray(parsed.lines) ? parsed.lines : [];
       const newLine = {
         id: `q_${Date.now().toString(36)}`,
-        desc: toolName,
+        desc: isPrivateQuote() ? 'Snow removal service' : toolName,
         note: detail,
         qty: 1,
         price: unitPrice,
@@ -49,7 +56,9 @@ function bindEstimateHandoff(slug: string, toolName: string, getLatestResult: ()
       parsed.lines = hasMeaningfulLine ? [newLine, ...lines] : [newLine];
       localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(parsed));
     } catch {
-      // ignore storage errors in restricted browsing modes
+      e.preventDefault();
+      const note = box.querySelector('.estimate-handoff-note');
+      if (note) note.textContent = 'Could not save the quote. Enable browser storage or copy the price manually.';
     }
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   });
@@ -160,15 +169,43 @@ if (bootEl) {
     let counted = false;
     const recalc = (userTriggered = false) => {
       const { values, rows } = collect();
-      render(compute(values, rows, params));
+      const result = compute(values, rows, params);
+      render(result);
+      if (slug === 'snow-removal-pricing-calculator') {
+        const costMode = isSnowCostMode(slug, values);
+        const invalid = costMode && !result.primary.value.startsWith('$');
+        document.querySelectorAll<HTMLElement>('[data-field]').forEach((el) => {
+          const field = el.closest<HTMLElement>('.field');
+          if (field && SNOW_COST_FIELDS.has(el.dataset.field!)) field.hidden = !costMode;
+          if (field && ['size', 'hours'].includes(el.dataset.field!)) field.hidden = costMode;
+        });
+        $('.result-card .result-lbl')!.textContent = result.primary.label;
+        $('[data-copy-label]')!.textContent = costMode ? 'Copy price' : 'Copy link';
+        $('#r-secondary')?.classList.toggle('snow-cost-private', costMode);
+        const cta = document.querySelector<HTMLElement>('[data-estimate-cta]');
+        cta?.setAttribute('aria-disabled', String(invalid));
+        document.body.classList.toggle('snow-cost-invalid', invalid);
+        document.querySelectorAll<HTMLButtonElement>('[data-act="print"], [data-act="email"], [data-act="copy"]').forEach((btn) => {
+          btn.disabled = invalid;
+        });
+      }
       saveDraft();
       // "使用"语义：用户改动输入并得到结果 —— 每会话记一次
-      if (userTriggered && !counted) { counted = true; beaconUse(slug); }
+      if (userTriggered && !counted && !(isSnowCostMode(slug, values) && result.verdict.level === 'bad')) {
+        counted = true;
+        beaconUse(slug);
+      }
     };
     const debounced = () => {
       clearTimeout(timer);
       timer = setTimeout(() => recalc(true), 150);
     };
+
+    if (slug === 'snow-removal-pricing-calculator') {
+      const printStyle = document.createElement('style');
+      printStyle.textContent = '@media print { .snow-cost-private, .snow-cost-invalid .result-card { display: none !important; } }';
+      document.head.appendChild(printStyle);
+    }
 
     form.addEventListener('input', (e) => {
       const t = e.target as HTMLElement;
@@ -177,8 +214,13 @@ if (bootEl) {
         const lbl = document.getElementById('v-' + slider.dataset.field);
         if (lbl) lbl.textContent = slider.value + (slider.dataset.unit ?? '%');
       }
-      debounced();
+      // Private cost results must never remain visible after a mode change.
+      if (slug === 'snow-removal-pricing-calculator') recalc(true);
+      else debounced();
     });
+    if (slug === 'snow-removal-pricing-calculator') {
+      form.addEventListener('change', () => recalc(true));
+    }
 
     const addBtn = $('#add-row');
     if (addBtn) {
@@ -208,6 +250,7 @@ if (bootEl) {
     const serialize = (): string => {
       const p = new URLSearchParams();
       document.querySelectorAll<HTMLInputElement>('[data-field]').forEach((el) => {
+        if (isPrivateSnowField(slug, el.dataset.field!, el.value)) return;
         if (el.value !== '') p.set('f.' + el.dataset.field!, el.value);
       });
       document.querySelectorAll<HTMLElement>('[data-rows] [data-row]').forEach((row, i) => {
@@ -245,10 +288,12 @@ if (bootEl) {
         });
         return;
       }
-      const fromUrl = Array.from(p.keys()).length > 0;
+      const fromUrl = slug === 'snow-removal-pricing-calculator'
+        ? tool.fields.some(field => p.has('f.' + field.id) && !isPrivateSnowField(slug, field.id, p.get('f.' + field.id)!))
+        : Array.from(p.keys()).length > 0;
       document.querySelectorAll<HTMLInputElement>('[data-field]').forEach((el) => {
         const key = 'f.' + el.dataset.field!;
-        if (p.has(key)) el.value = p.get(key)!;
+        if (p.has(key) && !isPrivateSnowField(slug, el.dataset.field!, p.get(key)!)) el.value = p.get(key)!;
       });
       if (!fromUrl) {
         const draft = localStorage.getItem('mst-draft-' + slug);
@@ -269,10 +314,26 @@ if (bootEl) {
     };
 
     const copyBtn = document.querySelector<HTMLElement>('[data-act="copy"]');
-    copyBtn?.addEventListener('click', () => {
-      const url = location.pathname + (serialize() ? '?' + serialize() : '');
-      history.replaceState(null, '', url);
-      navigator.clipboard?.writeText(location.origin + url).catch(() => {});
+    copyBtn?.addEventListener('click', async () => {
+      const { values, rows } = collect();
+      const priceOnly = isSnowCostMode(slug, values);
+      let text: string;
+      if (priceOnly) {
+        const result = compute(values, rows, params);
+        if (result.verdict.level === 'bad') return;
+        text = 'Snow removal service · ' + result.primary.value;
+      } else {
+        const query = serialize();
+        const url = location.pathname + (query ? '?' + query : '');
+        history.replaceState(null, '', url);
+        text = location.origin + url;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        window.prompt(priceOnly ? 'Copy this price' : 'Copy this link', text);
+        return;
+      }
       const svg = copyBtn.querySelector('svg');
       if (svg) svg.outerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>';
     });
@@ -281,6 +342,12 @@ if (bootEl) {
     emailBtn?.addEventListener('click', () => {
       const { values, rows } = collect();
       const res = compute(values, rows, params);
+      if (isSnowCostMode(slug, values)) {
+        if (!res.primary.value.startsWith('$')) return;
+        const body = ['Snow removal service', res.primary.value, '', '— Main Street Toolbox (' + location.origin + location.pathname + ')'].join('\n');
+        location.href = `mailto:?subject=${encodeURIComponent('Snow removal quote')}&body=${encodeURIComponent(body)}`;
+        return;
+      }
       const body = [
         `${document.title}`,
         '',
@@ -312,8 +379,9 @@ if (bootEl) {
         const prev = localStorage.getItem(draftKey);
         if (prev) existing = JSON.parse(prev) as Record<string, unknown>;
       } catch { /* ignore */ }
-      const itemDesc = `${tool!.name} — ${rawRange}`;
-      const itemNote = (res.secondary ?? []).slice(0, 2).map((s) => `${s.label}: ${s.value}`).join(' · ');
+      const itemDesc = isSnowCostMode(slug, values) ? 'Snow removal service' : `${tool!.name} — ${rawRange}`;
+      const itemNote = isSnowCostMode(slug, values) ? 'Snow removal service · per visit'
+        : (res.secondary ?? []).slice(0, 2).map((s) => `${s.label}: ${s.value}`).join(' · ');
       const nextDraft = {
         trade,
         biz: (existing?.biz as Record<string, string>) ?? { name: '', phone: '', email: '', address: '', logo: '' },
@@ -343,10 +411,14 @@ if (bootEl) {
     });
 
     const estLink = document.querySelector<HTMLAnchorElement>('#to-estimate-gen');
-    estLink?.addEventListener('click', () => {
+    estLink?.addEventListener('click', (e) => {
       try {
         const { values, rows } = collect();
         const res = compute(values, rows, params);
+        if (isSnowCostMode(slug, values) && !res.primary.value.startsWith('$')) {
+          e.preventDefault();
+          return;
+        }
         const nums = Array.from(res.primary.value.matchAll(/\$([0-9,]+(?:\.[0-9]+)?)/g))
           .map((m) => parseFloat(m[1].replace(/,/g, '')))
           .filter((n) => Number.isFinite(n) && n > 0);
@@ -358,7 +430,7 @@ if (bootEl) {
         const existing = existingRaw ? JSON.parse(existingRaw) : null;
         const newLine = {
           id: 't' + Date.now().toString(36),
-          desc: tool!.name,
+          desc: isSnowCostMode(slug, values) ? 'Snow removal service' : tool!.name,
           note: res.primary.value,
           qty: 1,
           price: midPrice,
@@ -387,7 +459,7 @@ if (bootEl) {
     bindEstimateHandoff(slug, tool?.name ?? document.title, () => {
       const { values, rows } = collect();
       return compute(values, rows, params);
-    });
+    }, () => isSnowCostMode(slug, collect().values));
     restore();
     recalc();
   }

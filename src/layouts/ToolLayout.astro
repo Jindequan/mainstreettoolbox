@@ -7,6 +7,7 @@ import BaseLayout from './BaseLayout.astro';
 import RestaurantCrossLinks from '../components/RestaurantCrossLinks.astro';
 import type { RegisteredTool } from '../lib/types';
 import { defaultValues, TOOLS } from '../tools';
+import { SNOW_COST_FIELDS } from '../tools/snow-removal-pricing-calculator/cost';
 
 interface Props { tool: RegisteredTool; }
 const { tool } = Astro.props;
@@ -119,7 +120,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
       )}
 
       {tool.fields.map((f) => (
-        <div class="field" style={f.kind === 'slider' ? 'margin-top:22px' : ''}>
+        <div class="field" hidden={tool.slug === 'snow-removal-pricing-calculator' && SNOW_COST_FIELDS.has(f.id)} style={f.kind === 'slider' ? 'margin-top:22px' : ''}>
           {f.kind === 'slider' ? (
             <>
               <div class="slider-head">
@@ -200,7 +201,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
         </button>
         <button class="action" type="button" data-act="copy">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-          Copy link
+          <span data-copy-label>Copy link</span>
         </button>
       </div>
       <FeedbackLink tool={tool.slug} />

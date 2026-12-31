@@ -1,5 +1,6 @@
 import type { RegisteredTool } from '../../lib/types';
 import { clamp, money, num } from '../../lib/types';
+import { snowCostQuote } from './cost';
 
 // 基准来源见 docs/benchmarks-snow-removal.md（2026-09-13，10 来源交叉）。
 // 只用 ≥2 一致来源的区间；坡度乘数与 per-inch 附加无一致来源，不进计算（FAQ 提及）。
@@ -18,6 +19,7 @@ export default {
         { value: 'push', label: 'Per push (per visit)' },
         { value: 'seasonal', label: 'Seasonal contract' },
         { value: 'hourly', label: 'Hourly (one-offs, shoveling)' },
+        { value: 'cost', label: 'My costs (minimum quote)' },
       ],
     },
     {
@@ -29,6 +31,12 @@ export default {
       ],
     },
     { id: 'hours', label: 'Hours on site', kind: 'number', default: 2, hint: 'hourly mode only' },
+    { id: 'siteMinutes', label: 'Minutes on site', kind: 'number', default: 90 },
+    { id: 'travelMinutes', label: 'Round-trip travel minutes', kind: 'number', default: 20 },
+    { id: 'laborRate', label: 'Hourly labor cost ($)', kind: 'money', default: 25 },
+    { id: 'materials', label: 'Materials per visit ($)', kind: 'money', default: 8 },
+    { id: 'otherCosts', label: 'Other costs per visit ($)', kind: 'money', default: 0 },
+    { id: 'targetMargin', label: 'Target gross margin (%)', kind: 'number', default: 30 },
   ],
   params: {
     primaryLabel: 'Suggested quote',
@@ -38,6 +46,7 @@ export default {
     },
   },
   compute: (values, _rows, p) => {
+    if (values.mode === 'cost') return snowCostQuote(values);
     // 住宅 per-push 三档（Thumbtack/CrewNest/LawnLove/Jobber 交叉）
     const push: Record<string, { lo: number; hi: number }> = {
       small: { lo: 30, hi: 40 },
@@ -71,6 +80,10 @@ export default {
     };
   },
   explain: `
+    <h3>Build a quote from your own costs</h3>
+    <p>Select My costs to enter on-site and round-trip time, hourly labor cost, materials and other costs
+    for one visit. The minimum quote is total cost divided by one minus your target gross margin,
+    rounded up to the next cent. This is your individual cost-based quote.</p>
     <h3>How much should I charge per push?</h3>
     <p>By driveway size. A standard <b>1–2 car driveway runs $30–40 per push</b>; a 2–3 car driveway
     <b>$40–60</b>; and long or 3+ car driveways <b>$55–75 or more</b>. Thumbtack's 2026 estimates land a

@@ -26,12 +26,20 @@ const industries = [
   <div class="prose">
     <p class="eyebrow">Done-for-you templates · {updated}</p>
     <h1>Small business price list templates — 10 printable packs</h1>
-    <p class="lead">Stop quoting from memory. Hand every client a clean, professional price list with
-    realistic 2026 US prices already filled in — edit your business name and your prices, print or
-    send. Ten service industries covered, instant download.</p>
+    <p class="lead">Create a printable service price list for your business, or get the ready-made
+      templates with sample prices for ten trades.</p>
+
+    <div class="free-box">
+      <div>
+        <h2>Free price list builder</h2>
+        <p>Edit your business name, services and prices, then print your list. No signup.</p>
+      </div>
+      <a class="btn btn-secondary" href="/salon/service-price-list-builder/">Edit free price list →</a>
+    </div>
 
     <div class="buy-box">
       <div>
+        <p class="formats">Paid template pack</p>
         <p class="price"><span class="amt">${PRICE}</span> <span class="once">one-time · instant download</span></p>
         <p class="formats">10-page print-ready PDF + 10 editable CSV files (Excel / Google Sheets)</p>
       </div>
@@ -112,6 +120,19 @@ const industries = [
 
 <style>
 .lead { font-size: 1.125rem; color: var(--ink-2); }
+.free-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.25rem;
+  flex-wrap: wrap; margin: 1.75rem 0; padding: 1.25rem 1.5rem;
+  border: 1.5px solid var(--green); border-radius: var(--r-m, 12px);
+  background: var(--card);
+}
+.free-box h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
+.free-box p { margin: 0; color: var(--ink-2); }
+.free-box > div, .buy-box > div { min-width: 0; }
+.free-box .btn, .buy-btn {
+  max-width: 100%; min-height: 44px; height: auto; padding: .7rem 1rem;
+  white-space: normal; text-align: center;
+}
 .buy-box {
   display: flex; align-items: center; justify-content: space-between; gap: 1.25rem;
   flex-wrap: wrap; margin: 1.75rem 0; padding: 1.25rem 1.5rem;
@@ -122,14 +143,15 @@ const industries = [
 .amt { font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
 .once { color: var(--ink-2); font-size: .95rem; margin-left: .4rem; }
 .formats { margin: .25rem 0 0; font-size: .9rem; color: var(--ink-2); }
-.buy-btn { height: 52px; padding: 0 26px; font-size: 1.05rem; display: inline-flex; align-items: center; }
+.buy-btn { min-height: 52px; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; }
 .buy-btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .9rem; margin: 1.25rem 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: .9rem; margin: 1.25rem 0; }
 .cell { border: 1.5px solid var(--line-2); border-radius: var(--r-s, 8px); padding: .9rem 1rem; background: var(--card); }
 .cell h3 { margin: 0 0 .25rem; font-size: 1rem; }
 .cell p { margin: 0; font-size: .875rem; color: var(--ink-2); }
 .gallery { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.25rem 0; }
-.gallery img { border: 1.5px solid var(--line-2); border-radius: var(--r-s, 8px); display: block; }
+.gallery a { min-width: 0; max-width: 100%; }
+.gallery img { max-width: 100%; height: auto; border: 1.5px solid var(--line-2); border-radius: var(--r-s, 8px); display: block; }
 .final-cta { text-align: center; margin: 2.5rem 0 1rem; padding: 2rem 1rem; background: var(--card); border: 1.5px solid var(--line-2); border-radius: var(--r-m, 12px); }
 .final-cta h2 { margin-top: 0; }
 .note { color: var(--ink-2); }

@@ -1,8 +1,7 @@
 import type { RegisteredTool } from '../../lib/types';
-import { computeDeadline, type DepositInput, type Slug } from './engine';
+import { computeDeadline, parse, VERIFIED_STATES } from './engine';
 
-// Bespoke 页（src/pages/landlord/security-deposit-refund-calculator.astro）内联同一引擎；
-// 此处 compute 保持同款数学供注册表一致性（engine.test.ts 覆盖两种路径共用逻辑）。
+// Bespoke 页使用内联副本；注册表直接调用 engine.ts，config.test.ts 覆盖注册调用。
 const config = {
   slug: 'security-deposit-refund-calculator',
   industry: 'landlord',
@@ -12,20 +11,45 @@ const config = {
   description: 'Enter your move-out and lease-termination dates to get the legal security-deposit refund deadline for your state, the itemized-statement requirement, and the penalty for missing it — sourced from each state\'s current statute.',
   result: { label: 'Refund deadline' },
   fields: [
-    { id: 'state', label: 'State', kind: 'select', default: 'CA', options: ['CA', 'NY', 'TX', 'FL', 'WA', 'CO', 'AZ', 'WI', 'AL', 'PA', 'IL', 'MA', 'NJ', 'CT', 'OH', 'MI', 'IN', 'MO', 'GA', 'NC', 'SC', 'MN', 'MD', 'VA'] },
+    { id: 'state', label: 'State', kind: 'select', default: 'CA', options: VERIFIED_STATES.map((state) => ({ value: state, label: state })) },
     { id: 'vacate', label: 'Move-out (vacate) date', kind: 'text', default: '2026-07-01' },
     { id: 'termination', label: 'Lease termination date (if different)', kind: 'text', default: '', hint: 'WA / CO / AL / PA / OH / IN / GA / SC take the later of the two' },
+    { id: 'claim', label: 'Florida: landlord intends to claim deductions?', kind: 'select', default: 'no', options: [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }] },
     { id: 'demand', label: 'Tenant written demand date (Arizona / South Carolina)', kind: 'text', default: '' },
   ],
   params: {},
   compute: (values) => {
-    const v = values as Record<string, unknown>;
-    const r = computeDeadline(v.state as Slug, {
-      vacate: String(v.vacate ?? ''),
-      termination: (v.termination as string) || undefined,
-      demand: (v.demand as string) || undefined,
-    } satisfies DepositInput);
-    return { primary: r.deadline, sub: r.daysRule, result: r };
+    const state = VERIFIED_STATES.find((code) => code === values.state);
+    const validDate = (date: string | undefined) => {
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+      const parsed = parse(date);
+      return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+    };
+    if (!state || !validDate(values.vacate) ||
+        (values.termination && !validDate(values.termination)) ||
+        ((state === 'AZ' || state === 'SC') && values.demand && !validDate(values.demand))) {
+      return {
+        primary: { label: 'Refund deadline', value: '—' },
+        verdict: { level: 'info', text: 'Select a state and enter valid dates.' },
+      };
+    }
+    const r = computeDeadline(state, {
+      vacate: values.vacate,
+      termination: values.termination || undefined,
+      demand: state === 'AZ' || state === 'SC' ? values.demand || undefined : undefined,
+      intendsClaim: state === 'FL' && values.claim === 'yes',
+    });
+    return {
+      primary: { label: 'Refund deadline', value: r.noStatute ? 'No statutory deadline' : r.deadline },
+      secondary: [
+        { label: 'Trigger date', value: r.triggerDate },
+        { label: 'Timing rule', value: r.daysRule },
+        { label: 'Itemized statement', value: r.statement },
+        { label: 'Statute', value: r.statuteCite },
+        ...(r.alt ? [{ label: r.alt.label, value: r.alt.date }] : []),
+      ],
+      verdict: { level: 'info', text: r.penalty },
+    };
   },
   explain: `
     <p>Every state sets its own clock for returning a residential security deposit after move-out —

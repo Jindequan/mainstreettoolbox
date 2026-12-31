@@ -353,12 +353,12 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
   <script>
     // Calculator logic
     const inputs = {
-      interior: document.getElementById('p-interior'),
-      exterior: document.getElementById('p-exterior'),
-      rate: document.getElementById('p-rate'),
-      laborInt: document.getElementById('p-labor-int'),
-      laborExt: document.getElementById('p-labor-ext'),
-      material: document.getElementById('p-material')
+      interior: document.querySelector<HTMLInputElement>('#p-interior')!,
+      exterior: document.querySelector<HTMLInputElement>('#p-exterior')!,
+      rate: document.querySelector<HTMLInputElement>('#p-rate')!,
+      laborInt: document.querySelector<HTMLInputElement>('#p-labor-int')!,
+      laborExt: document.querySelector<HTMLInputElement>('#p-labor-ext')!,
+      material: document.querySelector<HTMLInputElement>('#p-material')!
     };
 
     const outputs = {
@@ -380,7 +380,7 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
       const materialRate = parseFloat(inputs.material.value) || 0;
 
       // Mode gates which areas are priced — an unselected area contributes $0 everywhere
-      const mode = document.querySelector('input[name="paintMode"]:checked').value;
+      const mode = document.querySelector<HTMLInputElement>('input[name="paintMode"]:checked')!.value as keyof typeof modeLabels;
       const effInterior = mode === 'exterior' ? 0 : interiorSqft;
       const effExterior = mode === 'interior' ? 0 : exteriorSqft;
 
@@ -439,9 +439,9 @@ import RestaurantCrossLinks from '../../components/RestaurantCrossLinks.astro';
       const modeLabels = { interior: 'Interior only', exterior: 'Exterior only', both: 'Interior + exterior' };
       document.getElementById('es-date').textContent = new Date().toLocaleDateString();
       document.getElementById('es-mode').textContent = modeLabels[mode];
-      document.getElementById('es-interior').textContent = effInterior;
-      document.getElementById('es-exterior').textContent = effExterior;
-      document.getElementById('es-total-area').textContent = effInterior + effExterior;
+      document.getElementById('es-interior').textContent = String(effInterior);
+      document.getElementById('es-exterior').textContent = String(effExterior);
+      document.getElementById('es-total-area').textContent = String(effInterior + effExterior);
       document.getElementById('es-bi').textContent = formatMoney(budgetInteriorWithFees);
       document.getElementById('es-be').textContent = formatMoney(budgetExteriorWithFees);
       document.getElementById('es-b-total').textContent = formatMoney(budgetTotal);

@@ -46,6 +46,8 @@ const ga = import.meta.env.PUBLIC_GA_ID;
     // 加载即追踪请求 + client_storage:none 下仍现 _ga cookie —— 交互前根本不加载脚本，两个问题同时消失）
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    // Astro wraps define:vars in a closure. Other scripts need the same queue.
+    window.gtag = gtag;
     let gaStarted = false;
     const startGa = () => {
       if (gaStarted) return;
@@ -56,7 +58,17 @@ const ga = import.meta.env.PUBLIC_GA_ID;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
       document.head.appendChild(s);
       gtag('js', new Date());
-      gtag('config', gaId, { client_storage: 'none' });
+      const options = { client_storage: 'none' };
+      // Shared tool links can contain customer-entered fields and rows.
+      const hasToolData = url => [...url.searchParams.keys()].some(key => /^(?:f|r\d+)\./.test(key) || key === 'trade');
+      if (hasToolData(new URL(location.href))) {
+        options.page_location = location.origin + location.pathname;
+      }
+      if (document.referrer) {
+        const ref = new URL(document.referrer);
+        if (hasToolData(ref)) options.page_referrer = ref.origin + ref.pathname;
+      }
+      gtag('config', gaId, options);
     };
     const gaEvents = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
     gaEvents.forEach((e) => window.addEventListener(e, startGa, { passive: true }));
@@ -116,6 +128,25 @@ const ga = import.meta.env.PUBLIC_GA_ID;
     </div>
   </footer>
   {ga && <script is:inline>
+    // Only measure intent. Printing can be cancelled and the browser cannot verify PDF saves.
+    const pricingActions = {
+      '/guides/price-list-templates/': ['a[href="/salon/service-price-list-builder/"]', 'price_list_builder_click'],
+      '/salon/service-price-list-builder/': ['[data-act="print"]', 'price_list_print_intent'],
+      '/lawn/lawn-mowing-price-calculator/': ['a[href="/lawn/lawn-care-estimate-generator/"]', 'estimate_link_click'],
+      '/lawn/snow-removal-pricing-calculator/': ['[data-estimate-cta]', 'estimate_link_click'],
+      '/lawn/lawn-care-estimate-generator/': ['#do-print', 'estimate_print_intent'],
+      '/estimate-generator/': ['#printBtn', 'estimate_print_intent'],
+    };
+    const pricingAction = pricingActions[location.pathname];
+    if (pricingAction) {
+      document.addEventListener('click', function (e) {
+        if (!(e.target instanceof Element)) return;
+        const action = e.target.closest(pricingAction[0]);
+        if (!action || action.getAttribute('aria-disabled') === 'true') return;
+        if (typeof gtag !== 'function') return;
+        gtag('event', pricingAction[1], { page_location: location.origin + location.pathname });
+      }, { capture: true, passive: true });
+    }
     // 转化漏斗测量：mailto 点击=咨询意向、/contact 导航=漏斗上沿。
     // GA 懒加载下 gtag() 已同步定义，事件先入 dataLayer 队列，gtag.js 加载后回放。
     document.addEventListener('click', function (e) {
@@ -136,8 +167,7 @@ const ga = import.meta.env.PUBLIC_GA_ID;
       var a = e.target.closest ? e.target.closest('a[href*="ko-fi.com"]') : null;
       if (!a || typeof gtag !== 'function') return;
       var loc = a.closest('footer') ? 'footer' : a.closest('.faq') ? 'faq' : a.closest('.prose') ? 'prose' : 'next_steps';
-      var trade = '';
-      try { trade = new URLSearchParams(location.search).get('trade') || ''; } catch (err) {}
+      var trade = document.querySelector('.chip.active[data-trade]')?.dataset.trade || '';
       gtag('event', 'kofi_cta_click', { link_location: loc, trade: trade, product: a.getAttribute('data-kofi') || 'generic' });
     }, { passive: true });
   </script>}

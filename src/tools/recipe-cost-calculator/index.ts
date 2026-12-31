@@ -41,9 +41,9 @@ export default {
   },
   compute: (values, rows, p) => {
     const ingredients = rows ?? [];
-    const total = ingredients.reduce((s, r) => s + num(r.qty as number) * num(r.unitCost as number), 0);
-    const servings = clamp(num((values as Record<string, unknown>).servings), 1, 500);
-    const target = clamp(num((values as Record<string, unknown>).target), 5, 90) / 100;
+    const total = ingredients.reduce((s, r) => s + num(r.qty) * num(r.unitCost), 0);
+    const servings = clamp(num(values.servings), 1, 500);
+    const target = clamp(num(values.target), 5, 90) / 100;
     const perServing = total / servings;
     const price = target > 0 ? perServing / target : 0;
     return {
