@@ -12,6 +12,7 @@ const description='Plan plant spacing and count for a rectangular or L-shaped ga
   </header>
   <div class="plant-workbench">
     <form id="plant-form" class="plant-card" novalidate>
+      <div class="plant-quick-result"><strong id="plant-quick-count">Calculating…</strong><a id="plant-quick-link" href="#plant-layout" class="btn btn-secondary">View layout <span aria-hidden="true">↓</span></a></div>
       <div class="plant-title"><h2>Garden bed</h2><label class="plant-unit">Units<select id="plant-unit"><option value="cm" selected>cm</option><option value="m">m</option><option value="mm">mm</option><option value="in">inches</option><option value="ft">feet</option></select></label></div>
       <fieldset class="plant-section shape-select"><legend>Bed shape</legend><label class="plant-radio"><input type="radio" name="shape" value="rect" checked/><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="5" y="4" width="30" height="22" rx="1" /></svg><span>Rectangle</span></label><label class="plant-radio"><input type="radio" name="shape" value="l"/><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M5 4H35V15H20V26H5Z"/></svg><span>L-shaped</span></label></fieldset>
       <div class="plant-fields">
@@ -31,13 +32,13 @@ const description='Plan plant spacing and count for a rectangular or L-shaped ga
         <label class="plant-wide">Center to obstacle <span data-unit>(cm)</span><input data-k="clearance" id="obstacle-clearance" inputmode="decimal" value="10"/></label></div></div></div>
       <details class="plant-section buying"><summary>Plants per pack &amp; cost (optional)</summary><div class="plant-fields"><label>Plants per pack<input id="plant-pack-size" inputmode="numeric" placeholder="e.g. 6"/></label><label>Price per pack (USD)<input id="plant-pack-price" inputmode="decimal" placeholder="e.g. 12.00"/></label></div></details>
       <button id="plant-calculate" class="btn btn-primary plant-calculate" type="submit">Calculate layout</button>
-      <div id="plant-error" class="plant-error" role="alert" hidden></div>
+      <div id="plant-error" class="plant-error" role="alert" tabindex="-1" hidden></div>
     </form>
     <section class="plant-output" aria-label="Plant count and layout">
       <div class="plant-card plant-result" aria-live="polite"><div class="plant-title"><div><h2>Your planting plan</h2><div class="plant-total"><strong id="plant-count">—</strong><span>plant centers</span></div></div><span id="plant-pattern-label" class="plant-badge">Staggered</span></div>
         <div class="plant-meta" id="plant-meta"></div><p id="plant-result-message" class="plant-note">Calculate to see the actual positions.</p><div id="plant-pack-output" class="plant-pack-output" hidden></div>
       </div>
-      <div class="plant-card plant-diagram">
+      <div id="plant-layout" class="plant-card plant-diagram" tabindex="-1">
         <div class="plant-title"><div><h2>Bed layout</h2><p class="plant-note" id="plant-dimensions"></p></div><div class="plant-buttons"><button id="plant-csv" class="btn btn-secondary" type="button" disabled>Download CSV</button><button id="plant-print" class="btn btn-secondary" type="button" disabled>Print plan</button></div></div>
         <div class="plant-board"><svg id="plant-board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160" role="group" aria-label="Scale-proportional plot of plant centers"></svg><div id="plant-empty" class="plant-empty" hidden>Enter a valid bed and calculate.</div></div>
         <div class="plant-legend"><span><i class="plant-dot"></i> Plant center</span><span><i class="plant-obstacle-key"></i> Obstacle</span><span><i class="plant-buffer-key"></i> Obstacle clearance</span></div>

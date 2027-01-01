@@ -24,18 +24,19 @@ function readBed():Bed{
  return{width:n('width'),height:n('height'),shape:radio('shape')==='l'?'l':'rect',notchWidth:n('notchWidth'),notchHeight:n('notchHeight'),spacing:n('spacing'),edge:n('edge'),obstacle:input('plant-obstacle-toggle').checked?{x:n('ox'),y:n('oy'),w:n('ow'),h:n('oh')}:undefined,
  obstacleClearance:input('plant-obstacle-toggle').checked?n('clearance'):0,pattern:radio('pattern')==='triangle'?'triangle':'square',direction:by<HTMLSelectElement>('plant-direction').value as Bed['direction']};
 }
+function quickResult(count:string,valid:boolean=true){const link=by<HTMLAnchorElement>('plant-quick-link');by('plant-quick-count').textContent=count;link.setAttribute('href',valid?'#plant-layout':'#plant-error');link.firstChild!.textContent=valid?'View layout ':'Review input ';}
 function setError(msg:string){by('plant-error').textContent=msg;by('plant-error').hidden=!msg}
 function setExport(valid:boolean,points=0){by<HTMLButtonElement>('plant-csv').disabled=!valid||points===0;by<HTMLButtonElement>('plant-print').disabled=!valid;by<HTMLButtonElement>('plant-locate-btn').disabled=!valid||points===0;input('plant-point').disabled=!valid||points===0;document.body.classList.toggle('plant-print-blocked',!valid)}
 function clearResult(msg:string){layout=null;bed=null;selected=0;setExport(false);by('plant-count').textContent='—';by('plant-meta').textContent='';by('plant-result-message').textContent=msg;by('plant-pack-output').hidden=true;by('plant-dimensions').textContent='';by('plant-coordinate').textContent='Select a plant on the plan.';svg.replaceChildren();svg.style.display='none';by('plant-empty').hidden=false}
-function schedule(){clearTimeout(timer);clearResult('Updating layout…');setError('');timer=setTimeout(calculate,100)}
+function schedule(){clearTimeout(timer);clearResult('Updating layout…');quickResult('Updating…');setError('');timer=setTimeout(calculate,100)}
 function calculate(){
  clearTimeout(timer);syncVisibility();setError('');
  try{const b=readBed();const r=calculatePlantLayout(b);bed=b;layout=r;selected=r.points.length?1:0;render();}
- catch(err){clearResult('Enter valid dimensions and spacing to calculate a new plan.');setError(err instanceof Error?err.message:'Could not calculate layout.');}
+ catch(err){clearResult('Enter valid dimensions and spacing to calculate a new plan.');const message=err instanceof Error?err.message:'Could not calculate layout.';setError(message);quickResult(message.includes('5,000')?'Grid too large':'Check inputs',false);}
 }
 function render(){
  if(!bed||!layout)return;const b=bed,r=layout,count=r.points.length;
- by('plant-count').textContent=String(count);by('plant-pattern-label').textContent=b.pattern==='square'?'Square':'Staggered';
+ quickResult(count+' plant'+(count===1?'':'s'));by('plant-count').textContent=String(count);by('plant-pattern-label').textContent=b.pattern==='square'?'Square':'Staggered';
  const meta=[displayLength(b.spacing,unit)+' center spacing',displayLength(b.edge,unit)+' edge clearance',b.pattern==='triangle'?('Rows '+(r.direction==='across'?'across width':'along length')):'Square grid'];if(b.obstacle)meta.push(displayLength(b.obstacleClearance,unit)+' obstacle clearance');
  by('plant-meta').replaceChildren(...meta.map(t=>Object.assign(document.createElement('span'),{textContent:t})));
  by('plant-result-message').textContent=count===0?'No centers fit with the entered clearances and grid anchor.':r.alternatives?'Across: '+r.alternatives.across+' · Along: '+r.alternatives.along+'. Showing the larger of these two grids, not a maximum.':'Positions are counted directly from this grid; other arrangements may differ.';
