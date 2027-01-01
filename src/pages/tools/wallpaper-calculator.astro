@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/wallpaper-calculator.css';
+const title='Wallpaper Calculator with Pattern Repeat & Roll Cut Plan';
+const description='Calculate how many wallpaper rolls you need, with actual roll dimensions, pattern repeat and multiple walls. See a printable cut plan and estimate material cost.';
+---
+<BaseLayout title={title} description={description} path="/tools/wallpaper-calculator/" bodyClass="wallpaper-page" ogImage="">
+<main class="container wp-page" id="main">
+  <header class="wp-heading">
+    <p class="crumbs"><a href="/">Home</a> / <a href="/construction/">Construction &amp; trades</a> / Wallpaper Calculator</p>
+    <h1>Wallpaper Calculator</h1>
+    <p>Work out how many rolls to buy, with a full-strip cut plan for your walls and pattern repeat.</p>
+  </header>
+  <div class="wp-layout">
+    <form id="wp-form" class="wp-card wp-form" novalidate>
+      <div class="wp-title-row">
+        <h2>Wall measurements</h2>
+        <fieldset class="wp-unit"><legend class="wp-sr">Measurement units</legend>
+          <label><input type="radio" name="unit" value="cm" checked/><span>cm</span></label>
+          <label><input type="radio" name="unit" value="in"/><span>in</span></label>
+        </fieldset>
+      </div>
+      <p class="wp-help">Measure the widest and tallest points. Include door and window openings.</p>
+      <div class="wp-wall-list" id="wp-walls">
+        <div class="wp-wall" role="group" aria-label="Wall 1">
+          <div class="wp-wall-head"><strong>Wall 1</strong><button type="button" class="wp-remove" hidden>Remove</button></div>
+          <div class="wp-fields">
+            <label>Width <span class="wp-input"><input name="width" type="number" min="0" step="any" inputmode="decimal" value="320" required data-length/><span data-unit>cm</span></span></label>
+            <label>Height <span class="wp-input"><input name="height" type="number" min="0" step="any" inputmode="decimal" value="260" required data-length/><span data-unit>cm</span></span></label>
+            <label class="wp-side">Extra width <span class="wp-input"><input name="side" type="number" min="0" step="any" inputmode="decimal" value="0" required data-length/><span data-unit>cm</span></span></label>
+          </div>
+        </div>
+      </div>
+      <button type="button" id="wp-add" class="wp-action-link">+ Add another wall</button>
+      <div class="wp-section">
+        <h2>Wallpaper roll</h2>
+        <div class="wp-fields">
+          <label>Roll width <span class="wp-input"><input id="wp-roll-width" type="number" min="0" step="any" inputmode="decimal" value="53" required data-length/><span data-unit>cm</span></span></label>
+          <label>Roll length <span class="wp-input"><input id="wp-roll-length" type="number" min="0" step="any" inputmode="decimal" value="1000" required data-length/><span data-unit>cm</span></span></label>
+        </div>
+        <p class="wp-help">Use the length of one continuous physical roll, not the name on the package.</p>
+        <label class="wp-match">Pattern match
+          <select id="wp-match">
+            <option value="random">Random / free match</option>
+            <option value="straight">Straight match</option>
+            <option value="unsupported">Half-drop / offset / other / unsure or mural</option>
+          </select>
+        </label>
+        <div id="wp-pattern" hidden>
+          <div class="wp-fields">
+            <label>Vertical repeat <span class="wp-input"><input id="wp-repeat" type="number" min="0" step="any" inputmode="decimal" value="53" data-length/><span data-unit>cm</span></span></label>
+            <label class="wp-phase">Roll start <select id="wp-phase"><option value="unknown">Unknown: reserve one repeat</option><option value="aligned">Confirmed aligned</option></select></label>
+          </div>
+          <p class="wp-help">Only choose aligned if the start of every roll matches the intended top motif.</p>
+        </div>
+        <p id="wp-unsupported" class="wp-notice" hidden>Offset matches and murals require their own cutting instructions. This tool does not estimate them.</p>
+      </div>
+      <div class="wp-section">
+        <h2>Allowances &amp; cost</h2>
+        <div class="wp-fields">
+          <label>Total top + bottom trim per strip <span class="wp-input"><input id="wp-trim" type="number" min="0" step="any" inputmode="decimal" value="10" required data-length/><span data-unit>cm</span></span></label>
+          <label>Extra rolls to order <span class="wp-input"><input id="wp-spare" type="number" min="0" max="50" step="1" inputmode="numeric" value="0" required/><span>rolls</span></span></label>
+          <label>Price per roll <span class="wp-input"><input id="wp-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"/></span><small>Use your own currency.</small></label>
+        </div>
+      </div>
+      <div class="wp-buttons"><button type="submit" class="btn btn-primary" id="wp-calculate">Calculate rolls</button><button type="button" class="btn btn-secondary" id="wp-reset">Reset example</button></div>
+      <p class="wp-help">Example measurements are prefilled. Replace them with your own before ordering.</p>
+    </form>
+    <aside class="wp-card wp-summary" aria-labelledby="wp-summary-heading">
+      <div class="wp-summary-head"><h2 id="wp-summary-heading" tabindex="-1">Your roll estimate</h2><span class="wp-pill">Material plan</span></div>
+      <p id="wp-placeholder" class="wp-muted">Enter your wall and roll measurements, then calculate.</p>
+      <p id="wp-error" class="wp-error" role="alert" tabindex="-1" hidden></p>
+      <p id="wp-status" class="wp-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="wp-summary-result" hidden>
+        <div class="wp-big"><strong id="wp-order" data-testid="order-rolls"></strong><span>rolls to order</span></div>
+        <dl class="wp-metrics">
+          <div><dt>Calculated rolls</dt><dd id="wp-base"></dd></div>
+          <div><dt>Extra rolls</dt><dd id="wp-extra"></dd></div>
+          <div><dt>Full-height strips</dt><dd id="wp-strips"></dd></div>
+          <div id="wp-cost-row" hidden><dt>Material cost</dt><dd id="wp-cost"></dd></div>
+        </dl>
+        <p class="wp-notice" id="wp-advice"></p>
+        <button type="button" class="btn btn-primary wp-print" id="wp-print">Print / save as PDF</button>
+        <a class="wp-plan-link" href="#wp-plan">View roll-by-roll layout ↓</a>
+      </div>
+      <p class="wp-caption">Allow for uneven walls and damage. Confirm the actual repeat, cutting allowance and dye lot with the supplier before ordering.</p>
+    </aside>
+  </div>
+  <section id="wp-plan" class="wp-card wp-cut-plan" hidden aria-labelledby="wp-plan-heading">
+    <div class="wp-title-row"><h2 id="wp-plan-heading">Roll-by-roll cut plan</h2><span class="wp-pill">Schematic, not to scale for printing</span></div>
+    <p class="wp-help" id="wp-plan-context"></p>
+    <div id="wp-wall-summary" class="wp-wall-summary"></div>
+    <div class="wp-legend"><span><i class="wp-legend-strip"></i>Strip</span><span><i class="wp-legend-gap"></i>Pattern reserve / gap</span><span><i class="wp-legend-left"></i>Unused length</span></div>
+    <div id="wp-rolls" class="wp-rolls"></div>
+    <p class="wp-caption">The starting reserve is an allowance, not an exact cut position. Confirm motifs on the real roll. Cut plans group equal cut heights; leftover paper is not assumed reusable across different heights.</p>
+  </section>
+  <section class="wp-guide">
+    <h2>How many rolls of wallpaper do I need?</h2>
+    <p>Count full vertical strips rather than dividing wall area by roll area. Round each wall’s strip count up; only complete strips fit on a roll. Short offcuts may not cover the next drop.</p>
+    <h3>Wallpaper calculator with pattern repeat</h3>
+    <p>With a straight match, the distance between strip starts is rounded up to a full multiple of the vertical repeat. We reserve one repeat at each roll start unless you confirm they already align. The last strip needs only the cut length, not another repeat after it.</p>
+    <h3>Example</h3>
+    <p>A 320 × 260 cm wall, 53 × 1,000 cm plain wallpaper roll and 10 cm total trim need seven 270 cm strips. Three strips fit per full roll: plan for three rolls before extras.</p>
+    <h3>Before ordering</h3>
+    <p>Do not subtract small doors or windows from wall width. Use the manufacturer’s instructions for large openings, corners, sloped walls, non-straight matches and special products. Confirm the same dye lot and a suitable spare allowance.</p>
+    <p class="wp-sources">Calculation references: <a href="https://wallpapertrader.com/en-us/pages/how-many-rolls-do-i-need" rel="noopener" target="_blank">Wallpaper Trader</a> · <a href="https://beccawho.com/pages/calculate-number-of-wallpaper-rolls" rel="noopener" target="_blank">Becca Who</a> · <a href="https://www.wells-interiors.com/5-steps-to-quantifying-like-a-pro/" rel="noopener" target="_blank">Wells Interiors</a> · <a href="https://showroom.jamesdunloptextiles.com/journal/tips-how-to/how-to-calculate-wallpaper-requirements" rel="noopener" target="_blank">James Dunlop Textiles</a>.</p>
+    <p>Related: <a href="/construction/construction-cost-estimator/">Construction Cost Estimator</a> · <a href="/estimate-generator/">Free Estimate Generator</a> · <a href="/feedback/">Suggest an improvement</a></p>
+  </section>
+  <noscript><p>Enable JavaScript to calculate and print your plan. Calculations run in your browser.</p></noscript>
+</main>
+<template id="wp-wall-template">
+  <div class="wp-wall" role="group" aria-label="Wall 1">
+    <div class="wp-wall-head"><strong></strong><button type="button" class="wp-remove">Remove</button></div>
+    <div class="wp-fields">
+      <label>Width <span class="wp-input"><input name="width" type="number" min="0" step="any" inputmode="decimal" required data-length/><span data-unit>cm</span></span></label>
+      <label>Height <span class="wp-input"><input name="height" type="number" min="0" step="any" inputmode="decimal" required data-length/><span data-unit>cm</span></span></label>
+      <label class="wp-side">Extra width <span class="wp-input"><input name="side" type="number" min="0" step="any" inputmode="decimal" value="0" required data-length/><span data-unit>cm</span></span></label>
+    </div>
+  </div>
+</template>
+<script src="../../scripts/wallpaperCalculator.ts"></script>
+</BaseLayout>

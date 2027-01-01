@@ -12,7 +12,7 @@ export const industries: { id: string; name: string; href: string; description: 
   { id: 'lawn', name: 'Lawn & landscaping', href: '/lawn/', description: 'Estimate jobs, mowing, seasonal work and materials.', icon: 'lawn', links: [
     { label: 'Lawn Mowing Calculator', href: '/lawn/lawn-mowing-price-calculator/' }, { label: 'Lawn Care Estimate', href: '/lawn/lawn-care-estimate-generator/' }, { label: 'Snow Removal Pricing', href: '/lawn/snow-removal-pricing-calculator/' }] },
   { id: 'construction', name: 'Construction & trades', href: '/construction/', description: 'Plan labor, materials, bids and actual job costs.', icon: 'construction', links: [
-    { label: 'Construction Cost Estimator', href: '/construction/construction-cost-estimator/' }, { label: 'Contractor Hourly Rate', href: '/construction/contractor-hourly-rate-calculator/' }, { label: 'Quote vs. Actual Worksheet', href: '/construction/quote-vs-actual/' }] },
+    { label: 'Construction Cost Estimator', href: '/construction/construction-cost-estimator/' }, { label: 'Contractor Hourly Rate', href: '/construction/contractor-hourly-rate-calculator/' }, { label: 'Quote vs. Actual Worksheet', href: '/construction/quote-vs-actual/' }, { label: 'Wallpaper Calculator', href: '/tools/wallpaper-calculator/' }] },
   { id: 'retail', name: 'Retail & e-commerce', href: '/retail/', description: 'Calculate margins, organize stock and prepare shipments.', icon: 'retail', links: [
     { label: 'Retail Math Calculator', href: '/retail/retail-math-calculator/' }, { label: 'Thermal Label Print Test', href: '/tools/thermal-label-print-test/' }, { label: 'Amazon FBA Box Converter', href: '/tools/amazon-fba-box-content-converter/' }] },
   { id: 'salon', name: 'Salon & barber', href: '/salon/', description: 'Compare booth rent, commission and service prices.', icon: 'salon', links: [
@@ -37,6 +37,7 @@ const extras: CatalogEntry[] = [
   entry('Minimum Wage Calculator by State','/minimum-wage-calculator/','State wage and tipped rules, weekly and monthly pay.','Everyday business','payroll wages'),
   entry('Commercial Cleaning Contract Quote Calculator','/cleaning/commercial-cleaning-contract-quote/','Fixed monthly cleaning quote from visits, crew cost and overhead.','Cleaning services','cleaning quote janitorial recurring clean'),
   entry('Contractor Quote vs. Actual Worksheet','/construction/quote-vs-actual/','Track estimates, actual costs, variance and job margin.','Construction & trades','job costing spreadsheet'),
+  entry('Wallpaper Calculator','/tools/wallpaper-calculator/','Estimate wallpaper rolls with pattern repeat, full-height strips and a printable cut plan.','Construction & trades','wallpaper roll calculator pattern match how many rolls wallpaper rolls cut plan'),
   entry('Painting Cost Calculator','/construction/painting-estimate-calculator/','Interior and exterior painting quote from labor and materials.','Construction & trades'),
   entry('4×6 Thermal Label Print Test','/tools/thermal-label-print-test/','Exact-size 4×6 inch and 100×150 mm PDF and vector print gauge.','Retail & e-commerce','shipping label printer calibration 4x6 100x150 actual size'),
   entry('Amazon FBA Box Content Converter','/tools/amazon-fba-box-content-converter/','Match supplier packing lists to Amazon shipment box contents.','Retail & e-commerce','amazon seller packing list SKU'),
