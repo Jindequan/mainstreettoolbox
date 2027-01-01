@@ -1,5 +1,6 @@
 // E-Doc 文档型工具引擎——清单 / 发票 / 工单 / 收据 / 价目表 / 盘点 / 折扣算术
 import { money, num, type EngineResult, type Row } from '../lib/types';
+import { priceListItems } from '../tools/service-price-list-builder/csv';
 
 /** Cleaning Checklist Builder */
 export function calcChecklist(values: Record<string, string>, rows: Row[], params: any): EngineResult {
@@ -49,7 +50,7 @@ export function calcLineDoc(values: Record<string, string>, rows: Row[], params:
 
 /** Service Price List Builder */
 export function calcPriceList(values: Record<string, string>, rows: Row[], params: any): EngineResult {
-  const items = rows.filter((r) => String(r.service ?? '').trim() !== '' && num(r.price as string) > 0);
+  const items = priceListItems(rows);
   const copy = params.copy as Record<string, string>;
   return {
     primary: { label: params.primaryLabel as string, value: `${items.length} services` },

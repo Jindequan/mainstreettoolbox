@@ -1,6 +1,6 @@
 import type { RegisteredTool } from '../../lib/types';
 import { clamp, money, num } from '../../lib/types';
-import { snowCostQuote } from './cost';
+import { snowCostQuote, snowHandQuote } from './cost';
 
 // 基准来源见 docs/benchmarks-snow-removal.md（2026-09-13，10 来源交叉）。
 // 只用 ≥2 一致来源的区间；坡度乘数与 per-inch 附加无一致来源，不进计算（FAQ 提及）。
@@ -19,6 +19,7 @@ export default {
         { value: 'push', label: 'Per push (per visit)' },
         { value: 'seasonal', label: 'Seasonal contract' },
         { value: 'hourly', label: 'Hourly (one-offs, shoveling)' },
+        { value: 'hand', label: 'Hand shoveling (your rate)' },
         { value: 'cost', label: 'My costs (minimum quote)' },
       ],
     },
@@ -31,6 +32,12 @@ export default {
       ],
     },
     { id: 'hours', label: 'Hours on site', kind: 'number', default: 2, hint: 'hourly mode only' },
+    { id: 'handMinutes', label: 'Estimated shoveling minutes', kind: 'number', default: 60 },
+    { id: 'handRate', label: 'Your hourly charge ($)', kind: 'money', default: 50 },
+    { id: 'handMinimum', label: 'Minimum visit charge ($)', kind: 'money', placeholder: 'Optional' },
+    { id: 'handDeice', label: 'De-icing add-on ($)', kind: 'money', placeholder: 'Optional' },
+    { id: 'handLength', label: 'Driveway length (ft)', kind: 'number', placeholder: 'Optional' },
+    { id: 'handWidth', label: 'Driveway width (ft)', kind: 'number', placeholder: 'Optional' },
     { id: 'siteMinutes', label: 'Minutes on site', kind: 'number', default: 90 },
     { id: 'travelMinutes', label: 'Round-trip travel minutes', kind: 'number', default: 20 },
     { id: 'laborRate', label: 'Hourly labor cost ($)', kind: 'money', default: 25 },
@@ -47,6 +54,7 @@ export default {
   },
   compute: (values, _rows, p) => {
     if (values.mode === 'cost') return snowCostQuote(values);
+    if (values.mode === 'hand') return snowHandQuote(values);
     // 住宅 per-push 三档（Thumbtack/CrewNest/LawnLove/Jobber 交叉）
     const push: Record<string, { lo: number; hi: number }> = {
       small: { lo: 30, hi: 40 },
@@ -89,7 +97,7 @@ export default {
     <b>$40–60</b>; and long or 3+ car driveways <b>$55–75 or more</b>. Thumbtack's 2026 estimates land a
     1–2 car driveway near $35 and a 150-footer near $60, which matches what operators report charging.</p>
     <h3>How much should I charge for shoveling driveways?</h3>
-    <p>For manual shoveling, select Hourly and enter your expected time on site. Two hours at the
+    <p>For your own hand-shoveling quote, enter estimated minutes and your hourly charge, then add an optional minimum visit fee and separate de-icing charge. Optional driveway dimensions estimate rectangular area only; you determine labor time. For a market illustration, select Hourly. Two hours at the
     calculator’s $40–75 hourly range gives an illustrative <b>$80–150 quote</b>. If your own labor,
     travel and supplies total $60 and you choose a $90 quote, you have $30 remaining before other
     overhead and tax. That example uses hypothetical costs, not a local market price. Add any separately

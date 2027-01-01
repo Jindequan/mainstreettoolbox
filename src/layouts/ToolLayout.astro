@@ -7,7 +7,7 @@ import BaseLayout from './BaseLayout.astro';
 import RestaurantCrossLinks from '../components/RestaurantCrossLinks.astro';
 import type { RegisteredTool } from '../lib/types';
 import { defaultValues, TOOLS } from '../tools';
-import { SNOW_COST_FIELDS } from '../tools/snow-removal-pricing-calculator/cost';
+import { SNOW_COST_FIELDS, SNOW_HAND_FIELDS } from '../tools/snow-removal-pricing-calculator/cost';
 
 interface Props { tool: RegisteredTool; }
 const { tool } = Astro.props;
@@ -86,7 +86,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
   },
 };
 ---
-<BaseLayout title={tool.title} description={tool.description} path={`/${tool.industry}/${tool.slug}/`} bodyClass="has-mbar">
+<BaseLayout title={tool.title} description={tool.description} path={`/${tool.industry}/${tool.slug}/`} bodyClass={tool.slug === 'service-price-list-builder' ? 'has-mbar price-list-page' : 'has-mbar'}>
   <div class="industry-hero">
     <div class="industry-hero-bg" style={`background-image:linear-gradient(rgba(250,247,240,.82), rgba(250,247,240,.06)), url('${heroImg}')`}></div>
     <div class="container tool-head">
@@ -97,7 +97,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
   </div>
 
   <main class="container tool-grid">
-    <form class="card card-pad tool-form" data-menu-pricing={tool.slug === 'menu-pricing-calculator' ? 'true' : undefined} onsubmit="return false" aria-label="Calculator inputs">
+    <form class="card card-pad tool-form" data-price-list={tool.slug === 'service-price-list-builder' ? 'true' : undefined} data-menu-pricing={tool.slug === 'menu-pricing-calculator' ? 'true' : undefined} onsubmit="return false" aria-label="Calculator inputs">
       {tool.rows && (
         <div class="field">
           <label>{tool.rows.label}{tool.rows.hint && <span class="hint">{tool.rows.hint}</span>}</label>
@@ -120,7 +120,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
       )}
 
       {tool.fields.map((f) => (
-        <div class="field" hidden={tool.slug === 'snow-removal-pricing-calculator' && SNOW_COST_FIELDS.has(f.id)} style={f.kind === 'slider' ? 'margin-top:22px' : ''}>
+        <div class="field" hidden={tool.slug === 'snow-removal-pricing-calculator' && (SNOW_COST_FIELDS.has(f.id) || SNOW_HAND_FIELDS.has(f.id))} style={f.kind === 'slider' ? 'margin-top:22px' : ''}>
           {f.kind === 'slider' ? (
             <>
               <div class="slider-head">
@@ -187,6 +187,10 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
       )}
 
       <div class="action-bar">
+        {tool.slug === 'service-price-list-builder' && <button class="action" type="button" data-act="price-list-csv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+          Download CSV
+        </button>}
         <button class="action" type="button" data-act="save">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
           Save
@@ -245,7 +249,7 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
       PDF & PNG. Want us to set the whole system up for you? <a href="/services/setup/">Ask about concierge setup</a>.</p>
     )}
     {tool.slug === 'service-price-list-builder' && (
-      <p>Prefer a ready-made file? The <a data-kofi="Price List Templates 10-Pack" href="https://ko-fi.com/s/d889e8caf6" target="_blank" rel="noopener">Price List Templates 10-Pack</a> gives
+      <p>Download CSV to edit your current list in a spreadsheet, or print/save as PDF for customers. Prefer a ready-made file? The <a data-kofi="Price List Templates 10-Pack" href="https://ko-fi.com/s/d889e8caf6" target="_blank" rel="noopener">Price List Templates 10-Pack</a> gives
       you print-ready PDF plus editable spreadsheet versions for ten service trades — $5, instant download. Want just
       your trade, deeper? Trade-specific packs with sourced 2026 prices — <a data-kofi="Shop — trade packs" href="https://ko-fi.com/devinjin/shop" target="_blank" rel="noopener">auto detailing, dog
       grooming, handyman, house cleaning, lawn care, salon, catering and photography — are on our shop</a>, alongside
@@ -309,6 +313,20 @@ const KOFI_LINE: Record<string, { product: string; url: string; text: string }> 
 </BaseLayout>
 
 <style is:global>
+  .tool-form .field[hidden] { display: none !important; }
+  .price-list-page [data-act="price-list-csv"] { grid-column: 1/-1; min-height:44px; }
+  @media print {
+    .price-list-page .industry-hero, .price-list-page .explain, .price-list-page #r-verdict,
+    .price-list-page .result-lbl, .price-list-page #r-primary, .price-list-page #r-secondary,
+    .price-list-page .service-prompt, .price-list-page .estimate-handoff {display:none!important}
+    .price-list-page .tool-grid {display:block}
+  }
+  @media (max-width: 420px) {
+    [data-price-list="true"] .ing-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}
+    [data-price-list="true"] .ing-row > [data-kind="text"] {grid-column:1/-1;width:100%}
+    [data-price-list="true"] .ing-row [data-kind="number"], [data-price-list="true"] .ing-row .money-wrap,
+    [data-price-list="true"] .ing-row .money-wrap input {width:100%;min-width:0}
+  }
   @media (max-width: 620px) {
     [data-menu-pricing="true"] .ing-row .money-wrap > input.input { width: 100%; min-width: 0; }
   }

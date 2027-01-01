@@ -3,7 +3,8 @@
 import { bySlug } from '../tools';
 import type { EngineResult } from '../lib/types';
 import { beaconUse } from './stats';
-import { isPrivateSnowField, isSnowCostMode, SNOW_COST_FIELDS } from '../tools/snow-removal-pricing-calculator/cost';
+import { isPrivateSnowField, isSnowCostMode, isSnowHandMode, isSnowCustomerQuote, snowCustomerQuoteText, SNOW_COST_FIELDS, SNOW_HAND_FIELDS } from '../tools/snow-removal-pricing-calculator/cost';
+import { priceListCSV } from '../tools/service-price-list-builder/csv';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string): T | null => document.querySelector<T>(sel);
 
@@ -25,7 +26,7 @@ function parseMidAmount(text: string): number {
   return Math.round(((nums[0] + nums[1]) / 2) * 100) / 100;
 }
 
-function bindEstimateHandoff(slug: string, toolName: string, getLatestResult: () => EngineResult, isPrivateQuote: () => boolean): void {
+function bindEstimateHandoff(slug: string, toolName: string, getLatestResult: () => EngineResult, isPrivateQuote: () => boolean, isHandQuote: () => boolean): void {
   const box = document.querySelector<HTMLElement>('[data-estimate-handoff]');
   const btn = document.querySelector<HTMLAnchorElement>('[data-estimate-cta]');
   if (!box || !btn || !ESTIMATE_HANDOFF_SLUGS.has(slug)) return;
@@ -33,13 +34,13 @@ function bindEstimateHandoff(slug: string, toolName: string, getLatestResult: ()
 
   btn.addEventListener('click', (e) => {
     const res = getLatestResult();
-    if (isPrivateQuote() && !res.primary.value.startsWith('$')) {
+    if ((isPrivateQuote() || isHandQuote()) && res.verdict.level === 'bad') {
       e.preventDefault();
       e.stopPropagation();
       return;
     }
     const unitPrice = parseMidAmount(res.primary.value);
-    const detail = isPrivateQuote() ? 'Snow removal service · per visit'
+    const detail = isHandQuote() ? snowCustomerQuoteText(res, true) : isPrivateQuote() ? 'Snow removal service · per visit'
       : [res.primary.value, ...(res.secondary ?? []).slice(0, 2).map((s) => `${s.label}: ${s.value}`)].join(' · ');
     try {
       const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
@@ -47,7 +48,7 @@ function bindEstimateHandoff(slug: string, toolName: string, getLatestResult: ()
       const lines = Array.isArray(parsed.lines) ? parsed.lines : [];
       const newLine = {
         id: `q_${Date.now().toString(36)}`,
-        desc: isPrivateQuote() ? 'Snow removal service' : toolName,
+        desc: isHandQuote() ? 'Hand shoveling' : isPrivateQuote() ? 'Snow removal service' : toolName,
         note: detail,
         qty: 1,
         price: unitPrice,
@@ -115,7 +116,7 @@ if (bootEl) {
       const sub = $('#r-secondary')!;
       sub.textContent = '';
       (res.secondary ?? []).forEach((s, i) => {
-        if (i > 0) sub.appendChild(document.createTextNode(' · '));
+        if (i > 0 && res.primary.label !== 'Hand shoveling quote') sub.appendChild(document.createTextNode(' · '));
         // 与 ToolLayout SSR 一致：每对整体 nowrap，断行只落在对与对之间（防数值孤儿化）
         const span = document.createElement('span');
         span.className = 'rs-pair';
@@ -173,14 +174,18 @@ if (bootEl) {
       render(result);
       if (slug === 'snow-removal-pricing-calculator') {
         const costMode = isSnowCostMode(slug, values);
-        const invalid = costMode && !result.primary.value.startsWith('$');
+        const handMode = isSnowHandMode(slug, values);
+        const invalid = (costMode || handMode) && result.verdict.level === 'bad';
         document.querySelectorAll<HTMLElement>('[data-field]').forEach((el) => {
           const field = el.closest<HTMLElement>('.field');
           if (field && SNOW_COST_FIELDS.has(el.dataset.field!)) field.hidden = !costMode;
-          if (field && ['size', 'hours'].includes(el.dataset.field!)) field.hidden = costMode;
+          if (field && SNOW_HAND_FIELDS.has(el.dataset.field!)) field.hidden = !handMode;
+          // Preserve market modes' existing size/hour inputs; hide both in own-rate modes.
+          if (field && ['size', 'hours'].includes(el.dataset.field!)) field.hidden = costMode || handMode;
         });
         $('.result-card .result-lbl')!.textContent = result.primary.label;
-        $('[data-copy-label]')!.textContent = costMode ? 'Copy price' : 'Copy link';
+        $('[data-copy-label]')!.textContent = handMode ? 'Copy quote' : costMode ? 'Copy price' : 'Copy link';
+        document.body.classList.toggle('snow-hand-quote', handMode);
         $('#r-secondary')?.classList.toggle('snow-cost-private', costMode);
         const cta = document.querySelector<HTMLElement>('[data-estimate-cta]');
         cta?.setAttribute('aria-disabled', String(invalid));
@@ -191,7 +196,7 @@ if (bootEl) {
       }
       saveDraft();
       // "使用"语义：用户改动输入并得到结果 —— 每会话记一次
-      if (userTriggered && !counted && !(isSnowCostMode(slug, values) && result.verdict.level === 'bad')) {
+      if (userTriggered && !counted && !(isSnowCustomerQuote(slug, values) && result.verdict.level === 'bad')) {
         counted = true;
         beaconUse(slug);
       }
@@ -203,7 +208,17 @@ if (bootEl) {
 
     if (slug === 'snow-removal-pricing-calculator') {
       const printStyle = document.createElement('style');
-      printStyle.textContent = '@media print { .snow-cost-private, .snow-cost-invalid .result-card { display: none !important; } }';
+      printStyle.textContent = `
+        .snow-hand-quote .result-sub { display:grid; gap:8px; }
+        .snow-hand-quote .rs-pair { display:flex; justify-content:space-between; gap:10px; white-space:normal; }
+        @media print {
+          .snow-cost-private, .snow-cost-invalid .result-card { display:none !important; }
+          .snow-hand-quote .industry-hero, .snow-hand-quote .explain,
+          .snow-hand-quote .estimate-handoff, .snow-hand-quote .service-prompt,
+          .snow-hand-quote .feedback-line, .snow-hand-quote .m-bar { display:none !important; }
+          .snow-hand-quote .tool-grid { display:block; }
+          .snow-hand-quote .result-card { max-width:100%; }
+        }`;
       document.head.appendChild(printStyle);
     }
 
@@ -215,7 +230,7 @@ if (bootEl) {
         if (lbl) lbl.textContent = slider.value + (slider.dataset.unit ?? '%');
       }
       // Private cost results must never remain visible after a mode change.
-      if (slug === 'snow-removal-pricing-calculator') recalc(true);
+      if (slug === 'snow-removal-pricing-calculator' || slug === 'service-price-list-builder') recalc(true);
       else debounced();
     });
     if (slug === 'snow-removal-pricing-calculator') {
@@ -316,12 +331,12 @@ if (bootEl) {
     const copyBtn = document.querySelector<HTMLElement>('[data-act="copy"]');
     copyBtn?.addEventListener('click', async () => {
       const { values, rows } = collect();
-      const priceOnly = isSnowCostMode(slug, values);
+      const priceOnly = isSnowCustomerQuote(slug, values);
       let text: string;
       if (priceOnly) {
         const result = compute(values, rows, params);
         if (result.verdict.level === 'bad') return;
-        text = 'Snow removal service · ' + result.primary.value;
+        text = snowCustomerQuoteText(result, isSnowHandMode(slug, values));
       } else {
         const query = serialize();
         const url = location.pathname + (query ? '?' + query : '');
@@ -331,20 +346,36 @@ if (bootEl) {
       try {
         await navigator.clipboard.writeText(text);
       } catch {
-        window.prompt(priceOnly ? 'Copy this price' : 'Copy this link', text);
+        window.prompt(priceOnly ? 'Copy this quote' : 'Copy this link', text);
         return;
       }
       const svg = copyBtn.querySelector('svg');
       if (svg) svg.outerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>';
     });
 
+    if (slug === 'service-price-list-builder') {
+      const csvBtn = document.querySelector<HTMLButtonElement>('[data-act="price-list-csv"]');
+      csvBtn?.addEventListener('click', () => {
+        const { values, rows } = collect();
+        const url = URL.createObjectURL(new Blob([priceListCSV(values, rows)], { type: 'text/csv;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'service-price-list.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      window.addEventListener('beforeprint', () => recalc());
+    }
+
     const emailBtn = document.querySelector<HTMLElement>('[data-act="email"]');
     emailBtn?.addEventListener('click', () => {
       const { values, rows } = collect();
       const res = compute(values, rows, params);
-      if (isSnowCostMode(slug, values)) {
-        if (!res.primary.value.startsWith('$')) return;
-        const body = ['Snow removal service', res.primary.value, '', '— Main Street Toolbox (' + location.origin + location.pathname + ')'].join('\n');
+      if (isSnowCustomerQuote(slug, values)) {
+        if (res.verdict.level === 'bad') return;
+        const body = snowCustomerQuoteText(res, isSnowHandMode(slug, values));
         location.href = `mailto:?subject=${encodeURIComponent('Snow removal quote')}&body=${encodeURIComponent(body)}`;
         return;
       }
@@ -365,6 +396,7 @@ if (bootEl) {
     handoffBtn?.addEventListener('click', () => {
       const { values, rows } = collect();
       const res = compute(values, rows, params);
+      if (isSnowCustomerQuote(slug, values) && res.verdict.level === 'bad') return;
       const trade = handoffBtn.dataset.trade || '';
       const rawRange = res.primary.value.split('·')[0].trim();
       const nums = Array.from(rawRange.matchAll(/\$([0-9,]+(?:\.[0-9]+)?)/g))
@@ -379,8 +411,8 @@ if (bootEl) {
         const prev = localStorage.getItem(draftKey);
         if (prev) existing = JSON.parse(prev) as Record<string, unknown>;
       } catch { /* ignore */ }
-      const itemDesc = isSnowCostMode(slug, values) ? 'Snow removal service' : `${tool!.name} — ${rawRange}`;
-      const itemNote = isSnowCostMode(slug, values) ? 'Snow removal service · per visit'
+      const itemDesc = isSnowHandMode(slug, values) ? 'Hand shoveling' : isSnowCostMode(slug, values) ? 'Snow removal service' : `${tool!.name} — ${rawRange}`;
+      const itemNote = isSnowHandMode(slug, values) ? snowCustomerQuoteText(res, true) : isSnowCostMode(slug, values) ? 'Snow removal service · per visit'
         : (res.secondary ?? []).slice(0, 2).map((s) => `${s.label}: ${s.value}`).join(' · ');
       const nextDraft = {
         trade,
@@ -415,7 +447,7 @@ if (bootEl) {
       try {
         const { values, rows } = collect();
         const res = compute(values, rows, params);
-        if (isSnowCostMode(slug, values) && !res.primary.value.startsWith('$')) {
+        if (isSnowCustomerQuote(slug, values) && res.verdict.level === 'bad') {
           e.preventDefault();
           return;
         }
@@ -430,8 +462,8 @@ if (bootEl) {
         const existing = existingRaw ? JSON.parse(existingRaw) : null;
         const newLine = {
           id: 't' + Date.now().toString(36),
-          desc: isSnowCostMode(slug, values) ? 'Snow removal service' : tool!.name,
-          note: res.primary.value,
+          desc: isSnowHandMode(slug, values) ? 'Hand shoveling' : isSnowCostMode(slug, values) ? 'Snow removal service' : tool!.name,
+          note: isSnowHandMode(slug, values) ? snowCustomerQuoteText(res, true) : res.primary.value,
           qty: 1,
           price: midPrice,
         };
@@ -459,7 +491,7 @@ if (bootEl) {
     bindEstimateHandoff(slug, tool?.name ?? document.title, () => {
       const { values, rows } = collect();
       return compute(values, rows, params);
-    }, () => isSnowCostMode(slug, collect().values));
+    }, () => isSnowCostMode(slug, collect().values), () => isSnowHandMode(slug, collect().values));
     restore();
     recalc();
   }

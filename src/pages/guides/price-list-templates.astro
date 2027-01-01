@@ -19,22 +19,25 @@ const industries = [
 ];
 ---
 <BaseLayout
-  title="Small Business Price List Templates: 10 Printable Packs (PDF + Editable) — Main Street Toolbox"
-  description="10 print-ready price list templates for cleaning, lawn care, salons, pet sitting, handyman and more — realistic 2026 US sample prices, blank rows for your services, PDF plus editable CSV. Instant download, $5."
+  title="Free Editable Price List Template & Printable 10-Pack — Main Street Toolbox"
+  description="Download a free editable handyman price list CSV or build and print your own service price list. Optional $5 pack: ten print-ready PDF and editable CSV templates."
   path="/guides/price-list-templates/"
 >
   <div class="prose">
     <p class="eyebrow">Done-for-you templates · {updated}</p>
-    <h1>Small business price list templates — 10 printable packs</h1>
+    <h1>Small business price list templates</h1>
     <p class="lead">Create a printable service price list for your business, or get the ready-made
       templates with sample prices for ten trades.</p>
 
     <div class="free-box">
       <div>
-        <h2>Free price list builder</h2>
-        <p>Edit your business name, services and prices, then print your list. No signup.</p>
+        <h2>Free editable price list</h2>
+        <p>Start with a sample handyman list or create your own. Edit, download CSV and print or save as PDF. No signup.</p>
       </div>
-      <a class="btn btn-secondary" href="/salon/service-price-list-builder/">Edit free price list →</a>
+      <div class="free-actions">
+        <a class="btn btn-primary" href="/salon/service-price-list-builder/?trade=handyman&amp;f.salonName=Example%20Handyman">Edit online →</a>
+        <a class="btn btn-secondary" href="/templates/free-handyman-price-list.csv" download>Download free CSV</a>
+      </div>
     </div>
 
     <div class="buy-box">
@@ -50,7 +53,7 @@ const industries = [
       )}
     </div>
 
-    <h2>What's inside: one template per business</h2>
+    <h2>Inside the paid 10-pack</h2>
     <p>Each pack covers the ten-plus services customers actually ask about in that trade, priced at
     typical 2026 US ranges, with blank rows for your signature services. Business name and
     effective-date fields on every page, clean Letter layout that prints without fiddling.</p>
@@ -63,7 +66,7 @@ const industries = [
       ))}
     </div>
 
-    <h2>See the templates</h2>
+    <h2>Preview the paid templates</h2>
     <div class="gallery">
       <a href="/price-list-pack/qa-page1.png" target="_blank" rel="noopener">
         <img src="/price-list-pack/qa-page1.png" alt="Printable house cleaning price list template with sample prices" width="320" height="413" loading="lazy" />
@@ -129,6 +132,8 @@ const industries = [
 .free-box h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
 .free-box p { margin: 0; color: var(--ink-2); }
 .free-box > div, .buy-box > div { min-width: 0; }
+.free-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.free-actions .btn { flex:1 1 auto; }
 .free-box .btn, .buy-btn {
   max-width: 100%; min-height: 44px; height: auto; padding: .7rem 1rem;
   white-space: normal; text-align: center;
