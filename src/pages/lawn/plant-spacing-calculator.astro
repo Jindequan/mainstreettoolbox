@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/plant-spacing.css';
+const title='Plant Spacing Calculator — Square & Staggered Planting Layout';
+const description='Plan plant spacing and count for a rectangular or L-shaped garden bed. Enter center-to-center distance, edge clearance and obstacles, compare square and staggered rows, print or download actual planting positions.';
+---
+<BaseLayout title={title} description={description} path="/lawn/plant-spacing-calculator/" bodyClass="plant-page" ogImage="" privateTool>
+<main class="container plant-main">
+  <header class="plant-heading">
+    <p class="crumbs"><a href="/">Home</a> / <a href="/lawn/">Lawn &amp; landscaping</a> / Plant spacing</p>
+    <div class="plant-head-row"><div><h1>Plant Spacing Calculator</h1><p>See how many plants fit, and exactly where to place their centers.</p></div><button id="plant-example" class="btn btn-secondary" type="button">Use example</button></div>
+  </header>
+  <div class="plant-workbench">
+    <form id="plant-form" class="plant-card" novalidate>
+      <div class="plant-title"><h2>Garden bed</h2><label class="plant-unit">Units<select id="plant-unit"><option value="cm" selected>cm</option><option value="m">m</option><option value="mm">mm</option><option value="in">inches</option><option value="ft">feet</option></select></label></div>
+      <fieldset class="plant-section shape-select"><legend>Bed shape</legend><label class="plant-radio"><input type="radio" name="shape" value="rect" checked/><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="5" y="4" width="30" height="22" rx="1" /></svg><span>Rectangle</span></label><label class="plant-radio"><input type="radio" name="shape" value="l"/><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M5 4H35V15H20V26H5Z"/></svg><span>L-shaped</span></label></fieldset>
+      <div class="plant-fields">
+        <label>Outer width <span data-unit>(cm)</span><input data-k="width" id="bed-width" inputmode="decimal" value="120"/></label>
+        <label>Outer length <span data-unit>(cm)</span><input data-k="height" id="bed-height" inputmode="decimal" value="240"/></label>
+      </div>
+      <div id="plant-notch" class="plant-section" hidden><h3>Lower-right cutout</h3><div class="plant-fields"><label>Cutout width <span data-unit>(cm)</span><input data-k="notchWidth" id="notch-width" inputmode="decimal" value="40"/></label><label>Cutout length <span data-unit>(cm)</span><input data-k="notchHeight" id="notch-height" inputmode="decimal" value="70"/></label></div></div>
+      <div class="plant-section"><h2>Planting spacing</h2><div class="plant-fields">
+        <label>Center-to-center <span data-unit>(cm)</span><input data-k="spacing" id="plant-spacing" inputmode="decimal" value="30"/></label>
+        <label>Center to bed edge <span data-unit>(cm)</span><input data-k="edge" id="plant-edge" inputmode="decimal" value="15"/></label>
+      </div><p class="plant-note">Use the spacing on your plant label or seed packet.</p></div>
+      <fieldset class="plant-section pattern-select"><legend>Pattern</legend><label class="plant-radio"><input type="radio" name="pattern" value="square"/><svg viewBox="0 0 40 30" aria-hidden="true"><circle cx="9" cy="7" r="2.5"/><circle cx="20" cy="7" r="2.5"/><circle cx="31" cy="7" r="2.5"/><circle cx="9" cy="15" r="2.5"/><circle cx="20" cy="15" r="2.5"/><circle cx="31" cy="15" r="2.5"/><circle cx="9" cy="23" r="2.5"/><circle cx="20" cy="23" r="2.5"/><circle cx="31" cy="23" r="2.5"/></svg><span>Square</span></label><label class="plant-radio"><input type="radio" name="pattern" value="triangle" checked/><svg viewBox="0 0 40 30" aria-hidden="true"><circle cx="9" cy="7" r="2.5"/><circle cx="20" cy="7" r="2.5"/><circle cx="31" cy="7" r="2.5"/><circle cx="14.5" cy="16" r="2.5"/><circle cx="25.5" cy="16" r="2.5"/><circle cx="9" cy="25" r="2.5"/><circle cx="20" cy="25" r="2.5"/><circle cx="31" cy="25" r="2.5"/></svg><span>Staggered</span></label></fieldset>
+      <label id="plant-direction-wrap" class="plant-single">Row direction<select id="plant-direction"><option value="compare" selected>Compare both directions</option><option value="across">Rows across width</option><option value="along">Rows along length</option></select></label>
+      <div class="plant-section"><label class="plant-checkbox"><input id="plant-obstacle-toggle" type="checkbox"/> Exclude an obstacle (tree, stone, path)</label><div id="plant-obstacle" hidden><p class="plant-note">Measure the top-left corner from the bed origin.</p><div class="plant-fields">
+        <label>Across from left (X) <span data-unit>(cm)</span><input data-k="ox" id="obstacle-x" inputmode="decimal" value="30"/></label><label>Along from top (Y) <span data-unit>(cm)</span><input data-k="oy" id="obstacle-y" inputmode="decimal" value="60"/></label>
+        <label>Obstacle width <span data-unit>(cm)</span><input data-k="ow" id="obstacle-width" inputmode="decimal" value="30"/></label><label>Obstacle length <span data-unit>(cm)</span><input data-k="oh" id="obstacle-height" inputmode="decimal" value="40"/></label>
+        <label class="plant-wide">Center to obstacle <span data-unit>(cm)</span><input data-k="clearance" id="obstacle-clearance" inputmode="decimal" value="10"/></label></div></div></div>
+      <details class="plant-section buying"><summary>Plants per pack &amp; cost (optional)</summary><div class="plant-fields"><label>Plants per pack<input id="plant-pack-size" inputmode="numeric" placeholder="e.g. 6"/></label><label>Price per pack (USD)<input id="plant-pack-price" inputmode="decimal" placeholder="e.g. 12.00"/></label></div></details>
+      <button id="plant-calculate" class="btn btn-primary plant-calculate" type="submit">Calculate layout</button>
+      <div id="plant-error" class="plant-error" role="alert" hidden></div>
+    </form>
+    <section class="plant-output" aria-label="Plant count and layout">
+      <div class="plant-card plant-result" aria-live="polite"><div class="plant-title"><div><h2>Your planting plan</h2><div class="plant-total"><strong id="plant-count">—</strong><span>plant centers</span></div></div><span id="plant-pattern-label" class="plant-badge">Staggered</span></div>
+        <div class="plant-meta" id="plant-meta"></div><p id="plant-result-message" class="plant-note">Calculate to see the actual positions.</p><div id="plant-pack-output" class="plant-pack-output" hidden></div>
+      </div>
+      <div class="plant-card plant-diagram">
+        <div class="plant-title"><div><h2>Bed layout</h2><p class="plant-note" id="plant-dimensions"></p></div><div class="plant-buttons"><button id="plant-csv" class="btn btn-secondary" type="button" disabled>Download CSV</button><button id="plant-print" class="btn btn-secondary" type="button" disabled>Print plan</button></div></div>
+        <div class="plant-board"><svg id="plant-board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160" role="group" aria-label="Scale-proportional plot of plant centers"></svg><div id="plant-empty" class="plant-empty" hidden>Enter a valid bed and calculate.</div></div>
+        <div class="plant-legend"><span><i class="plant-dot"></i> Plant center</span><span><i class="plant-obstacle-key"></i> Obstacle</span><span><i class="plant-buffer-key"></i> Obstacle clearance</span></div>
+        <div class="plant-locate"><label>Plant number<input id="plant-point" inputmode="numeric" value="1"/></label><button id="plant-locate-btn" class="btn btn-secondary" type="button" disabled>Locate</button><p aria-live="polite" id="plant-coordinate">Select a plant on the plan.</p></div>
+        <p class="plant-note plant-origin">Origin (0, 0) is the outer top-left corner. X is across; Y is down the length. CSV contains every center and its exact millimeter coordinates.</p>
+        <p class="plant-print-note">Printed diagram is proportional, not a full-size planting template.</p>
+      </div>
+    </section>
+  </div>
+  <section class="plant-guide"><h2>How plant spacing is calculated</h2><p>Each dot is a real center location in your chosen bed, not a rounded area estimate. Square rows use the same spacing in both directions. Staggered rows alternate by half the center spacing and use a row separation of √3/2 × spacing (rounded upward at nanometer precision). Both layouts begin at the requested edge clearance.</p><h3>Can I calculate plant spacing around a tree or an L-shaped border?</h3><p>Yes. The L-shaped option excludes its lower-right cutout. A rectangular obstacle removes centers inside or on its boundary and inside your specified center clearance. Edge and obstacle clearances are measured by the shortest distance to the respective boundary.</p><h3>Does the result guarantee the maximum number of plants?</h3><p>No. A layout is one anchored square or staggered grid. Compare both staggered directions to see which of those two grids fits more centers. Follow the planting spacing supplied with your plants.</p><p>Related: <a href="/lawn/lawn-care-estimate-generator/">Lawn Care Estimate Generator</a> · <a href="/lawn/sod-hydroseeding-cost-calculator/">Sod &amp; Hydroseeding Cost Calculator</a> · <a href="/lawn/">Lawn &amp; landscaping tools</a></p></section>
+</main>
+<script src="../../scripts/plantSpacing.ts"></script>
+</BaseLayout>

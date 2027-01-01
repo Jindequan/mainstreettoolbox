@@ -100,6 +100,7 @@ import { industries } from '../data/tool-catalog';
                 <b>Menu Maker</b><span class="tag" style="border:none;background:none;padding:0">design a printable menu — templates, PDF & PNG</span>
               </a>
             )}
+            {id === 'lawn' && <a class="most-row" href="/lawn/plant-spacing-calculator/"><b>Plant Spacing Calculator</b><span class="tag" style="border:none;background:none;padding:0">actual planting centers in rectangle and L-shaped beds</span></a>}
             {id === 'construction' && <a class="most-row" href="/tools/wallpaper-calculator/"><b>Wallpaper Calculator</b><span class="tag" style="border:none;background:none;padding:0">pattern repeat and printable full-strip cut plan</span></a>}
             {tools.map((t) => (
               <a class="most-row" href={`/${t.industry}/${t.slug}/`}>
