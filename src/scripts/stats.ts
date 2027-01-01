@@ -46,4 +46,4 @@ export async function renderCounts(): Promise<void> {
 }
 
 // 页面加载即渲染（隐藏元素 → 有数据才显示）
-renderCounts();
+if (!document.body.hasAttribute('data-private-tool')) renderCounts();

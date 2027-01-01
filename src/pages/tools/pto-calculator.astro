@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/pto-calculator.css';
+const title = 'PTO Calculator – Accrual, Balance & Payroll Reconciliation';
+const description = 'Calculate paid time off from your own accrual policy, then reconcile opening and closing PTO balances by pay period with a private CSV check.';
+---
+<BaseLayout title={title} description={description} path="/tools/pto-calculator/" bodyClass="pto-page" ogImage="" privateTool>
+<main id="main" class="container pto-main">
+  <header class="pto-heading">
+    <p class="crumbs"><a href="/">Home</a> / <a href="/tools/">Tools</a> / PTO</p>
+    <h1>PTO Calculator</h1>
+    <p>Calculate accrued paid time off, then check the balance against your payroll ledger.</p>
+    <a class="pto-jump" href="#reconcile">Check a payroll CSV ↓</a>
+  </header>
+  <div class="pto-layout">
+    <form id="pto-form" class="pto-card" novalidate>
+      <div class="pto-title"><h2>Accrual policy</h2><button id="pto-example" type="button" class="pto-link">Use example</button></div>
+      <div class="pto-fields">
+        <label>PTO unit<select id="pto-unit"><option value="hours">Hours</option><option value="days">Days</option></select></label>
+        <label id="pto-workday-wrap" hidden>Work hours per day<input id="pto-workday" type="text" inputmode="decimal" value="8"/></label>
+        <label>Accrual method<select id="pto-mode"><option value="annual">Annual allowance</option><option value="period">Fixed per pay period</option><option value="hourly">Based on hours worked</option></select></label>
+        <label id="pto-rate-label"><span id="pto-rate-text">Annual PTO allowance (hours)</span><input id="pto-rate" type="text" inputmode="decimal" placeholder="e.g. 80" required/></label>
+        <label id="pto-divisor-wrap">Pay periods per year<input id="pto-divisor" type="text" inputmode="numeric" value="26"/></label>
+      </div>
+      <div class="pto-section">
+        <h2>Completed accruals</h2>
+        <div class="pto-fields">
+          <label>Through date<input id="pto-through" type="date" required/></label>
+          <label id="pto-countmode-wrap">Count using<select id="pto-countmode"><option value="manual">Completed period count</option><option value="calendar">Pay-period end dates</option></select></label>
+          <label id="pto-completed-wrap">Completed pay periods<input id="pto-completed" type="text" inputmode="numeric" placeholder="e.g. 10"/></label>
+          <label id="pto-first-wrap" hidden>First included period end<input id="pto-first" type="date"/></label>
+          <label id="pto-cadence-wrap" hidden>Period schedule<select id="pto-cadence"><option value="biweekly">Every 2 weeks</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="semimonthly">15th &amp; month-end</option></select></label>
+          <label id="pto-eligible-wrap" hidden>Eligible hours worked<input id="pto-eligible" type="text" inputmode="decimal" placeholder="e.g. 320"/></label>
+        </div>
+        <p class="pto-note" id="pto-count-note">Enter only completed periods included in your opening-to-through-date window.</p>
+        <label class="pto-check"><input id="pto-forecast" type="checkbox"/> Allow a future-date forecast</label>
+      </div>
+      <div class="pto-section">
+        <h2>Balance changes <span class="pto-inline-unit" data-pto-unit>hours</span></h2>
+        <div class="pto-fields">
+          <label>Opening balance<input id="pto-opening" type="text" inputmode="decimal" value="0"/></label>
+          <label>PTO used<input id="pto-used" type="text" inputmode="decimal" value="0"/></label>
+          <label>Adjustments ±<input id="pto-adjustment" type="text" inputmode="decimal" value="0"/></label>
+          <label>Accrual rounding<select id="pto-round"><option value="total">Round total accrued</option><option value="period">Round each pay period</option></select></label>
+          <label>Decimal places<select id="pto-places"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label>
+        </div>
+        <p class="pto-note">Opening balance is before the first included accrual. Use the same PTO unit throughout; adjustments can be negative.</p>
+      </div>
+      <div class="pto-buttons"><button type="submit" class="btn btn-primary">Calculate balance</button><button type="reset" class="btn">Clear</button></div>
+    </form>
+    <aside class="pto-card pto-summary" aria-labelledby="pto-summary-title">
+      <h2 id="pto-summary-title" tabindex="-1">Estimated balance</h2>
+      <p class="pto-note" id="pto-empty">Enter your policy and completed accruals.</p>
+      <p class="pto-error" id="pto-error" role="alert" tabindex="-1" hidden></p>
+      <p class="pto-sr" id="pto-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="pto-results" hidden>
+        <p class="pto-result"><strong id="pto-balance"></strong> <span data-pto-unit>hours</span></p>
+        <p id="pto-equivalent" class="pto-note" hidden></p>
+        <dl class="pto-metrics">
+          <div><dt>Opening</dt><dd id="pto-out-opening"></dd></div>
+          <div><dt>Accrued</dt><dd id="pto-out-earned"></dd></div>
+          <div><dt>Used</dt><dd id="pto-out-used"></dd></div>
+          <div><dt>Adjustments</dt><dd id="pto-out-adjustment"></dd></div>
+          <div id="pto-out-count-row"><dt>Completed periods</dt><dd id="pto-out-count"></dd></div>
+        </dl>
+        <p class="pto-note" id="pto-negative" hidden>Negative balance. Verify your opening amount, policy and usage.</p>
+        <p class="pto-notice" id="pto-forecast-note" hidden>Forecast based on the inputs, not a confirmed payroll balance.</p>
+      </div>
+      <p class="pto-note">This uses your inputs, not a statutory entitlement. Caps, vesting, carryover, cash-out, policy changes and proration within a period are not inferred.</p>
+    </aside>
+  </div>
+  <section id="reconcile" class="pto-card pto-ledger" aria-labelledby="reconcile-title">
+    <div class="pto-title"><div><h2 id="reconcile-title">PTO accrual reconciliation</h2><p class="pto-note">Check one balance ledger: opening + earned − used + adjustments = closing.</p></div><button type="button" class="pto-link" id="ledger-template">CSV template ↓</button></div>
+    <div class="pto-fields pto-ledger-options">
+      <label>Ledger unit<select id="ledger-unit"><option value="hours">Hours</option><option value="days">Days</option></select></label>
+      <label>Allowed difference<input id="ledger-tolerance" type="text" inputmode="decimal" value="0.01"/></label>
+    </div>
+    <label class="pto-upload">Open a CSV file<input id="ledger-file" type="file" accept=".csv,text/csv"/></label>
+    <label for="ledger-text" class="pto-text-label">Or paste the CSV</label>
+    <textarea id="ledger-text" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="period_start,period_end,opening,earned,used,adjustment,closing"></textarea>
+    <p class="pto-note">Dates: YYYY-MM-DD. One row per inclusive period, no gaps or duplicate dates. Keep the seven columns in the template order. No names, IDs or payroll amounts needed. The file stays in your browser.</p>
+    <div class="pto-buttons">
+      <button type="button" id="ledger-check" class="btn btn-primary">Check balances</button>
+      <button type="button" id="ledger-example" class="btn">Use example</button>
+      <button type="button" id="ledger-clear" class="btn">Clear</button>
+    </div>
+    <p id="ledger-error" class="pto-error" role="alert" tabindex="-1" hidden></p>
+    <p id="ledger-status" class="pto-sr" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="ledger-results" hidden>
+      <div class="pto-title pto-result-head"><h3 id="ledger-result-title" tabindex="-1">Reconciliation results</h3><button type="button" id="ledger-export" class="btn" disabled>Download issues CSV</button></div>
+      <p id="ledger-summary" class="pto-notice"></p>
+      <div class="pto-table-wrap">
+        <table class="pto-table">
+          <caption class="pto-sr">Pay-period closing balance checks, in the original CSV row order</caption>
+          <thead><tr><th scope="col">Period / row</th><th scope="col">Expected close</th><th scope="col">Reported close</th><th scope="col">Difference</th><th scope="col">Check</th></tr></thead>
+          <tbody id="ledger-rows"></tbody>
+        </table>
+      </div>
+      <p class="pto-note">Difference = reported closing − expected closing. This flags discrepancies; it never changes your original file or determines whether the accrued amount complies with your policy.</p>
+    </div>
+  </section>
+  <section class="pto-guide">
+    <h2>How to calculate PTO accrual</h2>
+    <p>Divide an annual allowance by the stated pay periods per year and multiply by completed periods. For an hourly rate, multiply your PTO units earned per eligible hour by the eligible hours worked. Round as your policy requires.</p>
+    <h3>Example: annual PTO allowance</h3>
+    <p>An allowance of 78 hours over 26 pay periods gives 3 hours per period. After ten completed periods, 30 hours have accrued. With a 12-hour opening balance, 8 hours used and a −2 hour adjustment, the estimated balance is 32 hours.</p>
+    <h3>Check your balance before a payroll adjustment</h3>
+    <p>Compare each reported closing balance against the opening balance plus earned time, less time used, plus adjustments. Check the next opening against the prior closing only when the periods are adjacent and unambiguous. A gap or overlap needs review, not an automatic correction.</p>
+    <p>Related: <a href="/minimum-wage-calculator/">Minimum Wage Calculator</a> · <a href="/estimate-generator/">Estimate Generator</a> · <a href="/feedback/">Send feedback</a></p>
+  </section>
+  <noscript><p>Enable JavaScript to use the calculator and check the CSV locally.</p></noscript>
+</main>
+<script src="../../scripts/ptoCalculator.ts"></script>
+</BaseLayout>

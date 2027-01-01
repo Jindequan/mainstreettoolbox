@@ -2,21 +2,23 @@
 import '../styles/tokens.css';
 import { industries } from '../data/tool-catalog';
 
-interface Props { title: string; description: string; path?: string; bodyClass?: string; noIndex?: boolean; ogImage?: string; }
-const { title, description, path = '/', bodyClass = '', noIndex = false, ogImage = '/images/restaurant-checklist-progress.png' } = Astro.props;
+interface Props { title: string; description: string; path?: string; bodyClass?: string; noIndex?: boolean; ogImage?: string; privateTool?: boolean; }
+const { title, description, path = '/', bodyClass = '', noIndex = false, privateTool = false, ogImage = '/images/restaurant-checklist-progress.png' } = Astro.props;
 const ogImageAbs = ogImage ? new URL(ogImage, Astro.site).toString() : '';
 const fontsUrl = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Inter:wght@400;500;600;700&display=swap';
 const normPath = path === '/' ? '/' : (path.endsWith('/') ? path : `${path}/`);
 const canonical = new URL(normPath, Astro.site);
-const plausible = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
+const plausible = !privateTool && import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
 const gsc = import.meta.env.PUBLIC_GSC_TOKEN;
-const ga = import.meta.env.PUBLIC_GA_ID;
+const ga = !privateTool && import.meta.env.PUBLIC_GA_ID;
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {privateTool && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" /> }
+  {privateTool && <meta name="referrer" content="no-referrer" /> }
   <title>{title}</title>
   <meta name="description" content={description} />
   {!noIndex && <link rel="canonical" href={canonical} />}
@@ -35,11 +37,13 @@ const ga = import.meta.env.PUBLIC_GA_ID;
   <link rel="sitemap" href="/sitemap-index.xml" />
   <meta name="generator" content={Astro.generator} />
   {gsc && <meta name="google-site-verification" content={gsc} />}
+  {!privateTool && <>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href={fontsUrl} />
   <link href={fontsUrl} rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href={fontsUrl} rel="stylesheet" /></noscript>
+  </>}
   {plausible && <script defer data-domain={plausible} src="https://plausible.io/js/script.js"></script>}
   {ga && <script is:inline define:vars={{ gaId: ga }}>
     // 延迟加载 GA：首次交互后才注入 gtag.js（Can We Launch 审计 2026-09-14：
@@ -74,7 +78,7 @@ const ga = import.meta.env.PUBLIC_GA_ID;
     gaEvents.forEach((e) => window.addEventListener(e, startGa, { passive: true }));
   </script>}
 </head>
-<body class={bodyClass}>
+<body class={bodyClass} data-private-tool={privateTool ? "true" : undefined}>
   <nav class="nav" aria-label="Primary">
     <div class="container nav-in">
       <a class="logo" href="/"><span class="logo-mark"></span>Main Street Toolbox</a>

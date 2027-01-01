@@ -35,6 +35,7 @@ const extras: CatalogEntry[] = [
   entry('Free Estimate Generator','/estimate-generator/','Create itemized estimates for service jobs.','Everyday business','quote proposal bid invoice'),
   entry('Mileage Deduction Calculator & Log','/mileage-deduction-calculator/','Business mileage rates and printable log.','Everyday business','irs mileage expenses'),
   entry('Minimum Wage Calculator by State','/minimum-wage-calculator/','State wage and tipped rules, weekly and monthly pay.','Everyday business','payroll wages'),
+  entry('PTO Calculator','/tools/pto-calculator/','Calculate paid time off accrual and reconcile pay-period balances with a private CSV check.','Everyday business','pto accrual calculator paid time off vacation leave payroll reconciliation balance'),
   entry('Commercial Cleaning Contract Quote Calculator','/cleaning/commercial-cleaning-contract-quote/','Fixed monthly cleaning quote from visits, crew cost and overhead.','Cleaning services','cleaning quote janitorial recurring clean'),
   entry('Contractor Quote vs. Actual Worksheet','/construction/quote-vs-actual/','Track estimates, actual costs, variance and job margin.','Construction & trades','job costing spreadsheet'),
   entry('Wallpaper Calculator','/tools/wallpaper-calculator/','Estimate wallpaper rolls with pattern repeat, full-height strips and a printable cut plan.','Construction & trades','wallpaper roll calculator pattern match how many rolls wallpaper rolls cut plan'),
@@ -62,5 +63,6 @@ export const everydayLinks: Featured[] = [
   { label: 'Estimate Generator', href: '/estimate-generator/' },
   { label: 'Mileage Deduction Calculator', href: '/mileage-deduction-calculator/' },
   { label: 'Minimum Wage Calculator', href: '/minimum-wage-calculator/' },
+  { label: 'PTO Calculator', href: '/tools/pto-calculator/' },
   { label: 'Service Price List Builder', href: '/salon/service-price-list-builder/' },
 ];
