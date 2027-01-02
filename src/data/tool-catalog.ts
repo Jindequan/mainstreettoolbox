@@ -43,6 +43,7 @@ const extras: CatalogEntry[] = [
   entry('Painting Cost Calculator','/construction/painting-estimate-calculator/','Interior and exterior painting quote from labor and materials.','Construction & trades'),
   entry('4×6 Thermal Label Print Test','/tools/thermal-label-print-test/','Exact-size 4×6 inch and 100×150 mm PDF and vector print gauge.','Retail & e-commerce','shipping label printer calibration 4x6 100x150 actual size'),
   entry('Amazon FBA Box Content Converter','/tools/amazon-fba-box-content-converter/','Match supplier packing lists to Amazon shipment box contents.','Retail & e-commerce','amazon seller packing list SKU'),
+  entry('Rug Size for a Queen Bed','/tools/rug-size-for-queen-bed/','Compare rugs in a measured bedroom with true scale, furniture footprints and door-swing geometry.','Homeowner guides','queen bed rug size rug placement visualizer 8x10 9x12 bedroom rug calculator'),
   entry('Homeowner Service Price Guides','/homeowners/','Homeowner service pricing guides and quote checkers.','Homeowner guides'),
   entry('Service Business Pricing Benchmarks','/benchmarks/service-pricing-2026/','Sourced pricing bands across service businesses.','Guides','2026 benchmarks'),
   entry('How to Calculate Food Cost','/guides/food-cost-percentage/','Food cost percentage tutorial and benchmarks.','Restaurant & food'),

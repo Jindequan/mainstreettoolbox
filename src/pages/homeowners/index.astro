@@ -15,6 +15,7 @@ const breadcrumbSchema={'@context':'https://schema.org','@type':'BreadcrumbList'
 <main class="container homeowner-hub">
  <header class="hub-hero"><span class="eyebrow">For homeowners · US prices</span><h1>Know what home services cost before you hire.</h1><p>Compare published US prices for common household jobs, then check a contractor quote against the same scope. Every guide shows its sources, assumptions and possible extras.</p><div class="hub-note">Free quote checks · No signup · No contact details required</div></header>
  {groups.map(g=><section class="hub-section"><h2>{g}</h2><ServiceCards items={services.filter(x=>x.group===g)}/></section>)}
+ <section class="hub-section"><h2>Plan your home</h2><p><a href="/tools/rug-size-for-queen-bed/">Rug Size for a Queen Bed →</a> Compare rug sizes in a measured room.</p></section>
  <aside class="hub-method"><h2>Where the numbers come from</h2><p>We use published US residential cost guides, with individual source links, scope and review dates on each service page. Reviewed {reviewed}. These are planning benchmarks, not offers from contractors or local market quotes.</p><p>Run a service business? <a href="/tools/">Explore free pricing and business tools →</a></p></aside>
 </main>
 </BaseLayout>

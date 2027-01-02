@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PRESETS } from '../../engines/rugLayout';
+import '../../styles/rug-layout.css';
+const path='/tools/rug-size-for-queen-bed/';
+const title='What Size Rug for a Queen Bed? Free Rug Size Visualizer';
+const desc='Compare 6×9, 8×10, 9×12 and custom rugs under your measured queen bed. See actual room fit, side and foot coverage, furniture and door-swing overlap before buying.';
+const field=(key:string,label:string,value:number)=>({key,label,value});
+const rectFields=(prefix:string)=>[field(prefix+'W','Width',0),field(prefix+'H','Length',0),field(prefix+'X','From left',0),field(prefix+'Y','From top',0)];
+---
+<BaseLayout title={title} description={desc} path={path} ogImage="" bodyClass="rug-page" privateTool>
+<main class="container rug-main">
+<header class="rug-head"><p class="rug-crumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Rug size</p><div class="rug-heading"><div><h1>Rug size for a queen bed</h1><p>Compare two rugs in your actual room before you buy.</p></div><button type="button" class="btn btn-secondary" id="rug-reset">Reset example</button></div></header>
+<div class="rug-workspace">
+  <section class="rug-result" id="rug-results" tabindex="-1" aria-label="Scaled rug comparisons">
+    <div class="rug-card rug-result-top"><div><h2>Compare your rugs</h2><p class="rug-note" id="rug-room-caption">Measured room · top view</p></div><div class="rug-result-actions"><a href="#rug-controls" class="btn btn-secondary rug-jump">Edit dimensions</a><button id="rug-print" class="btn btn-secondary" type="button" disabled>Print plan</button></div></div>
+    <div class="rug-compare">
+    {['A','B'].map((name,i)=><article class="rug-card rug-variant">
+      <div class="rug-variant-head"><div><span class="rug-label">Rug {name}</span><h3 id={'rug-size-'+i}>—</h3></div><span class="rug-fit" id={'rug-fit-'+i}>Calculating…</span></div>
+      <div class="rug-board"><svg id={'rug-board-'+i} aria-label={'Scaled top view of rug '+name} role="group" xmlns="http://www.w3.org/2000/svg"></svg><div id={'rug-empty-'+i} class="rug-empty" hidden>Enter valid measurements.</div></div>
+      <div class="rug-metrics" id={'rug-metrics-'+i} aria-live="polite"></div>
+      <div id={'rug-advice-'+i} class="rug-advice"></div>
+      <div class="rug-move" aria-label={'Move rug '+name}>
+        <button class="btn btn-secondary" data-move={i+':left'} type="button" aria-label={'Move rug '+name+' left'}>←</button>
+        <button class="btn btn-secondary" data-move={i+':up'} type="button" aria-label={'Move rug '+name+' up'}>↑</button>
+        <button class="btn btn-secondary" data-move={i+':down'} type="button" aria-label={'Move rug '+name+' down'}>↓</button>
+        <button class="btn btn-secondary" data-move={i+':right'} type="button" aria-label={'Move rug '+name+' right'}>→</button>
+        <button class="btn btn-secondary" data-rotate={i} type="button">Rotate 90°</button>
+      </div>
+    </article>)}
+    </div>
+    <p class="rug-legend"><i class="rug-key"></i> Rug <i class="bed-key"></i> Bed frame <i class="furniture-key"></i> Furniture <i class="door-key"></i> Door sweep <span>Drawn at the same scale. Drag a rug or use arrows.</span></p>
+    <p id="rug-error" class="rug-error" role="alert" hidden></p>
+    <p class="rug-print-note">Plans are proportional drawings, not full-size templates. The door outline represents a geometric swing, not a safety certification. Verify measurements in the actual room.</p>
+  </section>
+  <form id="rug-controls" class="rug-card rug-controls" novalidate tabindex="-1">
+    <div class="rug-form-head"><h2>Your dimensions</h2><label>Units<select id="rug-unit"><option value="in">inches</option><option value="cm">cm</option></select></label></div>
+    <p class="rug-note rug-mobile-note">Positions are measured from the room’s top-left corner.</p>
+    <section class="rug-form-section"><h3>Room</h3><div class="rug-fields">{[field('roomW','Width',0),field('roomH','Length',0)].map(f=><label>{f.label} <span data-unit>(in)</span><input data-k={f.key} inputmode="decimal" value=""/></label>)}</div></section>
+    <section class="rug-form-section"><h3>Bed frame</h3><p class="rug-note">Use the outside of your frame, not the mattress label.</p><div class="rug-fields">{rectFields('bed').map(f=><label>{f.label} <span data-unit>(in)</span><input data-k={f.key} inputmode="decimal" value=""/></label>)}</div></section>
+    {['A','B'].map((name,i)=><section class="rug-form-section"><h3>Rug {name}</h3><label>Size<select data-preset={i}><option value="custom">Custom dimensions</option>{PRESETS.map((p,k)=><option value={k}>{p[0]}</option>)}</select></label><div class="rug-fields">{rectFields('rug'+i).map(f=><label>{f.label} <span data-unit>(in)</span><input data-k={f.key} inputmode="decimal" value=""/></label>)}</div><button class="btn btn-secondary rug-align" type="button" data-center={i}>Center across bed</button></section>)}
+    <details class="rug-form-section"><summary>Furniture footprints (optional)</summary><p class="rug-note">Rugs may sit under furniture; overlap is not a collision.</p>
+    {[0,1].map(i=><div class="rug-optional"><label class="rug-check"><input type="checkbox" data-furniture-toggle={i}/> Include furniture {i+1}</label><div data-furniture-fields={i} hidden class="rug-fields">{rectFields('f'+i).map(f=><label>{f.label} <span data-unit>(in)</span><input data-k={f.key} inputmode="decimal" value=""/></label>)}</div></div>)}
+    </details>
+    <details class="rug-form-section"><summary>Door swing (optional)</summary><label class="rug-check"><input type="checkbox" id="rug-door-toggle"/> Include door</label><div id="rug-door-fields" hidden><div class="rug-fields"><label>Wall<select id="rug-door-wall"><option value="top">Top</option><option value="right">Right</option><option value="bottom">Bottom</option><option value="left">Left</option></select></label><label>Closed direction<select id="rug-door-direction"><option value="forward">Toward right / down</option><option value="reverse">Toward left / up</option></select></label><label>Hinge offset <span data-unit>(in)</span><input data-k="doorOffset" inputmode="decimal"/></label><label>Door leaf width <span data-unit>(in)</span><input data-k="doorWidth" inputmode="decimal"/></label><label>Bottom gap (optional) <span data-unit>(in)</span><input data-k="doorGap" inputmode="decimal" placeholder="Measured"/></label><label>Rug + pad thickness <span data-unit>(in)</span><input data-k="doorThickness" inputmode="decimal" placeholder="Measured"/></label></div><p class="rug-note">Offset is measured from the top or left end of the selected wall. The swing is modeled as a 90° inward quarter circle.</p></div></details>
+    <a href="#rug-results" id="rug-back" class="btn btn-primary">View comparison ↑</a>
+  </form>
+</div>
+<section class="rug-guide"><h2>What size rug should go under a queen bed?</h2><p>An 8 × 10 ft rug is a common starting point. A 6 × 9 ft rug can work in smaller rooms; a 9 × 12 ft option provides more coverage when space permits. Your frame may extend beyond the 60 × 80 inch US queen mattress, so measure its actual outside edges and check the usable room.</p><h3>Compare 8×10 versus 9×12</h3><p>Place each rug across the bed, then use the location controls to move it toward the headboard or foot. Check the measured floor borders, how much rug extends beside the frame and at the foot, and whether the rug crosses the modeled door swing. The comparisons use one physical scale; they do not predict pile compression, corner curling or how your room will look in a photograph.</p><h3>Should the rug go under the nightstands?</h3><p>Both placements can work. Add your furniture footprints to see overlap and available floor borders. A rug under a bed or nightstand is often intentional; the tool reports geometric overlap, not an obstruction or safety assessment. If a door sweeps across the rug, measure the lowest actual floor-to-door gap and the rug plus pad thickness, and confirm operation in person.</p><p>Other home tools: <a href="/tools/wallpaper-calculator/">Wallpaper Calculator</a> · <a href="/homeowners/">Homeowner guides</a>.</p></section>
+</main>
+<script src="../../scripts/rugLayout.ts"></script>
+</BaseLayout>
